@@ -186,13 +186,28 @@ func _sample(seconds: float) -> void:
 
 
 func _layout_camera() -> void:
-	if not is_instance_valid(_picture) or not is_instance_valid(_stage):
+	if not is_instance_valid(_stage) or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var scale_factor: float = maxf(size.x / SCENE_SIZE.x, size.y / SCENE_SIZE.y)
-	scale_factor *= 2.0 if _frame == "close" else 1.25
+	var crop: Rect2 = _crop(size, _frame)
+	var scale_factor: float = size.x / crop.size.x
 	_picture.size = Vector2(SCENE_SIZE) * scale_factor
-	var offset: Vector2 = _center * scale_factor - size * 0.5
-	_picture.position = -offset.clamp(Vector2.ZERO, _picture.size - size)
+	_picture.position = -crop.position * scale_factor
+
+
+func frame_thumbnail(frame: String) -> AtlasTexture:
+	var thumbnail: AtlasTexture = AtlasTexture.new()
+	thumbnail.atlas = _viewport.get_texture()
+	thumbnail.region = _crop(Vector2(SCENE_SIZE), frame)
+	thumbnail.filter_clip = true
+	return thumbnail
+
+
+func _crop(view_size: Vector2, frame: String) -> Rect2:
+	var scene_size: Vector2 = Vector2(SCENE_SIZE)
+	var fitted: float = maxf(view_size.x / scene_size.x, view_size.y / scene_size.y)
+	var crop_size: Vector2 = view_size / (fitted * (2.0 if frame == "close" else 1.25))
+	var offset: Vector2 = (_center - crop_size * 0.5).clamp(Vector2.ZERO, scene_size - crop_size)
+	return Rect2(offset, crop_size)
 
 
 func clear() -> void:

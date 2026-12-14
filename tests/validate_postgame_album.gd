@@ -68,12 +68,22 @@ func _run() -> void:
 	home._visit_panel._photo.pressed.emit()
 	check(album.visible and paused and album._draft.kind == "visit", "Abre la cámara de la visita")
 	check(root.gui_get_focus_owner() == album._title, "Foco inicial en el título")
+	check(
+		album._title.theme_type_variation == &"KalinParchmentInput",
+		"El título usa el campo de pergamino"
+	)
 	var remaining: float = float(manager.session.village_visit.remaining)
 	album._title.text = "Tarde con Áak"
-	album._frame.select(1)
-	album._frame.item_selected.emit(1)
-	album._pose.select(0)
-	album._pose.item_selected.emit(0)
+	album._frame_buttons[1].grab_focus()
+	_press(KEY_ENTER)
+	_press(KEY_ENTER)
+	check(
+		album._frame_buttons[1].button_pressed and not album._frame_buttons[0].button_pressed,
+		"El teclado elige el encuadre y pulsarlo otra vez conserva la selección"
+	)
+	album._pose_buttons[0].grab_focus()
+	_press(KEY_ENTER)
+	album._title.grab_focus()
 	await _capture("01_visita_composicion")
 	check(
 		float(manager.session.village_visit.remaining) == remaining,
@@ -146,7 +156,10 @@ func _run() -> void:
 	check(root.gui_get_focus_owner() == album._guest_buttons[0], "Tab recorre los controles")
 	check(album._replace_button.visible, "Permite sustituir antes de llenar el álbum")
 	await _capture("08_descanso")
-	album.close_panel()
+	album._back.pressed.emit()
+	check(album._gallery.visible and paused, "La flecha abre el álbum sin cerrar el panel")
+	album.close_button.pressed.emit()
+	check(not album.visible, "Cerrar vuelve a la pantalla de origen")
 	accessibility.reduced_motion = true
 	home.change_district("shore")
 	home._snack_button.pressed.emit()
@@ -271,6 +284,9 @@ func _press(key: Key) -> void:
 	event.keycode = key
 	event.pressed = true
 	root.push_input(event)
+	var release: InputEventKey = event.duplicate() as InputEventKey
+	release.pressed = false
+	root.push_input(release)
 
 
 func _rendered_photo() -> PackedByteArray:
@@ -294,10 +310,21 @@ func _capture(label: String) -> void:
 				outer.get_global_rect().encloses(album.footer.get_global_rect()), "Botones visibles"
 			)
 			check(outer.get_global_rect().encloses(album.notice.get_global_rect()), "Aviso visible")
+			if album._composer.visible and not album.notice.visible:
+				var viewport: Control = album.body.get_parent() as Control
+				check(
+					viewport.get_global_rect().encloses(album._composer.get_global_rect()),
+					"Todos los ajustes caben en %s (compacto: %s)" % [label, compact]
+				)
 			if album._stage_slot.visible:
 				var frame: Rect2 = album._camera.get_global_rect()
 				check(outer.get_global_rect().encloses(frame), "Foto contenida en ambos perfiles")
 				check(frame.size.x > 490 and frame.size.y > 270, "Foto legible en ambos perfiles")
+				if album._clean_button.visible:
+					check(
+						frame.encloses(album._clean_button.get_global_rect()),
+						"El botón de ampliar queda dentro de la foto"
+					)
 		else:
 			check(album._camera.size.x > 1100, "La foto limpia se amplía")
 		if not capture_directory.is_empty():
