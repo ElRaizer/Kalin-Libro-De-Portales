@@ -18,7 +18,7 @@ func _build_content() -> void:
 	workbench.move_actions_to(footer)
 	workbench.changed.connect(_on_changed)
 	_finish = add_button(footer, "Terminar tanda", finish_practice)
-	_repeat = add_button(footer, "Repetir", repeat_practice)
+	_repeat = add_button(footer, "Otra tanda", repeat_practice)
 	_book = add_button(footer, "Libro", func() -> void: book_requested.emit(_book))
 	workbench.setup(settings)
 	refresh()
@@ -32,12 +32,16 @@ func restore(state: Dictionary) -> void:
 
 
 func open_practice(origin: Control) -> void:
+	if workbench.activity.finished():
+		repeat_practice()
 	refresh()
 	if open_panel(origin) and not workbench.activity.finished():
 		workbench.focus_input()
 
 
 func refresh() -> void:
+	var first: int = workbench.activity.session.targets(settings)[0]
+	heading.text = "Semillas para sembrar" if first % 2 else "Semillas para la merienda"
 	workbench.action_controls.visible = not workbench.activity.finished()
 	_finish.visible = workbench.activity.finished()
 	_repeat.visible = workbench.activity.finished()
@@ -58,7 +62,8 @@ func repeat_practice() -> void:
 		return
 	var targets: Array[int] = workbench.activity.session.targets(settings)
 	var new_targets: Array[int] = targets.duplicate()
-	new_targets.reverse()
+	for i: int in range(targets.size()):
+		new_targets[i] = 1 + (targets[i] + 6) % 40
 	workbench.setup(settings, {}, new_targets)
 	refresh()
 	changed.emit()

@@ -224,6 +224,8 @@ func _leave_practice_in_progress() -> void:
 	for index: int in range(1, route.size()):
 		paths.press_cell(route[index])
 	paths.finish_practice()
+	check(practice.hub.visible and not home.room.visible, "Sin avance automático")
+	practice.hub.choose("mixed")
 	check(home.room.visible, "Mixto continúa de cantidades a caminos y palabras")
 	home.room.recall.first.text = WORD_DRAFT
 	_press(KEY_ESCAPE)
@@ -238,7 +240,7 @@ func _leave_practice_in_progress() -> void:
 	practice.hub.choose("paths")
 	paths.restart()
 	paths.show_hint()
-	paths.press_cell(route[1])
+	paths.press_cell(_route_for(paths)[1])
 	await _capture("07_camino_en_curso", paths)
 	# El cierre de ventana captura el borrador aunque el panel siga abierto.
 	manager.checkpoint_current_scene()

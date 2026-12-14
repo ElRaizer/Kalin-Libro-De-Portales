@@ -275,6 +275,8 @@ func _show_word(restoring: bool = false) -> void:
 		attempt.begin(next_context)
 	_prompt.text = "Sala de retos · Encuentro %d de %d" % [index + 1, words.size()]
 	_request.text = ChallengePlanner.situation(words[index], _answers())
+	if not visitors[index].is_empty():
+		_request.text = visitors[index] + " · " + _request.text
 	_result.hide()
 	_hint_button.disabled = false
 	recall.configure(_labels(), targets[index])

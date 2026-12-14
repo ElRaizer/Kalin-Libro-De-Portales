@@ -1,6 +1,7 @@
 extends Node
 class_name VillagePractice
 
+signal round_finished(family: String)
 signal changed
 signal layout_changed(controls: Control)
 signal book_requested(origin: Control)
@@ -48,7 +49,29 @@ func available() -> Array[String]:
 
 
 func open_hub(origin: Control) -> void:
+	hub.clear_offers()
+	hub.heading.text = "★ Sala de retos · Tú eliges"
 	_origin = weakref(origin)
+	hub._buttons.paths.text = (
+		"Retomar caminos"
+		if not paths.activity.variant.is_empty() and not paths.activity.done()
+		else "Nuevo camino"
+	)
+	hub._buttons.words.text = (
+		"Retomar palabras" if room.index < room.words.size() else "Nueva petición"
+	)
+	hub._buttons.numbers.text = (
+		"Retomar cantidades"
+		if (
+			not numbers.workbench.activity.finished()
+			and not numbers.workbench.activity.confirmed.is_empty()
+		)
+		else "Cantidades"
+	)
+	hub._buttons.mixed.text = (
+		"Mixto · continuar con "
+		+ {"paths": "Caminos", "numbers": "Cantidades", "words": "Palabras"}[next_family]
+	)
 	hub.open_hub(origin, available(), next_family)
 
 
@@ -92,8 +115,24 @@ func _completed(family: String) -> void:
 			next_family = candidate
 			break
 	changed.emit()
-	if mode == "mixed":
-		select_family("mixed")
+	if family == "words" and mode != "mixed":
+		return
+	open_hub(_origin.get_ref() as Control if _origin != null else null)
+	hub.heading.text = "★ ¡Listo! ¿Qué hacemos ahora?"
+	round_finished.emit(family)
+	if mode == "mixed" and families.size() > 1:
+		var skip: Button = hub.add_button(
+			hub.outings,
+			"Saltar",
+			func() -> void:
+				next_family = families[(families.find(next_family) + 1) % families.size()]
+				changed.emit()
+				hub.choose("mixed")
+		)
+		skip.accessibility_name = "Saltar a la siguiente actividad"
+		hub.outings.show()
+	hub.layout_changed.emit()
+	hub.refresh_focus()
 
 
 func snapshot() -> Dictionary:

@@ -205,6 +205,8 @@ func _practice(home: Node) -> Node:
 			practice.numbers.workbench.use_help()
 		practice.numbers.workbench.submit()
 	practice.numbers.finish_practice()
+	check(practice.hub.visible and not practice.paths.visible, "Mixto espera una decisión")
+	practice.hub.choose("mixed")
 	check(
 		practice.paths.visible and not practice.numbers.visible,
 		"Mixto alterna de cantidades a caminos"
@@ -217,6 +219,8 @@ func _practice(home: Node) -> Node:
 		"Completa el camino con las reglas existentes"
 	)
 	practice.paths.finish_practice()
+	check(practice.hub.visible and not home.room.visible, "Sin avance automático")
+	practice.hub.choose("mixed")
 	check(home.room.visible, "Mixto ofrece después palabras")
 	check(
 		manager.session.magic_points == points and manager.session.learning_progress == learning,

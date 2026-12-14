@@ -213,6 +213,8 @@ func _ready() -> void:
 		func(controls: Control) -> void: $ScreenLayout.register_controls(controls)
 	)
 	_practice.book_requested.connect(_open_activity_book)
+	_practice.round_finished.connect(_after_practice)
+	_practice.hub.outing_requested.connect(_outing)
 	_expansion_gathering = ExpansionGathering.new()
 	$World.add_child(_expansion_gathering)
 	_expansion_panel = ExpansionPanel.new()
@@ -1372,3 +1374,40 @@ func get_checkpoint_state() -> Dictionary:
 	state.merge(_dialogue.checkpoint_extension())
 	state.neighbourhood = _neighbourhood.snapshot()
 	return state
+
+
+func _after_practice(family: String) -> void:
+	var hub: PracticeHub = _practice.hub
+	var session: GameSession = GameManager.session
+	if session.unlocked_village_world() >= 2:
+		hub.offer("Decorar", "garden", VillageUseArt.OBJECTS["mayak|"])
+	if family == "paths":
+		for item: Dictionary in session.garden.objects:
+			if VillageVisitState.usable_table(item):
+				hub.offer(
+					"Invitar",
+					"visit:" + str(item.id),
+					VillageUseArt.ACTORS[_practice.paths.activity.animal]
+				)
+				break
+	elif family == "numbers" and session.has_finished_adventure():
+		hub.offer("Merienda", "snack", VillageUseArt.ACTORS["Kay"])
+	elif family == "words" and _album_button.visible:
+		hub.offer("Álbum", "album", KalinWalker.FRONT)
+
+
+func _outing(destination: String) -> void:
+	if destination == "garden":
+		editor.open_editor(district)
+		_action.hide()
+		queue_redraw()
+	elif destination == "snack":
+		if district != "shore":
+			await change_district("shore")
+		if district == "shore":
+			open_snack_project()
+	elif destination == "album":
+		open_album()
+	elif destination.begins_with("visit:") and district == "patio":
+		_visit_panel.open_for(destination.trim_prefix("visit:").to_int(), _action)
+		$ScreenLayout.register_controls(_visit_panel.controls)
