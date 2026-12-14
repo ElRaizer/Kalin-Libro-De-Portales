@@ -107,7 +107,7 @@ func _run() -> void:
 	check(root.gui_get_focus_owner() == home._action, "Terminar devuelve el foco al paseo")
 	lab.open_lab(home.return_button)
 	lab.try_favorite("mayak|nojoch")
-	manager.session.magic_points = 9
+	manager.session.magic_points = 3
 	lab.request_placement()
 	check(lab._confirm.disabled, "Saldo insuficiente bloquea confirmar")
 	check(
@@ -115,7 +115,7 @@ func _run() -> void:
 		"Sólo falta la cualidad"
 	)
 	lab.cancel_purchase()
-	manager.session.magic_points = 10
+	manager.session.magic_points = 4
 	lab.request_placement()
 	lab.confirm_purchase()
 	check(manager.session.magic_points == 0, "Sólo paga la cualidad faltante")

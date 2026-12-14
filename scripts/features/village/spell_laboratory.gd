@@ -267,10 +267,10 @@ func _refresh_availability() -> void:
 	var session: GameSession = GameManager.session
 	var missing: Array[String] = MagicEconomy.missing_designs(session.economy, _result_id)
 	var details: PackedStringArray = PackedStringArray()
-	var allowed: bool = session.magic_points >= missing.size() * MagicEconomy.DESIGN_PRICE
+	var allowed: bool = session.magic_points >= MagicEconomy.total(missing)
 	for word: String in missing:
 		details.append(
-			"%s (%d puntos)" % [VocabularyCatalog.entry(word).spanish, MagicEconomy.DESIGN_PRICE]
+			"%s (%d puntos)" % [VocabularyCatalog.entry(word).spanish, MagicEconomy.price(word)]
 		)
 		allowed = (
 			allowed
@@ -283,11 +283,11 @@ func _refresh_availability() -> void:
 		if missing.is_empty()
 		else (
 			"Faltan diseños: %s. Total: %d puntos. Saldo: %d. El ensayo sigue gratis."
-			% [", ".join(details), missing.size() * MagicEconomy.DESIGN_PRICE, session.magic_points]
+			% [", ".join(details), MagicEconomy.total(missing), session.magic_points]
 		)
 	)
 	_place.text = "Colocar en mi jardín" if missing.is_empty() else "Revisar compra…"
-	_confirm.text = "Confirmar compra · %d puntos" % (missing.size() * MagicEconomy.DESIGN_PRICE)
+	_confirm.text = "Confirmar compra · %d puntos" % (MagicEconomy.total(missing))
 	_confirm.disabled = not allowed or missing.is_empty()
 	if not session.economy.built and _result_id != "mayak|chich":
 		_place.disabled = true

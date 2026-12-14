@@ -154,12 +154,10 @@ func _refresh_catalog() -> void:
 	var titles: Dictionary = CombinationCatalog.targets()
 	var entries: Array[CatalogEntry] = []
 	if _mode == Inventory.CREATE:
-		for key: String in titles:
-			if (
-				(session.economy.built or key == "mayak|chich")
-				and MagicEconomy.can_build(session.economy, key, session.words_learned)
-			):
-				entries.append(CatalogEntry.new(key))
+		for ready: bool in [true, false]:
+			for key: String in titles:
+				if (_status(key) == "+ Crear") == ready:
+					entries.append(CatalogEntry.new(key))
 	else:
 		for object: Dictionary in session.garden.objects:
 			if _mode == Inventory.STORAGE and object.stored:
@@ -211,11 +209,15 @@ func _add_card(entry: CatalogEntry, title: String) -> void:
 	card.text = (
 		label if split_at < 0 else label.substr(0, split_at) + "\n" + label.substr(split_at + 1)
 	)
+	if entry.copy_id == 0:
+		var status: String = _status(entry.key)
+		card.text += "\n" + status
+		label += " · " + status
 	card.tooltip_text = label
 	card.accessibility_name = (
 		label if entry.copy_id == 0 else "%s, copia %d" % [label, entry.copy_id]
 	)
-	card.custom_minimum_size = Vector2(136, 124)
+	card.custom_minimum_size = Vector2(136, 156 if entry.copy_id == 0 else 124)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_font_size_override("font_size", 20)
 	card.icon = VillageUseArt.object_texture(word, quality)
@@ -228,6 +230,42 @@ func _add_card(entry: CatalogEntry, title: String) -> void:
 
 func _select_card(card: Control, entry: CatalogEntry) -> void:
 	if entry.copy_id == 0:
+		var key: String = entry.key
+		var state: GameSession = GameManager.session
+		var status: String = _status(key)
+		if status != "+ Crear":
+			var needed: Array[String] = MagicEconomy.missing_designs(state.economy, key)
+			var cost: int = MagicEconomy.total(needed)
+			_hint.text = "%s · %s · Saldo %d" % [status, ", ".join(needed), state.magic_points]
+			if not state.economy.built and key != "mayak|chich":
+				_hint.text = "Primero crea la mesa fuerte."
+			elif MagicEconomy.FIRST_PROJECT not in state.economy.preparations:
+				_hint.text = "Prepara el rincón con Mesa y Fuerte."
+			elif status.begins_with("$") and state.magic_points >= cost:
+				var dialog: ConfirmationDialog = ConfirmationDialog.new()
+				add_child(dialog)
+				dialog.title = "Guardar diseños"
+				dialog.dialog_text = (
+					"%s\nSaldo %d   −   %d   =   %d"
+					% [", ".join(needed), state.magic_points, cost, state.magic_points - cost]
+				)
+				dialog.ok_button_text = "Comprar"
+				dialog.cancel_button_text = "Volver"
+				dialog.confirmed.connect(
+					func() -> void:
+						if GameManager.purchase_combination_designs(key):
+							_refresh_catalog()
+							_focus_catalog()
+						else:
+							_hint.text = "No se guardó la compra. Conservas tus puntos."
+				)
+				dialog.visibility_changed.connect(
+					func() -> void:
+						if not dialog.visible:
+							dialog.queue_free()
+				)
+				dialog.popup_centered()
+			return
 		new_copy(entry.key)
 	else:
 		select_object(entry.copy_id)
@@ -629,3 +667,14 @@ func apply_composition(slot: int) -> String:
 		_undo = before
 		refresh()
 	return error
+
+
+func _status(key: String) -> String:
+	var state: GameSession = GameManager.session
+	for part: String in key.split("|", false):
+		if part not in state.words_learned:
+			return "? Aprender"
+	if not state.economy.built and key != "mayak|chich":
+		return "1. Mesa fuerte"
+	var cost: int = MagicEconomy.total(MagicEconomy.missing_designs(state.economy, key))
+	return "+ Crear" if cost == 0 else "$ %d puntos" % cost

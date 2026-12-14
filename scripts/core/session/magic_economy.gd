@@ -81,7 +81,7 @@ static func can_purchase(state: Dictionary, word: String, known: Dictionary, poi
 		word in design_words()
 		and word in known
 		and word not in state.designs
-		and points >= DESIGN_PRICE
+		and points >= price(word)
 		and (state.built or word in FIRST_DESIGNS)
 		and FIRST_PROJECT in state.preparations
 	)
@@ -104,3 +104,14 @@ static func missing_designs(state: Dictionary, id: String) -> Array[String]:
 		if word not in state.designs and word not in missing:
 			missing.append(word)
 	return missing
+
+
+static func price(word: String) -> int:
+	return DESIGN_PRICE if word in FIRST_DESIGNS else 4
+
+
+static func total(words: Array[String]) -> int:
+	var cost: int = 0
+	for word: String in words:
+		cost += price(word)
+	return cost

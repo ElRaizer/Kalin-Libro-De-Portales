@@ -20,7 +20,7 @@ func _run() -> void:
 	for word: String in ["Áak", "Miis", "mayak", "chich", "lak"]:
 		manager.learn_word(word)
 	manager.record_learning(["mayak", "chich"], "practice", "setup/table", true)
-	manager.record_learning(["lak"], "recall", "setup/plate")
+	manager.record_learning(["lak"], "practice", "setup/plate", true)
 	for level: Dictionary in GameContent.LEVEL_ORDER:
 		manager.complete_level(level.world, level.level)
 	manager.session.scene_states.world5_cine1 = {"complete": true}

@@ -247,7 +247,7 @@ func prepare_sharing_corner() -> bool:
 func purchase_design(word: String) -> bool:
 	if not MagicEconomy.can_purchase(economy, word, words_learned, magic_points):
 		return false
-	magic_points -= MagicEconomy.DESIGN_PRICE
+	magic_points -= MagicEconomy.price(word)
 	economy.designs.append(word)
 	return true
 
@@ -280,7 +280,7 @@ func purchase_combination_designs(id: String) -> bool:
 		if not MagicEconomy.can_purchase(candidate, word, words_learned, remaining):
 			return false
 		candidate.designs.append(word)
-		remaining -= MagicEconomy.DESIGN_PRICE
+		remaining -= MagicEconomy.price(word)
 	economy = candidate
 	magic_points = remaining
 	return true

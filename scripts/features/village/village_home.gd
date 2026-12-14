@@ -696,7 +696,7 @@ func show_project() -> void:
 				(
 					"Diseño guardado · "
 					if word in session.economy.designs
-					else "Diseño · 10 puntos · "
+					else "Diseño · %d puntos · " % MagicEconomy.price(word)
 				)
 				+ str(VocabularyCatalog.entry(word).spanish)
 			),

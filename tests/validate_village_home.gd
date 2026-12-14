@@ -64,7 +64,7 @@ func _run() -> void:
 	# El editor confirma desde la misma API usada por ratón y teclado.
 	home.editor.open_editor("patio")
 	var catalog: GridContainer = home.editor.get_node("%Catalog")
-	check(catalog.get_child_count() == 1, "El primer rincón muestra sólo la mesa fuerte")
+	check(catalog.get_child_count() == CombinationCatalog.targets().size(), "Catálogo completo")
 	var first_card: Button = catalog.get_child(0)
 	check(
 		first_card.icon != null and first_card.text.contains("fuerte"), "La copia tiene miniatura"
@@ -301,9 +301,12 @@ func _check_garden_catalog(editor: Node) -> void:
 	await process_frame
 	check(categories.is_visible_in_tree(), "Separa muebles y objetos para servir")
 	(categories.get_child(2) as Button).pressed.emit()
-	check(inventory.get_child_count() == 1, "El filtro muestra el plato desbloqueado")
+	check(inventory.get_child_count() > 1, "Incluye variantes del plato")
 	var plate: Button = inventory.get_child(0)
-	check(plate.text == "Plato" and plate.icon != null, "El filtro mantiene la miniatura correcta")
+	check(
+		plate.text == "Plato\n+ Crear" and plate.icon != null,
+		"El filtro mantiene la miniatura correcta"
+	)
 	(modes.get_child(1) as Button).pressed.emit()
 	check(inventory.get_child_count() == 1, "Mover ofrece sólo lo colocado en la parcela")
 	var table: Button = inventory.get_child(0)

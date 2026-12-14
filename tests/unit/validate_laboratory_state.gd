@@ -72,11 +72,11 @@ func _purchases() -> void:
 	)
 	check(session.snapshot() == before, "La repetición es inerte")
 	session.confirm_sharing_corner("mayak|chich")
-	session.magic_points = 9
+	session.magic_points = 3
 	before = session.snapshot()
 	check(not session.purchase_combination_designs("mayak|nojoch"), "Saldo insuficiente")
 	check(session.snapshot() == before, "El fallo conserva saldo y diseños")
-	session.magic_points = 10
+	session.magic_points = 4
 	check(session.purchase_combination_designs("mayak|nojoch"), "Compra sólo lo que falta")
 	check(session.magic_points == 0, "Reutiliza gratis el diseño Mesa")
 	check(session.economy.designs.count("mayak") == 1, "No duplica diseños compartidos")
