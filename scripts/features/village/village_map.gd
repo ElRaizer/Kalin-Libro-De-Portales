@@ -10,12 +10,13 @@ var _panel: PanelContainer
 var _heading: Label
 var _opportunity: Button
 var _close: Button
+var _world: int = 0
 var _places: Array[Button] = []
 var _was_paused: bool = false
 const AREAS: Array[String] = VillageNeighbours.DISTRICTS
 const NAMES: Array[String] = VillageNeighbours.NAMES
 const DETAILS: Array[String] = [
-	"Tu jardín\nSala de retos", "Mesa de trazos\nTus vecinos", "El estanque\nEl portal"
+	"+ Mi jardín\n★ Sala de retos", "✎ Mesa de trazos\nTus vecinos", "≈ Estanque\nRecuerdos"
 ]
 const WORLDS: Array[int] = [1, 3, 4]
 
@@ -51,24 +52,43 @@ func _ready() -> void:
 	content.add_child(choices)
 	for index: int in range(AREAS.size()):
 		var place: Button = Button.new()
-		place.custom_minimum_size = Vector2(300, 225)
+		place.custom_minimum_size = Vector2(260, 242)
 		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		place.theme_type_variation = &"KalinSecondaryButton"
-		place.add_theme_font_size_override("font_size", 24)
+		place.add_theme_font_size_override("font_size", 21)
 		place.pressed.connect(_travel.bind(AREAS[index]))
+		place.icon = VillageHome.LANDSCAPES[AREAS[index]]
+		place.expand_icon = true
+		place.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		place.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		place.add_theme_constant_override("icon_max_width", 170)
 		choices.add_child(place)
+		if index < 2:
+			var route: Label = Label.new()
+			route.text = "↔"
+			route.add_theme_color_override("font_color", Color("164b48"))
+			choices.add_child(route)
+		var marker: TextureRect = TextureRect.new()
+		marker.name = "Kalin"
+		marker.texture = KalinWalker.FRONT
+		marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		marker.position = Vector2(8, 12)
+		marker.size = Vector2(60, 70)
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		place.add_child(marker)
 		_places.append(place)
 	_opportunity = Button.new()
 	_opportunity.custom_minimum_size.y = 56
 	_opportunity.theme_type_variation = &"KalinSecondaryButton"
-	_opportunity.add_theme_font_size_override("font_size", 24)
+	_opportunity.add_theme_font_size_override("font_size", 21)
 	_opportunity.pressed.connect(_follow_opportunity)
 	content.add_child(_opportunity)
 	_close = Button.new()
 	_close.text = "Seguir caminando"
 	_close.custom_minimum_size.y = 56
 	_close.theme_type_variation = &"KalinSecondaryButton"
-	_close.add_theme_font_size_override("font_size", 24)
+	_close.add_theme_font_size_override("font_size", 21)
 	_close.pressed.connect(close_map)
 	content.add_child(_close)
 	hide()
@@ -77,23 +97,23 @@ func _ready() -> void:
 func open_map(current: String, world: int, origin: Control, suggestion: Dictionary = {}) -> void:
 	if visible or get_tree().paused:
 		return
+	_world = world
 	_origin = weakref(origin)
 	_was_paused = get_tree().paused
 	_heading.text = "Mapa de la aldea · estás en " + NAMES[AREAS.find(current)].to_lower()
 	for index: int in range(AREAS.size()):
 		var unlocked: bool = world >= WORLDS[index]
-		_places[index].disabled = not unlocked or current == AREAS[index]
+		_places[index].get_node("Kalin").visible = current == AREAS[index]
+		_places[index].disabled = current == AREAS[index]
 		_places[index].text = (
 			NAMES[index]
-			+ "\n\n"
+			+ "\n"
 			+ DETAILS[index]
-			+ "\n\n"
+			+ "\n"
 			+ (
 				"Estás aquí"
 				if current == AREAS[index]
-				else (
-					"Ir a este barrio →" if unlocked else "Se abre en el mundo %d" % WORLDS[index]
-				)
+				else ("Ir a este barrio →" if unlocked else "? Cerrado")
 			)
 		)
 		if AREAS[index] == "shore" and GameManager.session.village_expansion.complete:
@@ -113,6 +133,10 @@ func _follow_opportunity() -> void:
 
 
 func _travel(area: String) -> void:
+	var required: int = WORLDS[AREAS.find(area)]
+	if _world < required:
+		_heading.text = "%s · llega al mundo %d" % [NAMES[AREAS.find(area)], required]
+		return
 	close_map()
 	travel_requested.emit(area)
 

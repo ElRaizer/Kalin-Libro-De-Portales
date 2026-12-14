@@ -531,7 +531,22 @@ func _check_wayfinding(home: Node) -> void:
 	home.open_map()
 	check(paused and home._map.visible, "El mapa pausa el paseo")
 	check(not home._map._places[1].disabled, "El taller conocido aparece accesible")
-	check(home._map._places[2].disabled, "La orilla conserva su bloqueo narrativo")
+	home._map._places[2].pressed.emit()
+	check(
+		home._map.visible and home._map._heading.text.contains("4"),
+		"Orilla explica el bloqueo sin viajar"
+	)
+	for compact: bool in [false, true]:
+		home.get_node("ScreenLayout").preview_compact = compact
+		home.get_node("ScreenLayout").refresh()
+		await process_frame
+		await process_frame
+		var bounds: Rect2 = home._map.controls.get_global_rect()
+		for place: Button in home._map._places:
+			check(bounds.encloses(place.get_global_rect()), "Destino dentro del mapa")
+		check(bounds.encloses(home._map._close.get_global_rect()), "Salida visible")
+	home.get_node("ScreenLayout").preview_compact = false
+	home.get_node("ScreenLayout").refresh()
 	await _capture("00_mapa")
 	await _capture_compact("00_mapa_compacto")
 	home._map.close_map()

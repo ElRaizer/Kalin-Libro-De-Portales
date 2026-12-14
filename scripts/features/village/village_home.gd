@@ -173,7 +173,7 @@ func _ready() -> void:
 			_action.visible = not editor.visible
 			_map_button.visible = not editor.visible
 			return_button.visible = not editor.visible
-			_title.text = "Mi jardín" if editor.visible else TITLES[district]
+			_title.text = "+ Mi jardín" if editor.visible else TITLES[district]
 			_refresh_album_entry()
 			_refresh_rest_entry()
 			queue_redraw()
@@ -357,13 +357,13 @@ func _draw() -> void:
 		style.border_color = Color("9b7647")
 		style.set_border_width_all(2)
 		style.set_corner_radius_all(9)
-		draw_style_box(style, Rect2(location - Vector2(86, 56), Vector2(172, 42)))
+		draw_style_box(style, Rect2(location - Vector2(94, 56), Vector2(188, 42)))
 		draw_string(
 			font,
-			location - Vector2(78, 27),
+			location - Vector2(86, 27),
 			text,
 			HORIZONTAL_ALIGNMENT_LEFT,
-			160,
+			176,
 			20,
 			Color("164b48")
 		)
@@ -372,6 +372,12 @@ func _draw() -> void:
 
 
 func _place_name(title: String) -> String:
+	if title == "Mi jardín":
+		return "+ Mi jardín"
+	if title == "Sala de retos":
+		return "★ Sala de retos"
+	if title == "Mesa de trazos":
+		return "✎ Mesa de trazos"
 	if title == "Orilla →":
 		return (
 			"Taller →" if district == "patio" else ("Recuerdos →" if district == "shore" else title)
