@@ -15,10 +15,7 @@ var _reset: Button
 func _build_content() -> void:
 	heading.text = "Un camino para venir a la merienda"
 	close_button.text = "Salir y guardar"
-	add_label(
-		body,
-		"Desde el animal hasta la estrella: toca casillas vecinas o mueve el foco con flechas y pulsa Enter. Las rocas no dejan pasar."
-	)
+	add_label(body, "Animal → • → • → ★    Toca o usa flechas y Enter. Evita las rocas.")
 	var center: CenterContainer = CenterContainer.new()
 	body.add_child(center)
 	_grid = GridContainer.new()
@@ -49,6 +46,9 @@ func _build_content() -> void:
 		button.focus_neighbor_bottom = button.get_path_to(
 			_cells[Vector2i(cell.x, mini(6, cell.y + 1))]
 		)
+	for x: int in range(12):
+		_cells[Vector2i(x, 0)].focus_neighbor_top = NodePath()
+		_cells[Vector2i(x, 6)].focus_neighbor_bottom = NodePath()
 	var tools: HBoxContainer = HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 12)
 	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -60,12 +60,24 @@ func _build_content() -> void:
 
 
 func open_practice(origin: Control) -> void:
-	if activity.variant.is_empty():
+	if activity.variant.is_empty() or activity.done():
 		activity.prepare(GameManager.learned_words(), randi_range(1, 2000000000))
 	if activity.variant.is_empty():
 		return
 	refresh()
-	if open_panel(origin) and activity.controller.connected.is_empty():
+	if open_panel(origin) and not activity.done():
+		if (
+			not activity.controller.bridges.is_empty()
+			and activity.controller.connected.is_empty()
+			and activity.controller.paths[0].is_empty()
+		):
+			var demo: AcceptDialog = AcceptDialog.new()
+			add_child(demo)
+			demo.title = "Puente"
+			demo.dialog_text = "      ↓\n→  +  →\n      ↓\nCruza recto. La otra ruta pasa por debajo."
+			demo.confirmed.connect(demo.queue_free)
+			demo.canceled.connect(demo.queue_free)
+			demo.popup_centered()
 		_cells[activity.cursor].grab_focus()
 		body.get_parent().call_deferred("ensure_control_visible", _grid)
 
@@ -76,43 +88,65 @@ func restore(state: Dictionary) -> void:
 
 func refresh() -> void:
 	var controller: GridPathController = activity.controller
-	var done: bool = not controller.connected.is_empty()
-	var source: Dictionary = PathPracticeState.layout(activity.variant)
+	var done: bool = activity.done()
+	var i: int = mini(controller.connected.size(), controller.words.size() - 1)
+	heading.text = "Camino %d de %d · %s" % [i + 1, controller.words.size(), activity.animal]
 	var hint: Array[Vector2i] = []
 	if activity.supported:
-		hint = GridReplayLayouts.cells(source.solution[0])
+		var source: Dictionary = PathPracticeState.layout(activity.variant)
+		hint = GridReplayLayouts.cells(source.solution[i])
+		for j: int in range(i + 1):
+			var solution: Array[Vector2i] = GridReplayLayouts.cells(source.solution[j])
+			if controller.paths[j] != solution.slice(1, 1 + controller.paths[j].size()):
+				hint = controller.hint_path(i)
+				break
 	for cell: Vector2i in _cells:
 		var button: Button = _cells[cell]
 		var blocked: bool = (
 			controller.grid_state[cell.y][cell.x] == GridPathController.Cell.OBSTACLE
 		)
-		button.disabled = blocked or done
+		button.disabled = done
 		button.text = (
 			"×"
 			if blocked
-			else ("•" if cell in controller.paths[0] else ("○" if cell in hint else ""))
+			else ("•" if cell in controller.paths[i] else ("○" if cell in hint else ""))
 		)
 		button.icon = null
 		button.tooltip_text = "Roca" if blocked else "Casilla %d, %d" % [cell.x + 1, cell.y + 1]
-		if cell == controller.words[0].start_cell:
+		if cell == controller.words[i].start_cell:
 			button.text = ""
 			button.icon = VillageUseArt.ACTORS[activity.animal]
 			button.tooltip_text = activity.animal + " · salida"
-		elif cell == controller.words[0].destination_cell:
+		elif cell == controller.words[i].destination_cell:
 			button.text = "★"
 			button.tooltip_text = "Lugar de la merienda"
-		elif cell in controller.paths[0]:
+		elif cell in controller.paths[i]:
 			button.tooltip_text += " · camino trazado"
 		elif cell in hint:
 			button.tooltip_text += " · ruta de apoyo"
+		for j: int in range(controller.words.size()):
+			if j == i:
+				continue
+			if cell in [controller.words[j].start_cell, controller.words[j].destination_cell]:
+				button.text = str(j + 1)
+				button.tooltip_text = "Ruta %d" % (j + 1)
+			elif cell in controller.paths[j]:
+				button.text = "•"
+		if cell in controller.bridges:
+			button.text = "+" if cell not in hint else "⊕"
+			button.tooltip_text = "Puente · sigue recto"
 		button.accessibility_name = button.tooltip_text
 	_finish.visible = done
 	_help.disabled = done
-	_reset.text = "Volver a trazar" if done else "Borrar camino"
+	_reset.text = "Volver a trazar" if done else "Borrar tablero"
 	if done:
 		notice.text = activity.animal + " ya puede venir a la merienda."
 	elif activity.supported:
-		notice.text = "Los círculos marcan la ruta de apoyo."
+		notice.text = (
+			"Los círculos marcan la ruta."
+			if not hint.is_empty()
+			else "Sin paso. Borra y sigue los círculos."
+		)
 	else:
 		notice.text = "Puedes pedir ayuda y volver a trazar cuando quieras."
 	layout_changed.emit()
@@ -120,13 +154,15 @@ func refresh() -> void:
 
 
 func press_cell(cell: Vector2i) -> void:
+	if activity.controller.grid_state[cell.y][cell.x] == GridPathController.Cell.OBSTACLE:
+		return
 	activity.press(cell)
 	refresh()
 	changed.emit()
-	if not activity.controller.connected.is_empty():
+	if activity.done():
 		_finish.grab_focus()
-	elif _cells.has(cell) and not _cells[cell].disabled:
-		_cells[cell].grab_focus()
+	else:
+		_cells[activity.cursor].grab_focus()
 
 
 func show_hint() -> void:
@@ -136,13 +172,15 @@ func show_hint() -> void:
 
 
 func restart() -> void:
-	activity.controller.start(0)
+	var help_used: bool = activity.supported
+	activity.configure(activity.variant, activity.animal)
+	activity.supported = help_used
 	refresh()
 	changed.emit()
 
 
 func finish_practice() -> void:
-	if not visible or activity.controller.connected.is_empty():
+	if not visible or not activity.done():
 		return
 	close_panel()
 	completed.emit()
