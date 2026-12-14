@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://themes/kalin_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/features/spellbook/libro_hechizos.tscn" id="book"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/spell_laboratory.tscn" id="lab"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/garden_editor.tscn" id="garden"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/screen_layout.tscn" id="layout"]
 [ext_resource type="Resource" path="res://data/layouts/village_home.tres" id="profile"]
@@ -19,6 +20,8 @@ layer = 5
 [node name="Controls" type="Control" parent="UI"]
 theme = ExtResource("theme")
 mouse_filter = 2
+
+[node name="GardenEditor" parent="UI/Controls" instance=ExtResource("garden")]
 
 [node name="LibroHechizos" parent="." instance=ExtResource("book")]
 

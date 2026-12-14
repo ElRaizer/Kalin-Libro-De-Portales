@@ -424,8 +424,9 @@ caminando y abrir otra visita. Propósitos, reacciones y presentación viven en
 selectores con el tema común.
 
 Los fondos SVG de los tres barrios pertenecen a `Arte/backgrounds/`; su terreno
-decorativo respeta el suelo transitable y la parcela. El editor agrupa copias por
-objeto base y oculta catálogo y herramientas ajenas a la acción durante la colocación.
+decorativo respeta el suelo transitable y la parcela. El catálogo lateral distingue
+crear, mover y recuperar del almacén. Durante una colocación, el editor retira el
+catálogo y usa la huella de `GardenLayout` para mostrar si la posición es válida.
 
 `ChallengePlanner` selecciona contenido presentado usando ocasiones, apoyo reciente
 y recencia. Las parejas canónicas conocidas menos practicadas tienen prioridad;

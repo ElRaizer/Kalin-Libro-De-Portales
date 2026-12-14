@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/features/village/garden_editor.gd" id="script"]
+
+[node name="GardenEditor" type="Control"]
+visible = false
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Sidebar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 888.0
+offset_top = 76.0
+offset_right = 1256.0
+offset_bottom = 592.0
+theme_type_variation = &"KalinCreamPanel"
+
+[node name="Margin" type="MarginContainer" parent="Sidebar"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Content" type="VBoxContainer" parent="Sidebar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Modes" type="HBoxContainer" parent="Sidebar/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Categories" type="HBoxContainer" parent="Sidebar/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Shelf" type="ScrollContainer" parent="Sidebar/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="Catalog" type="GridContainer" parent="Sidebar/Margin/Content/Shelf"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Empty" type="Label" parent="Sidebar/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+vertical_alignment = 1
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.27, 0.19, 0.12, 1)
+
+[node name="More" type="HBoxContainer" parent="Sidebar/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Hint" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 607.0
+offset_right = 1256.0
+offset_bottom = 639.0
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.09, 0.29, 0.28, 1)
+
+[node name="Tools" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 646.0
+offset_right = 1256.0
+offset_bottom = 702.0
+theme_override_constants/separation = 10
+mouse_filter = 2

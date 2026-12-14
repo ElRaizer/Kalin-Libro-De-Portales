@@ -661,8 +661,16 @@ y admite capturas mediante el ejecutor aislado con `-CaptureDirectory`.
 
 ### Nombre, adornos, almacén y acomodos
 
-Desde **Mi jardín**, **Nombre y adornos** abre un borrador del nombre de esa parcela
-y de sus detalles. **Guardar mi rincón** confirma; volver o Esc descarta el borrador.
+En **Mi jardín**, **Crear** muestra las copias que puedes fabricar, **Mover** los
+muebles de la parcela y **Almacén** los que recogiste. Cada opción tiene una miniatura.
+Al elegir un objeto, la barra lateral se oculta y el contorno indica si cabe.
+Los muebles colocados conservan su posición al seleccionarlos. Arrástralos, toca
+otro punto del suelo o usa las flechas para moverlos. Pulsa **Girar** o **R** para
+cambiar la orientación y **Aplicar** para confirmar el ajuste. **Recoger** devuelve
+el mueble al almacén y **Cancelar** descarta el ajuste.
+
+Desde **Mi jardín**, **Personalizar** abre un borrador del nombre de esa parcela
+y de sus detalles. **Guardar** confirma; volver o Esc descarta el borrador.
 El nombre admite hasta 32 caracteres, no cambia claves del juego y puede elegirse
 antes de terminar un proyecto. Su presentación en el mundo admite dos líneas y
 el campo de edición conserva el texto completo.
@@ -679,7 +687,7 @@ están en `Arte/aldea/garden_sign.svg` y `Arte/aldea/garden_border.svg`; la guir
 mantiene la configuración de `rest_profile`. `configuration_issues()` revisa campos
 obligatorios y límites. Los adornos son presentación y no añaden obstáculos al suelo.
 
-**Acomodos y copias** explica el límite de 80 copias compartido por los tres jardines
+**Acomodos** explica el límite de 80 copias compartido por los tres jardines
 y el almacén. Mover o guardar no libera capacidad. La lista identifica cada copia
 por número, variante y ubicación. **Eliminar copia** exige confirmación y conserva
 el diseño comprado. Una mesa con plato requiere retirar primero el plato; el dominio
@@ -907,12 +915,14 @@ visita aunque ya se haya despedido el invitado. El álbum aparece después del
 regreso narrativo y también al invitar a alguien durante una visita anterior al
 regreso. El borrador se descarta al cerrar.
 
-Escribe un título breve de hasta 32 caracteres, elige un encuadre abierto o
-cercano y quién de los invitados compatibles sale. **Saludo** y **Compartiendo**
-fijan poses. Con movimiento normal, **Ver movimiento** permite recorrer la
-actuación y desmarcar la opción para congelar el instante visible. Con movimiento
-reducido se puede elegir directamente una pose. **Vista limpia** amplía el
-mismo encuadre. Pulsa Esc, Enter o toca la imagen para volver a los controles.
+Escribe un título breve de hasta 32 caracteres en el campo de pergamino. Las
+tarjetas con retratos seleccionan a los invitados y las miniaturas muestran cómo
+cambia la misma escena entre un encuadre abierto y uno cercano. **Saludo** y
+**Compartiendo** fijan poses. Con movimiento normal, activa **Ver movimiento**
+para recorrer la actuación y desmárcalo para congelar el instante visible. Con
+movimiento reducido se puede elegir directamente una pose. El icono en la esquina
+de la foto amplía el mismo encuadre. Pulsa Esc, Enter o toca la imagen para volver
+a los controles. La flecha de la cabecera vuelve al álbum y la × cierra el panel.
 
 **Guardar foto** agrega la composición al álbum. Si los doce espacios están
 ocupados, elige qué foto quieres sustituir y confirma. También puedes elegir

@@ -63,7 +63,13 @@ func _run() -> void:
 	home._project.hide()
 	# El editor confirma desde la misma API usada por ratón y teclado.
 	home.editor.open_editor("patio")
-	home.editor.new_copy("mayak|chich")
+	var catalog: GridContainer = home.editor.get_node("%Catalog")
+	check(catalog.get_child_count() == 1, "El primer rincón muestra sólo la mesa fuerte")
+	var first_card: Button = catalog.get_child(0)
+	check(
+		first_card.icon != null and first_card.text.contains("fuerte"), "La copia tiene miniatura"
+	)
+	first_card.pressed.emit()
 	var key: InputEventKey = InputEventKey.new()
 	key.keycode = KEY_RIGHT
 	key.pressed = true
@@ -75,7 +81,8 @@ func _run() -> void:
 		"Las flechas colocan con foco en las fichas"
 	)
 	home.editor.preview = Vector2(600, 440)
-	check(not home.editor._shelf.visible, "Colocar oculta el catálogo para despejar el jardín")
+	var sidebar: Control = home.editor.get_node("%Sidebar")
+	check(not sidebar.visible, "Colocar oculta el catálogo para despejar el jardín")
 	home.editor.commit()
 	check(manager.session.economy.built, "Construir confirma el primer proyecto")
 	check(manager.session.garden.objects.size() == 1, "Una copia persistente")
@@ -285,6 +292,138 @@ func _recent_challenge_attempts(home: Node) -> void:
 	await process_frame
 
 
+func _check_garden_catalog(editor: Node) -> void:
+	var modes: HBoxContainer = editor.get_node("%Modes")
+	var inventory: GridContainer = editor.get_node("%Catalog")
+	var categories: HBoxContainer = editor.get_node("%Categories")
+	var sidebar: Control = editor.get_node("%Sidebar")
+	var tools: HBoxContainer = editor.get_node("%Tools")
+	await process_frame
+	check(categories.is_visible_in_tree(), "Separa muebles y objetos para servir")
+	(categories.get_child(2) as Button).pressed.emit()
+	check(inventory.get_child_count() == 1, "El filtro muestra el plato desbloqueado")
+	var plate: Button = inventory.get_child(0)
+	check(plate.text == "Plato" and plate.icon != null, "El filtro mantiene la miniatura correcta")
+	(modes.get_child(1) as Button).pressed.emit()
+	check(inventory.get_child_count() == 1, "Mover ofrece sólo lo colocado en la parcela")
+	var table: Button = inventory.get_child(0)
+	var before: Dictionary = manager.session.garden.duplicate(true)
+	table.grab_focus()
+	table.pressed.emit()
+	check(editor.placing and not sidebar.visible, "La miniatura abre la vista previa de movimiento")
+	var orientation: int = editor._orientation
+	(tools.get_node("Rotate") as Button).grab_focus()
+	var accept: InputEventKey = InputEventKey.new()
+	accept.keycode = KEY_ENTER
+	accept.pressed = true
+	root.push_input(accept)
+	accept.pressed = false
+	root.push_input(accept)
+	check(
+		(
+			editor.placing
+			and editor._orientation == (orientation + 1) % 4
+			and manager.session.garden == before
+		),
+		"Enter activa Girar sin confirmar"
+	)
+	editor.cancel()
+	check(root.gui_get_focus_owner() == table, "Cancelar devuelve el foco a la miniatura")
+	table.pressed.emit()
+	(tools.get_node("Store") as Button).pressed.emit()
+	check(manager.session.garden.objects[0].stored, "Recoger lleva la copia al almacén")
+	(modes.get_child(2) as Button).pressed.emit()
+	check(inventory.get_child_count() == 1, "Almacén ofrece la misma copia, sin duplicarla")
+	(inventory.get_child(0) as Button).pressed.emit()
+	check(editor.placing and not sidebar.visible, "El almacén permite volver a colocar la copia")
+	editor.cancel()
+	editor.undo()
+	check(manager.session.garden == before, "Deshacer restituye la mesa tras recogerla")
+	(modes.get_child(1) as Button).pressed.emit()
+	(inventory.get_child(0) as Button).pressed.emit()
+	var target: Vector2 = Vector2(820, 460)
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = Vector2(232, 400)
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	check(
+		editor.placing and editor.get_node("%Hint").text.begins_with("×"),
+		"El borde de la parcela muestra el rechazo sin confirmar"
+	)
+	click.position = target
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	check(
+		not editor.placing and GardenLayout.point(manager.session.garden.objects[0]) == target,
+		"Un clic en suelo libre confirma el movimiento"
+	)
+	editor.undo()
+	(modes.get_child(0) as Button).pressed.emit()
+	await _capture("08_catalogo_lateral")
+	await _capture_compact("08_catalogo_lateral_compacto")
+	check(
+		sidebar.get_global_rect().end.x <= 1280.0, "La barra lateral queda dentro del área visible"
+	)
+
+
+func _check_garden_rotation(home: Node) -> void:
+	var editor: Node = home.editor
+	var table: Node = home._furniture.get_child(0)
+	var art: Control = table.art
+	var pick_point: Vector2 = art.get_global_transform() * table.art.picture_rect().get_center()
+	var before: Dictionary = manager.session.garden.duplicate(true)
+	var object: Dictionary = before.objects[0]
+	var anchor: Vector2 = GardenLayout.point(object)
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = pick_point
+	click.pressed = true
+	root.push_input(click, true)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = pick_point + Vector2(2, 0)
+	root.push_input(motion, true)
+	click.position = motion.position
+	click.pressed = false
+	root.push_input(click, true)
+	check(editor.placing and editor.preview == anchor, "Un clic con leve deriva no mueve la mesa")
+	motion.button_mask = 0
+	motion.position = anchor + Vector2(120, 25)
+	root.push_input(motion, true)
+	check(editor.preview == anchor, "Cruzar el jardín hacia los botones no mueve la mesa")
+	await process_frame
+	var rotate: Button = editor.get_node("%Tools/Rotate")
+	click.position = rotate.get_global_rect().get_center()
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	check(
+		editor._orientation == (int(object.orientation) + 1) % 4 and editor.preview == anchor,
+		"Girar con el ratón conserva el punto de apoyo"
+	)
+	var shortcut: InputEventKey = InputEventKey.new()
+	shortcut.keycode = KEY_R
+	shortcut.pressed = true
+	root.push_input(shortcut)
+	check(manager.session.garden == before, "Girar sólo modifica la vista previa hasta aplicar")
+	(editor.get_node("%Tools/Place") as Button).pressed.emit()
+	var placed: Dictionary = manager.session.garden.objects[0]
+	check(
+		(
+			GardenLayout.point(placed) == anchor
+			and int(placed.orientation) == (int(object.orientation) + 2) % 4
+		),
+		"Aplicar las dos rotaciones conserva las coordenadas guardadas"
+	)
+	editor.undo()
+
+
 func _garden_views(home: Node) -> void:
 	home.room.close_room()
 	home.change_district("patio")
@@ -293,6 +432,8 @@ func _garden_views(home: Node) -> void:
 	check(manager.purchase_design("lak"), "Compra un plato sin volver a pagar Fuerte")
 	check(manager.purchase_design("k'áanche'"), "Abre silla después del primer proyecto")
 	home.editor.open_editor("patio")
+	await _check_garden_catalog(home.editor)
+	await _check_garden_rotation(home)
 	home.editor.new_copy("lak|")
 	home.editor.support_selected()
 	await _capture("08_plato_sobre_mesa")
@@ -308,7 +449,7 @@ func _garden_views(home: Node) -> void:
 	home.get_node("ScreenLayout").preview_compact = true
 	home.get_node("ScreenLayout").refresh()
 	check(
-		home.editor._inventory.get_child(0).get_theme_font_size("font_size") >= 26,
+		home.editor.get_node("%Catalog").get_child(0).get_theme_font_size("font_size") >= 26,
 		"Las copias dinámicas usan la tipografía compacta del perfil"
 	)
 	home.get_node("ScreenLayout").preview_compact = false

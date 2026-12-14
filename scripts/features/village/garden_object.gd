@@ -61,3 +61,10 @@ func configure(object: Dictionary, selected: bool = false, support_orientation: 
 		z_index += 1
 	art.modulate = Color(1.12, 1.12, 0.8) if selected else Color.WHITE
 	hit_area = Rect2(position + Vector2(-90, -130), Vector2(180, 145))
+
+
+func contains_art_at(point: Vector2) -> bool:
+	return (
+		is_visible_in_tree()
+		and art.picture_rect().has_point(art.get_global_transform().affine_inverse() * point)
+	)

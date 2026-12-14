@@ -69,7 +69,7 @@ func _run() -> void:
 	check(not lab.visible and not paused and home.editor.placing, "Pasa directamente a colocar")
 	check(home.editor.district == "workshop", "Coloca en la parcela visitada")
 	check(
-		root.gui_get_focus_owner() == home.editor._tools.get_child(0),
+		root.gui_get_focus_owner() == home.editor.get_node("%Tools/Place"),
 		"La colocación recibe el foco"
 	)
 	check(manager.session.garden == before, "La vista previa vive fuera de la sesión")
@@ -103,7 +103,7 @@ func _run() -> void:
 		"Deshacer no reutiliza identidades guardadas"
 	)
 	check(manager.session.economy.designs.size() == 2, "Deshacer conserva diseños comprados")
-	home.editor._tools.get_child(6).pressed.emit()
+	home.editor.get_node("%Tools/Done").pressed.emit()
 	check(root.gui_get_focus_owner() == home._action, "Terminar devuelve el foco al paseo")
 	lab.open_lab(home.return_button)
 	lab.try_favorite("mayak|nojoch")

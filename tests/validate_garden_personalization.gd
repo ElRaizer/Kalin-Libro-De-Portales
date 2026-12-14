@@ -59,18 +59,16 @@ func _run() -> void:
 	await _capture(home, null, "05_reanudado")
 	home.editor.open_editor("patio")
 	var storage: Node = home._storage_panel
-	storage.open_storage(home.editor._tabs.get_node("Storage"))
+	var storage_button: Button = home.editor.get_node("%More/Storage")
+	storage.open_storage(storage_button)
 	storage.request_delete(plate_id)
 	var before: Dictionary = manager.session.snapshot()
 	_escape()
 	await process_frame
 	check(not storage.visible and not paused, "Esc descarta confirmación y devuelve la pausa")
 	check(manager.session.snapshot() == before, "Cerrar no elimina ni gasta")
-	check(
-		root.gui_get_focus_owner() == home.editor._tabs.get_node("Storage"),
-		"Devuelve foco al botón real"
-	)
-	storage.open_storage(home.editor._tabs.get_node("Storage"))
+	check(root.gui_get_focus_owner() == storage_button, "Devuelve foco al botón real")
+	storage.open_storage(storage_button)
 	storage.queue_free()
 	await process_frame
 	check(not paused, "Destruir panel libera la pausa")
@@ -84,7 +82,7 @@ func _run() -> void:
 func _identity(home: Node) -> void:
 	home.editor.open_editor("patio")
 	var panel: Node = home._identity_panel
-	var origin: Control = home.editor._tabs.get_node("Identity")
+	var origin: Control = home.editor.get_node("%More/Identity")
 	panel.open_identity("patio", origin)
 	check(paused and panel.visible, "La identidad pausa la edición")
 	check(panel._decorations.sign.disabled, "El proyecto pendiente mantiene los adornos bloqueados")
@@ -125,7 +123,8 @@ func _identity(home: Node) -> void:
 func _compositions(home: Node) -> void:
 	home.editor.open_editor("patio")
 	var panel: Node = home._storage_panel
-	panel.open_storage(home.editor._tabs.get_node("Storage"))
+	var origin: Button = home.editor.get_node("%More/Storage")
+	panel.open_storage(origin)
 	check(panel._capacity.text.contains("2 de 80"), "Explica capacidad global")
 	panel.request_save(0)
 	panel.cancel_action()
@@ -139,7 +138,7 @@ func _compositions(home: Node) -> void:
 	home.editor.rotate_selected()
 	home.editor.preview = Vector2(800, 450)
 	home.editor.commit()
-	panel.open_storage(home.editor._tabs.get_node("Storage"))
+	panel.open_storage(origin)
 	panel.request_save(1)
 	panel.confirm_action()
 	check(manager.session.garden_compositions.patio.size() == 2, "Dos espacios por parcela")

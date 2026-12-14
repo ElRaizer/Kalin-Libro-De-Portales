@@ -3,6 +3,7 @@
 [resource]
 script = ExtResource("script")
 rectangles = {
+NodePath("UI/Controls/GardenEditor/Sidebar"): Rect2(842, 76, 414, 516),
 NodePath("UI/Controls/RestProject"): Rect2(24, 78, 440, 56),
 NodePath("UI/Controls/SnackProject"): Rect2(24, 78, 510, 56),
 NodePath("UI/Controls/ExpansionProject"): Rect2(550, 78, 660, 56),

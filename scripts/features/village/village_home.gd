@@ -141,8 +141,9 @@ func _ready() -> void:
 	)
 	_neighbour_panel.next_requested.connect(_advance_neighbour)
 	_neighbour_panel.activity_requested.connect(_accept_encounter_activity)
-	editor = GardenEditor.new()
-	$UI/Controls.add_child(editor)
+	editor = $UI/Controls/GardenEditor
+	editor.pick_object = _garden_object_at
+	editor.catalog_changed.connect(func() -> void: $ScreenLayout.register_controls(editor))
 	_garden_identity = GardenIdentityView.new()
 	$World.add_child(_garden_identity)
 	_identity_panel = GardenIdentityPanel.new()
@@ -172,6 +173,8 @@ func _ready() -> void:
 			_action.visible = not editor.visible
 			_map_button.visible = not editor.visible
 			return_button.visible = not editor.visible
+			_title.text = "Mi jardín" if editor.visible else TITLES[district]
+			_refresh_album_entry()
 			_refresh_rest_entry()
 			queue_redraw()
 	)
@@ -831,7 +834,6 @@ func _refresh_garden() -> void:
 		GameManager.session.village_expansion.complete
 	)
 	_present_visit(false)
-	$ScreenLayout.register_controls(editor)
 	_hint.text = (
 		"Acércate a tu mesa para invitar a un amigo. M abre el mapa."
 		if GameManager.session.economy.built
@@ -845,7 +847,20 @@ func _refresh_garden() -> void:
 	GameManager.checkpoint(self)
 
 
+func _garden_object_at(point: Vector2) -> int:
+	var selected: GardenObject
+	for child: Node in _furniture.get_children():
+		if (
+			child is GardenObject
+			and child.contains_art_at(point)
+			and (selected == null or child.z_index >= selected.z_index)
+		):
+			selected = child
+	return selected.object_id if selected != null else 0
+
+
 func _show_garden_selection(id: int) -> void:
+	_book.visible = id == 0
 	for child: Node in _furniture.get_children():
 		if child is GardenObject:
 			var object: Dictionary = GardenLayout.object_by_id(

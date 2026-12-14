@@ -14,19 +14,11 @@ var _undo: Button
 
 
 func _build_content() -> void:
-	heading.text = "Mis acomodos y mis copias"
+	heading.text = "Mis acomodos"
 	_capacity = add_label(body, "")
-	add_label(
-		body,
-		"Guardar y mover no gastan puntos ni liberan capacidad. Eliminar una copia sí libera un espacio; su diseño permanece."
-	)
 	_slots = VBoxContainer.new()
 	_slots.add_theme_constant_override("separation", 12)
 	body.add_child(_slots)
-	add_label(
-		body,
-		"Restaurar un acomodo usa las mismas copias. Los muebles de esta parcela que sobren irán al almacén. Si falta una pieza, conservamos todo el jardín."
-	)
 	_inventory = VBoxContainer.new()
 	_inventory.add_theme_constant_override("separation", 8)
 	body.add_child(_inventory)
@@ -37,7 +29,7 @@ func _build_content() -> void:
 	_confirm = add_button(_confirmation, "Confirmar", confirm_action)
 	add_button(_confirmation, "Cancelar", cancel_action)
 	_confirmation.hide()
-	_undo = add_button(footer, "Deshacer última edición", undo_edit)
+	_undo = add_button(footer, "Deshacer", undo_edit)
 
 
 func open_storage(origin: Control) -> void:
@@ -46,14 +38,14 @@ func open_storage(origin: Control) -> void:
 	_pending_id = 0
 	_pending_slot = -1
 	refresh()
-	notice.text = "Los cambios se guardan al confirmarlos. Deshacer está disponible durante esta visita."
+	notice.text = ""
 	open_panel(origin)
 
 
 func refresh() -> void:
 	var session: GameSession = GameManager.session
 	_capacity.text = (
-		"Copias: %d de %d · límite compartido por los tres jardines y el almacén."
+		"Copias: %d de %d (jardines y almacén)"
 		% [session.garden.objects.size(), GardenLayout.MAX_OBJECTS]
 	)
 	for container: VBoxContainer in [_slots, _inventory]:
@@ -76,6 +68,7 @@ func refresh() -> void:
 		save_button.disabled = index >= profile.composition_slots
 		var restore_button: Button = add_button(row, "Restaurar", restore_composition.bind(index))
 		restore_button.disabled = not occupied
+		restore_button.tooltip_text = "Los muebles sobrantes van al almacén."
 	for object: Dictionary in session.garden.objects:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -103,7 +96,7 @@ func request_delete(id: int) -> void:
 	_pending_slot = -1
 	_confirmation.show()
 	_confirm.text = "Eliminar copia #%d" % id
-	notice.text = "Se elimina sólo esta copia. El diseño y los acomodos guardados permanecen. Puedes deshacer durante esta visita."
+	notice.text = "Conservas el diseño. Puedes deshacerlo."
 	_confirm.grab_focus()
 	refresh_focus()
 
@@ -113,7 +106,12 @@ func request_save(slot: int) -> void:
 	_pending_slot = slot
 	_confirmation.show()
 	_confirm.text = "Guardar en acomodo %d" % (slot + 1)
-	notice.text = "Se guardará el jardín colocado en esta parcela, sustituyendo ese espacio. El almacén no forma parte del acomodo."
+	var saved: Array = GameManager.session.garden_compositions.get(editor.district, [])
+	notice.text = (
+		"Esto reemplaza el acomodo anterior."
+		if slot >= 0 and slot < saved.size() and not saved[slot].is_empty()
+		else "Se guarda el acomodo de este jardín."
+	)
 	_confirm.grab_focus()
 	refresh_focus()
 
@@ -126,7 +124,7 @@ func confirm_action() -> void:
 		if not GameManager.save_garden_composition(
 			editor.district, _pending_slot, profile.composition_slots
 		):
-			message = "No se pudo guardar el acomodo. Conservamos el anterior; puedes reintentar."
+			message = "No se pudo guardar el acomodo. Inténtalo de nuevo."
 	else:
 		return
 	if message.is_empty():
@@ -134,7 +132,7 @@ func confirm_action() -> void:
 		_pending_slot = -1
 		refresh()
 		close_button.grab_focus()
-		notice.text = "Cambio guardado. Tus diseños y puntos se conservan."
+		notice.text = "✓ Cambio guardado"
 	else:
 		notice.text = message
 
@@ -143,7 +141,7 @@ func cancel_action() -> void:
 	_pending_id = 0
 	_pending_slot = -1
 	_confirmation.hide()
-	notice.text = "Cancelado. Conservamos tus copias y acomodos."
+	notice.text = ""
 	close_button.grab_focus()
 	refresh_focus()
 
@@ -154,9 +152,7 @@ func restore_composition(slot: int) -> void:
 	var message: String = editor.apply_composition(slot)
 	refresh()
 	close_button.grab_focus()
-	notice.text = (
-		"Acomodo restaurado. Puedes deshacer esta edición." if message.is_empty() else message
-	)
+	notice.text = "✓ Acomodo restaurado" if message.is_empty() else message
 
 
 func undo_edit() -> void:
@@ -165,9 +161,9 @@ func undo_edit() -> void:
 	editor.undo()
 	refresh()
 	notice.text = (
-		"Última edición deshecha."
+		"✓ Edición deshecha"
 		if not editor.has_undo()
-		else "No se pudo deshacer. Conservamos el jardín; puedes reintentar."
+		else "No se pudo deshacer. Inténtalo de nuevo."
 	)
 
 

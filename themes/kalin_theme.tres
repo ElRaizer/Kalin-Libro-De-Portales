@@ -335,6 +335,38 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="ParchmentInput"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.972, 0.885, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.37, 0.21, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ParchmentInputFocus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.58, 0.37, 0.09, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="QuietToggle"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_disabled_color = Color(0.3, 0.21, 0.12, 1)
@@ -373,6 +405,9 @@ KalinAudioButton/styles/focus = SubResource("KeyboardFocus")
 KalinAudioButton/styles/normal = SubResource("AudioButton")
 KalinBookCard/base_type = &"Panel"
 KalinBookCard/styles/panel = SubResource("BookCard")
+KalinChoiceTile/base_type = &"KalinSecondaryButton"
+KalinChoiceTile/colors/font_pressed_color = Color(0.231, 0.141, 0.082, 1)
+KalinChoiceTile/colors/font_hover_pressed_color = Color(0.231, 0.141, 0.082, 1)
 KalinChoicesPanel/base_type = &"Panel"
 KalinChoicesPanel/styles/panel = SubResource("ChoicesPanel")
 KalinCompletionPanel/base_type = &"Panel"
@@ -403,6 +438,14 @@ KalinOptionButton/styles/focus = SubResource("KeyboardFocus")
 KalinOptionButton/styles/hover = SubResource("TealButtonHover")
 KalinOptionButton/styles/normal = SubResource("TealButtonNormal")
 KalinOptionButton/styles/pressed = SubResource("GoldButtonPressed")
+KalinParchmentInput/base_type = &"LineEdit"
+KalinParchmentInput/colors/caret_color = Color(0.086, 0.294, 0.282, 1)
+KalinParchmentInput/colors/font_color = Color(0.086, 0.294, 0.282, 1)
+KalinParchmentInput/colors/font_placeholder_color = Color(0.39, 0.32, 0.23, 1)
+KalinParchmentInput/colors/font_selected_color = Color(1, 0.972, 0.885, 1)
+KalinParchmentInput/colors/selection_color = Color(0.086, 0.294, 0.282, 1)
+KalinParchmentInput/styles/focus = SubResource("ParchmentInputFocus")
+KalinParchmentInput/styles/normal = SubResource("ParchmentInput")
 KalinPrimaryButton/base_type = &"Button"
 KalinPrimaryButton/colors/font_color = Color(0.231, 0.141, 0.082, 1)
 KalinPrimaryButton/colors/font_disabled_color = Color(0.42, 0.384, 0.325, 1)
@@ -414,6 +457,11 @@ KalinPrimaryButton/styles/focus = SubResource("KeyboardFocus")
 KalinPrimaryButton/styles/hover = SubResource("GoldButtonHover")
 KalinPrimaryButton/styles/normal = SubResource("GoldButtonNormal")
 KalinPrimaryButton/styles/pressed = SubResource("GoldButtonPressed")
+KalinQuietToggle/base_type = &"CheckButton"
+KalinQuietToggle/styles/normal = SubResource("QuietToggle")
+KalinQuietToggle/styles/hover = SubResource("QuietToggle")
+KalinQuietToggle/styles/pressed = SubResource("QuietToggle")
+KalinQuietToggle/styles/hover_pressed = SubResource("QuietToggle")
 KalinRequestPanel/base_type = &"Panel"
 KalinRequestPanel/styles/panel = SubResource("RequestPanel")
 KalinSecondaryButton/base_type = &"Button"

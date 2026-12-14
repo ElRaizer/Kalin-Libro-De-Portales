@@ -2,155 +2,263 @@ extends Control
 class_name GardenEditor
 
 signal changed
+signal catalog_changed
 signal closed
 signal selection_changed(id: int)
 signal identity_requested(origin: Control)
 signal storage_requested(origin: Control)
+
+enum Inventory { CREATE, GARDEN, STORAGE }
+enum Category { ALL, FURNITURE, SERVING }
+
+
+class CatalogEntry:
+	var key: String
+	var copy_id: int
+
+	func _init(design_key: String, id: int = 0) -> void:
+		key = design_key
+		copy_id = id
+
+
+const FURNITURE_WORDS: Array[String] = ["mayak", "k'áanche'", "k'áan"]
+const DRAG_DISTANCE: float = 4.0
+
 var selected_id: int = 0
 var preview: Vector2 = Vector2(640, 440)
 var district: String = "patio"
 var placing: bool = false
+var pick_object: Callable
 var _orientation: int = 0
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
+var _drag_start: Vector2 = Vector2.ZERO
+var _confirm_on_release: bool = false
 var _new_id: int = 0
 var _new_before: Dictionary = {}
 var _draft_garden: Dictionary = {}
-var _inventory_mode: String = "copies"
+var _mode: Inventory = Inventory.CREATE
+var _category: Category = Category.ALL
 var _undo: Dictionary = {}
-var _inventory: HBoxContainer
-var _tools: HBoxContainer
-var _hint: Label
 var _preview_art: GardenObject
-var _tabs: HBoxContainer
-var _shelf: ScrollContainer
-var _copy_word: String = ""
+var _footprint: Rect2
+var _preview_valid: bool
+var _return_focus: Control
+var _mode_buttons: Array[Button] = []
+var _category_buttons: Array[Button] = []
+var _confirm_button: Button
+var _rotate_button: Button
+var _support_button: Button
+var _store_button: Button
+var _cancel_button: Button
+var _undo_button: Button
+var _done_button: Button
+@onready var _catalog: GridContainer = %Catalog
+@onready var _hint: Label = %Hint
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_inventory = HBoxContainer.new()
-	_inventory.add_theme_constant_override("separation", 12)
-	var tabs: HBoxContainer = HBoxContainer.new()
-	_tabs = tabs
-	tabs.add_theme_constant_override("separation", 12)
-	tabs.position = Vector2(20, 72)
-	add_child(tabs)
-	_button(tabs, "Copias gratis", _show_inventory.bind("copies"))
-	_button(tabs, "Mis muebles y almacén", _show_inventory.bind("owned"))
-	var identity_button: Button = _button(tabs, "Nombre y adornos", _open_identity)
-	identity_button.name = "Identity"
-	var storage_button: Button = _button(tabs, "Acomodos y copias", _open_storage)
-	storage_button.name = "Storage"
-	var scroll: ScrollContainer = ScrollContainer.new()
-	_shelf = scroll
-	scroll.position = Vector2(20, 130)
-	scroll.size = Vector2(1240, 66)
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	scroll.add_child(_inventory)
-	_tools = HBoxContainer.new()
-	_tools.add_theme_constant_override("separation", 10)
-	_tools.position = Vector2(24, 635)
-	add_child(_tools)
-	_button(_tools, "Colocar", commit)
-	_button(_tools, "Girar", rotate_selected)
-	_button(_tools, "Encima de mesa", support_selected)
-	_button(_tools, "Guardar", store_selected)
-	_button(_tools, "Cancelar", cancel)
-	_button(_tools, "Deshacer", undo)
-	_button(
-		_tools,
-		"Terminar",
-		func() -> void:
-			cancel()
-			hide()
-			closed.emit()
-	)
-	_hint = Label.new()
-	_hint.position = Vector2(24, 595)
-	_hint.size = Vector2(1230, 38)
-	_hint.add_theme_font_size_override("font_size", 22)
-	_hint.add_theme_color_override("font_color", Color("164b48"))
-	add_child(_hint)
-	hide()
+	for label: String in ["Crear", "Mover", "Almacén"]:
+		var mode: Inventory = _mode_buttons.size() as Inventory
+		_mode_buttons.append(_choice(%Modes, label, _show_inventory.bind(mode)))
+	for label: String in ["Todo", "Muebles", "Para servir"]:
+		var category: Category = _category_buttons.size() as Category
+		_category_buttons.append(_choice(%Categories, label, _show_category.bind(category)))
+	var identity: Button = _button(%More, "Personalizar", Callable())
+	identity.name = &"Identity"
+	identity.tooltip_text = "Nombre y adornos"
+	identity.pressed.connect(func() -> void: identity_requested.emit(identity))
+	var storage: Button = _button(%More, "Acomodos", Callable())
+	storage.name = &"Storage"
+	storage.tooltip_text = "Acomodos y copias"
+	storage.pressed.connect(func() -> void: storage_requested.emit(storage))
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	storage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_button = _button(%Tools, "Colocar", commit)
+	_confirm_button.name = &"Place"
+	_confirm_button.theme_type_variation = &"KalinPrimaryButton"
+	_rotate_button = _button(%Tools, "Girar", rotate_selected)
+	_rotate_button.name = &"Rotate"
+	_rotate_button.tooltip_text = "Girar (R)"
+	_support_button = _button(%Tools, "Sobre mesa", support_selected)
+	_store_button = _button(%Tools, "Recoger", store_selected)
+	_store_button.name = &"Store"
+	_cancel_button = _button(%Tools, "Cancelar", cancel)
+	_undo_button = _button(%Tools, "Deshacer", undo)
+	var spacer: Control = Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	%Tools.add_child(spacer)
+	_done_button = _button(%Tools, "Listo", _close_editor)
+	_done_button.name = &"Done"
+	_done_button.theme_type_variation = &"KalinPrimaryButton"
+	for button: Button in [
+		_confirm_button,
+		_rotate_button,
+		_support_button,
+		_store_button,
+		_cancel_button,
+		_undo_button,
+		_done_button
+	]:
+		button.custom_minimum_size = Vector2(112, 56)
+	_confirm_button.custom_minimum_size.x = 152
+	_done_button.custom_minimum_size.x = 144
 
 
 func open_editor(area: String) -> void:
 	district = area
+	_mode = Inventory.CREATE
+	_category = Category.ALL
 	show()
-	refresh()
-	_hint.text += " Flechas mueven; Enter coloca."
-	if _inventory.get_child_count() > 0:
-		(_inventory.get_child(0) as Button).grab_focus()
+	_refresh_catalog()
+	_focus_catalog()
 
 
-func _button(parent: Control, text: String, action: Callable) -> Button:
+func _button(parent: Control, label: String, action: Callable) -> Button:
 	var button: Button = Button.new()
-	button.text = text
+	button.text = label
 	button.theme_type_variation = &"KalinSecondaryButton"
 	button.custom_minimum_size.y = 48
-	if parent == _inventory:
-		button.custom_minimum_size = Vector2(150, 54)
+	if action.is_valid():
+		button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
+func _choice(parent: Control, label: String, action: Callable) -> Button:
+	var button: SelectionButton = SelectionButton.new()
+	button.text = label
+	button.theme_type_variation = &"KalinSecondaryButton"
+	button.custom_minimum_size.y = 48
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.toggle_mode = true
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
 
 
 func refresh() -> void:
-	_refresh_tools()
-	for child: Node in _inventory.get_children():
-		_inventory.remove_child(child)
-		child.queue_free()
-	var session: GameSession = GameManager.session
-	_hint.text = (
-		"Copias: %d/%d · Jardines y almacén comparten el límite."
-		% [session.garden.objects.size(), GardenLayout.MAX_OBJECTS]
-	)
-	var shown: Array[String] = []
-	if _inventory_mode == "copies" and not _copy_word.is_empty():
-		_button(_inventory, "← Objetos", _choose_copy_word.bind(""))
-	for id: String in CombinationCatalog.targets():
-		if _inventory_mode != "copies" or (not session.economy.built and id != "mayak|chich"):
-			continue
-		if MagicEconomy.can_build(session.economy, id, session.words_learned):
-			var title: String = str(CombinationCatalog.targets()[id])
-			var word: String = id.get_slice("|", 0)
-			if _copy_word.is_empty():
-				if word not in shown:
-					shown.append(word)
-					_button(
-						_inventory,
-						str(VocabularyCatalog.entry(word).spanish),
-						_choose_copy_word.bind(word)
-					)
-			elif word == _copy_word:
-				_button(_inventory, "＋ " + title, new_copy.bind(id))
-	for object: Dictionary in session.garden.objects:
-		if _inventory_mode != "owned":
-			continue
-		if object.stored or object.district == district:
-			_button(
-				_inventory,
-				(
-					("Almacén: " if object.stored else "Mover: ")
-					+ str(CombinationCatalog.targets()[object.key])
-				),
-				select_object.bind(int(object.id))
-			)
+	_refresh_catalog()
+	if visible and get_viewport().gui_get_focus_owner() == null:
+		_focus_catalog()
 	changed.emit()
 
 
-func _show_inventory(mode: String) -> void:
+func _refresh_catalog() -> void:
+	_refresh_tools()
+	for child: Node in _catalog.get_children():
+		_catalog.remove_child(child)
+		child.queue_free()
+	var session: GameSession = GameManager.session
+	var titles: Dictionary = CombinationCatalog.targets()
+	var entries: Array[CatalogEntry] = []
+	if _mode == Inventory.CREATE:
+		for key: String in titles:
+			if (
+				(session.economy.built or key == "mayak|chich")
+				and MagicEconomy.can_build(session.economy, key, session.words_learned)
+			):
+				entries.append(CatalogEntry.new(key))
+	else:
+		for object: Dictionary in session.garden.objects:
+			if _mode == Inventory.STORAGE and object.stored:
+				entries.append(CatalogEntry.new(object.key, int(object.id)))
+			elif _mode == Inventory.GARDEN and not object.stored and object.district == district:
+				entries.append(CatalogEntry.new(object.key, int(object.id)))
+	var categories: Dictionary[Category, bool] = {}
+	for entry: CatalogEntry in entries:
+		categories[_category_for(entry.key)] = true
+	if not categories.has(_category):
+		_category = Category.ALL
+	%Categories.visible = categories.size() > 1
+	for index: int in range(_mode_buttons.size()):
+		_mark_choice(_mode_buttons[index], index == _mode)
+	for index: int in range(_category_buttons.size()):
+		_mark_choice(_category_buttons[index], index == _category)
+	for entry: CatalogEntry in entries:
+		if _category == Category.ALL or _category == _category_for(entry.key):
+			_add_card(entry, titles[entry.key])
+	%Shelf.visible = not entries.is_empty()
+	%Empty.visible = entries.is_empty()
+	match _mode:
+		Inventory.CREATE:
+			%Empty.text = "Consigue diseños en el libro."
+		Inventory.GARDEN:
+			%Empty.text = "Tu jardín está vacío."
+		Inventory.STORAGE:
+			%Empty.text = "Almacén vacío."
+	_hint.text = ""
+	catalog_changed.emit()
+
+
+func _mark_choice(button: Button, active: bool) -> void:
+	button.set_pressed_no_signal(active)
+	button.theme_type_variation = &"KalinPrimaryButton" if active else &"KalinSecondaryButton"
+
+
+func _category_for(key: String) -> Category:
+	return Category.FURNITURE if key.get_slice("|", 0) in FURNITURE_WORDS else Category.SERVING
+
+
+func _add_card(entry: CatalogEntry, title: String) -> void:
+	var word: String = entry.key.get_slice("|", 0)
+	var quality: String = entry.key.get_slice("|", 1)
+	var name_text: String = title.trim_prefix("una ").trim_prefix("un ")
+	var label: String = name_text.left(1).to_upper() + name_text.substr(1)
+	var split_at: int = label.find(" ")
+	var card: Button = _button(_catalog, label, Callable())
+	card.text = (
+		label if split_at < 0 else label.substr(0, split_at) + "\n" + label.substr(split_at + 1)
+	)
+	card.tooltip_text = label
+	card.accessibility_name = (
+		label if entry.copy_id == 0 else "%s, copia %d" % [label, entry.copy_id]
+	)
+	card.custom_minimum_size = Vector2(136, 124)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_font_size_override("font_size", 20)
+	card.icon = VillageUseArt.object_texture(word, quality)
+	card.expand_icon = true
+	card.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	card.add_theme_constant_override("icon_max_width", 76)
+	card.pressed.connect(_select_card.bind(card, entry))
+
+
+func _select_card(card: Control, entry: CatalogEntry) -> void:
+	if entry.copy_id == 0:
+		new_copy(entry.key)
+	else:
+		select_object(entry.copy_id)
+	if placing:
+		_return_focus = card
+
+
+func _focus_catalog() -> void:
+	if _catalog.get_child_count() > 0:
+		(_catalog.get_child(0) as Control).grab_focus()
+	else:
+		_mode_buttons[_mode].grab_focus()
+
+
+func _show_inventory(mode: Inventory) -> void:
+	_mode = mode
+	_category = Category.ALL
+	%Shelf.scroll_vertical = 0
+	_refresh_catalog()
+
+
+func _show_category(category: Category) -> void:
+	_category = category
+	%Shelf.scroll_vertical = 0
+	_refresh_catalog()
+
+
+func _close_editor() -> void:
 	cancel()
-	_inventory_mode = mode
-	_copy_word = ""
-	refresh()
-
-
-func _choose_copy_word(word: String) -> void:
-	_copy_word = word
-	refresh()
+	hide()
+	closed.emit()
 
 
 func new_copy(id: String) -> bool:
@@ -159,7 +267,7 @@ func new_copy(id: String) -> bool:
 		not MagicEconomy.can_build(GameManager.session.economy, id, GameManager.learned_words())
 		or (not GameManager.session.economy.built and id != "mayak|chich")
 	):
-		_hint.text = "Construye primero el rincón de Mesa y Fuerte; ensayar sigue siendo gratis."
+		_hint.text = "Primero, coloca una mesa fuerte."
 		return false
 	_new_before = GameManager.session.garden.duplicate(true)
 	_draft_garden = _new_before.duplicate(true)
@@ -171,7 +279,7 @@ func new_copy(id: String) -> bool:
 	else:
 		_draft_garden.clear()
 		_new_before.clear()
-		_hint.text = "El almacén está lleno. Reutiliza uno de tus muebles."
+		_hint.text = "Límite de copias alcanzado."
 		return false
 
 
@@ -182,10 +290,11 @@ func _editing_garden() -> Dictionary:
 func select_object(id: int) -> void:
 	if _new_id != 0 and id != _new_id:
 		cancel()
-	selected_id = id
 	var object: Dictionary = GardenLayout.object_by_id(_editing_garden(), id)
 	if object.is_empty():
 		return
+	selected_id = id
+	_return_focus = get_viewport().gui_get_focus_owner()
 	preview = GardenLayout.point(object)
 	_orientation = int(object.orientation)
 	placing = true
@@ -202,86 +311,112 @@ func select_object(id: int) -> void:
 			supported.configure(child, false, _orientation)
 			supported.position = Vector2.ZERO
 			supported.z_index = 1
-	_hint.text = "Toca suelo libre. Esc cancela; guardar conserva el mueble."
 	_update_preview()
 	_refresh_tools()
 	selection_changed.emit(id)
-	(_tools.get_child(0) as Button).grab_focus()
+	_confirm_button.grab_focus()
 
 
 func _refresh_tools() -> void:
-	_tabs.visible = not placing
-	_shelf.visible = not placing
+	%Sidebar.visible = not placing
 	var object: Dictionary = GardenLayout.object_by_id(_editing_garden(), selected_id)
 	var word: String = str(object.get("key", "")).get_slice("|", 0)
-	_tools.get_child(0).visible = placing
-	_tools.get_child(1).visible = placing and word in ["k'áanche'", "mayak"]
-	_tools.get_child(2).visible = placing and word == "lak"
-	_tools.get_child(3).visible = (
+	_confirm_button.visible = placing
+	_rotate_button.visible = placing and word in ["k'áanche'", "mayak"]
+	_support_button.visible = placing and word == "lak"
+	_store_button.visible = (
 		placing and selected_id > 0 and not object.is_empty() and not object.stored
 	)
-	_tools.get_child(4).visible = placing
-	_tools.get_child(5).visible = not placing and not _undo.is_empty()
-	_tools.get_child(6).visible = not placing
+	_confirm_button.text = "Aplicar" if _store_button.visible else "Colocar aquí"
+	_cancel_button.visible = placing
+	_undo_button.visible = not placing and not _undo.is_empty()
+	_done_button.visible = not placing
 
 
 func _input(event: InputEvent) -> void:
-	# La colocación recibe las flechas antes de que el foco de un botón las use para navegar.
-	if visible and placing and not get_tree().paused and event is InputEventKey and event.pressed:
-		if event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_ENTER, KEY_ESCAPE]:
-			_handle_key(event)
+	if not is_visible_in_tree() or not placing or get_tree().paused:
+		return
+	if _dragging and event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_dragging = false
+			var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
+			if _inside_plot(point) and _drag_moves_object(point):
+				preview = point + _drag_offset
+				_update_preview()
+				commit()
 			get_viewport().set_input_as_handled()
+	if event is InputEventKey and event.pressed:
+		# Tab recorre las acciones; las flechas siguen moviendo el mueble.
+		if event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_ESCAPE]:
+			_handle_key(event)
+		elif event.keycode == KEY_R and _rotate_button.visible:
+			get_viewport().set_input_as_handled()
+			if not event.echo:
+				rotate_selected()
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			get_viewport().set_input_as_handled()
+			if event.echo:
+				return
+			var focused: Button = get_viewport().gui_get_focus_owner() as Button
+			if focused != null and focused.get_parent() == %Tools and not focused.disabled:
+				focused.pressed.emit()
+			else:
+				commit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or get_tree().paused:
+	if not is_visible_in_tree() or get_tree().paused:
 		return
-	if event is InputEventMouseMotion and _dragging:
-		preview = get_global_mouse_position() + _drag_offset
-		_update_preview()
-		get_viewport().set_input_as_handled()
-		return
-	if (
-		event is InputEventMouseButton
-		and event.button_index == MOUSE_BUTTON_LEFT
-		and not event.pressed
-	):
+	if event is InputEventMouseMotion and placing:
+		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 		if _dragging:
-			_dragging = false
-			commit()
+			if _drag_moves_object(point):
+				preview = point + _drag_offset
+				_update_preview()
 			get_viewport().set_input_as_handled()
+		elif _inside_plot(point):
+			# Las copias del catálogo siguen el ratón hasta su primera colocación.
+			var object: Dictionary = GardenLayout.object_by_id(_editing_garden(), selected_id)
+			if object.get("stored", false):
+				preview = point
+				_update_preview()
+				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var location: Vector2 = get_global_mouse_position()
-		var inside: bool = false
-		for plot: Rect2 in GameContent.VILLAGE_SPACES.space(district).plots(
-			GameManager.session.village_expansion.complete
-		):
-			inside = inside or plot.has_point(location)
-		if placing and inside:
-			preview = location
-			_dragging = true
-			_drag_offset = Vector2.ZERO
-			_update_preview()
-		elif location.y > 160 and location.y < 570:
-			var objects: Array = GameManager.session.garden.objects.duplicate()
-			objects.reverse()
-			for object: Dictionary in objects:
-				if (
-					not object.stored
-					and object.district == district
-					and (
-						Rect2(GardenLayout.point(object) - Vector2(80, 120), Vector2(160, 140))
-						. has_point(location)
-					)
-				):
-					select_object(int(object.id))
-					_dragging = true
-					_drag_offset = preview - location
-					break
+		var location: Vector2 = get_canvas_transform().affine_inverse() * event.position
+		if placing:
+			if _inside_plot(location):
+				preview = location
+				_begin_drag(location, true)
+				_update_preview()
+		elif pick_object.is_valid():
+			var id: int = pick_object.call(location)
+			if id != 0:
+				select_object(id)
+				_begin_drag(location, false)
 		get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed:
 		_handle_key(event)
+
+
+func _begin_drag(location: Vector2, confirm_on_release: bool) -> void:
+	_dragging = true
+	_drag_start = location
+	_drag_offset = preview - location
+	_confirm_on_release = confirm_on_release
+
+
+func _drag_moves_object(point: Vector2) -> bool:
+	return _confirm_on_release or point.distance_to(_drag_start) > DRAG_DISTANCE
+
+
+func _inside_plot(point: Vector2) -> bool:
+	for plot: Rect2 in GameContent.VILLAGE_SPACES.space(district).plots(
+		GameManager.session.village_expansion.complete
+	):
+		if plot.has_point(point):
+			return true
+	return false
 
 
 func _handle_key(event: InputEventKey) -> void:
@@ -295,18 +430,17 @@ func _handle_key(event: InputEventKey) -> void:
 			delta.y = -12
 		KEY_DOWN:
 			delta.y = 12
-		KEY_ENTER:
+		KEY_ENTER, KEY_KP_ENTER:
 			commit()
 		KEY_ESCAPE:
 			if placing:
 				cancel()
 			else:
-				hide()
-				closed.emit()
+				_close_editor()
 	if placing and delta != Vector2.ZERO:
 		preview += delta
 		_update_preview()
-	if delta != Vector2.ZERO or event.keycode in [KEY_ENTER, KEY_ESCAPE]:
+	if delta != Vector2.ZERO or event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
 
 
@@ -314,7 +448,7 @@ func _update_preview() -> void:
 	if not is_instance_valid(_preview_art):
 		return
 	_preview_art.position = preview
-	var valid: bool = GardenLayout.valid_position(
+	_preview_valid = GardenLayout.valid_position(
 		_editing_garden(),
 		selected_id,
 		preview,
@@ -323,12 +457,20 @@ func _update_preview() -> void:
 		GameManager.session.village_expansion.complete,
 		_orientation
 	)
-	_preview_art.modulate = Color(1, 1, 1, 0.8) if valid else Color(1, 0.5, 0.4, 0.8)
-	_hint.text = (
-		"Enter o Colocar para confirmar."
-		if valid
-		else "Falta espacio: deja libres el sendero y los otros muebles."
-	)
+	var object: Dictionary = GardenLayout.object_by_id(_editing_garden(), selected_id)
+	var extent: Vector2 = GardenLayout.footprint(object.key, _orientation)
+	_footprint = Rect2(preview - extent * 0.5, extent)
+	_preview_art.modulate = Color(1, 1, 1, 0.8) if _preview_valid else Color(1, 0.5, 0.4, 0.8)
+	_hint.text = ("✓  Espacio libre" if _preview_valid else "×  Busca espacio")
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not placing:
+		return
+	var color: Color = Color("30654d") if _preview_valid else Color("9a3e36")
+	draw_rect(_footprint, Color(color, 0.32))
+	draw_rect(_footprint, color, false, 3.0)
 
 
 func remember() -> void:
@@ -357,7 +499,7 @@ func commit() -> void:
 			selected_id, preview, district, _orientation
 		)
 	if not accepted:
-		_hint.text = "Busca un espacio libre dentro del jardín."
+		_hint.text = "×  Busca espacio"
 		return
 	_undo = before
 	_new_id = 0
@@ -369,8 +511,11 @@ func commit() -> void:
 
 func rotate_selected() -> void:
 	var object: Dictionary = GardenLayout.object_by_id(_editing_garden(), selected_id)
-	if object.is_empty() or object.key.get_slice("|", 0) not in ["k'áanche'", "mayak"]:
-		_hint.text = "Las sillas y mesas tienen vistas de giro."
+	if (
+		not placing
+		or object.is_empty()
+		or object.key.get_slice("|", 0) not in ["k'áanche'", "mayak"]
+	):
 		return
 	_orientation = (_orientation + 1) % 4
 	var drawing: Dictionary = object.duplicate(true)
@@ -415,7 +560,7 @@ func support_selected() -> void:
 			cancel()
 			refresh()
 			return
-	_hint.text = "Elige un plato y coloca primero una mesa con superficie libre."
+	_hint.text = "Necesitas una mesa libre."
 
 
 func _nearer_table(a: Dictionary, b: Dictionary) -> bool:
@@ -430,6 +575,7 @@ func store_selected() -> void:
 
 
 func cancel() -> void:
+	var was_placing: bool = placing
 	placing = false
 	_dragging = false
 	if _new_id != 0 and not _new_before.is_empty():
@@ -441,6 +587,14 @@ func cancel() -> void:
 		_preview_art.queue_free()
 	_preview_art = null
 	_refresh_tools()
+	if was_placing:
+		_hint.text = ""
+		if is_instance_valid(_return_focus) and _return_focus.is_visible_in_tree():
+			_return_focus.grab_focus()
+		elif is_visible_in_tree():
+			_focus_catalog()
+	_return_focus = null
+	queue_redraw()
 	selection_changed.emit(0)
 
 
@@ -449,7 +603,7 @@ func undo() -> void:
 		return
 	cancel()
 	if not GameManager.restore_garden_layout(_undo):
-		_hint.text = "No se pudo deshacer. Conservamos tu jardín y puedes reintentar."
+		_hint.text = "No se pudo deshacer. Inténtalo de nuevo."
 		return
 	_undo.clear()
 	refresh()
@@ -475,11 +629,3 @@ func apply_composition(slot: int) -> String:
 		_undo = before
 		refresh()
 	return error
-
-
-func _open_identity() -> void:
-	identity_requested.emit(_tabs.get_node("Identity") as Control)
-
-
-func _open_storage() -> void:
-	storage_requested.emit(_tabs.get_node("Storage") as Control)
