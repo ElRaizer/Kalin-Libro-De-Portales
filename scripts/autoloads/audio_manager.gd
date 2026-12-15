@@ -37,6 +37,7 @@ const MIN_REPEAT_MSEC := 45
 var effect_history: Array[String] = []
 var music_volume: float = 0.8
 var effects_volume: float = 1.0
+var ambience_volume: float = 1.0
 var muted: bool = false
 var current_music: AudioStream
 var current_ambience: AudioStream
@@ -271,8 +272,17 @@ func set_music_volume(value: float) -> void:
 	_queue_save()
 
 
-func set_effects_volume(value: float) -> void:
+# El control Sonidos del menú principal sigue ajustando ambos canales.
+func set_effects_volume(value: float, include_ambience: bool = true) -> void:
 	effects_volume = clampf(value, 0.0, 1.0)
+	if include_ambience:
+		ambience_volume = effects_volume
+	_apply_bus_volumes()
+	_queue_save()
+
+
+func set_ambience_volume(value: float) -> void:
+	ambience_volume = clampf(value, 0.0, 1.0)
 	_apply_bus_volumes()
 	_queue_save()
 
@@ -285,7 +295,7 @@ func set_muted(value: bool) -> void:
 
 func _apply_bus_volumes() -> void:
 	_set_bus(BUS_MUSIC, music_volume, duck_offset_db)
-	_set_bus(BUS_AMBIENCE, effects_volume, 0.0)
+	_set_bus(BUS_AMBIENCE, ambience_volume, 0.0)
 	_set_bus(BUS_EFFECTS, effects_volume, 0.0)
 	AudioServer.set_bus_mute(0, muted)
 	volume_changed.emit()
@@ -305,6 +315,7 @@ func _load_settings() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	music_volume = default_music_volume
 	effects_volume = default_effects_volume
+	ambience_volume = default_effects_volume
 	muted = false
 	if config.load(SETTINGS_PATH) == OK:
 		music_volume = _settings_volume(
@@ -312,6 +323,9 @@ func _load_settings() -> void:
 		)
 		effects_volume = _settings_volume(
 			config.get_value("volumen", "sonidos", effects_volume), effects_volume
+		)
+		ambience_volume = _settings_volume(
+			config.get_value("volumen", "ambiente", effects_volume), effects_volume
 		)
 		var saved_mute: Variant = config.get_value("volumen", "silencio", false)
 		if saved_mute is bool:
@@ -337,6 +351,7 @@ func _save_settings() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("volumen", "musica", music_volume)
 	config.set_value("volumen", "sonidos", effects_volume)
+	config.set_value("volumen", "ambiente", ambience_volume)
 	config.set_value("volumen", "silencio", muted)
 	var error: Error = config.save(SETTINGS_PATH)
 	if error != OK:
