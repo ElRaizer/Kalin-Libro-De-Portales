@@ -1,6 +1,7 @@
 extends Node2D
 class_name KalinWalker
 
+var grounded: bool = false
 var _upper: Sprite2D
 var _left: Sprite2D
 var _right: Sprite2D
@@ -34,24 +35,51 @@ func _part(texture: Texture2D, offset: Vector2) -> Sprite2D:
 	return sprite
 
 
-func step(velocity: Vector2, delta: float, reduced: bool) -> void:
+func step(velocity: Vector2, delta: float, reduced: bool, heading: Vector2 = Vector2.ZERO) -> void:
 	if not is_instance_valid(_upper):
 		return
 	var moving: bool = velocity.length() > 0.1
 	if moving:
 		_phase += velocity.length() * delta / STEP_LENGTH * PI
+		var facing: Vector2 = velocity if heading.is_zero_approx() else heading
+		var threshold: float = 0.7
+		if not heading.is_zero_approx():
+			threshold = 0.55 if _upper.texture == BACK else 0.85
 		_upper.texture = (
-			CARRY if _carrying else (BACK if velocity.y < -absf(velocity.x) * 0.7 else FRONT)
+			CARRY if _carrying else (BACK if facing.y < -absf(facing.x) * threshold else FRONT)
 		)
-		if absf(velocity.x) > 1:
-			_upper.flip_h = velocity.x < 0
+		if absf(facing.x) > (1.0 if heading.is_zero_approx() else 0.18):
+			_upper.flip_h = facing.x < 0
 	var stride: float = sin(_phase) if moving and not reduced else 0.0
 	# El recorte completo salta; el origen del suelo y su sombra permanecen estables.
-	_body.position.y = -absf(stride) * HOP_HEIGHT
+	_body.position = Vector2(0, -absf(stride) * HOP_HEIGHT)
 	_body.rotation = stride * 0.025
 	_left.position = Vector2(-10, -10)
 	_right.position = Vector2(10, -10)
-	z_index = int(position.y)
+	if grounded:
+		_body.position.y = -absf(stride) * 2
+		_body.rotation = 0
+		_left.position.y += minf(stride, 0) * 10
+		_right.position.y -= maxf(stride, 0) * 10
+		_left.rotation = stride * 0.14
+		_right.rotation = -stride * 0.14
+	else:
+		z_index = int(position.y)
+
+
+func rest_at(seat: Vector2, hammock: bool) -> void:
+	step(Vector2.ZERO, 0.0, true)
+	_upper.texture = FRONT
+	_upper.flip_h = false
+	_body.position = to_local(seat)
+	if hammock:
+		_body.rotation = -1.17
+		_body.position += Vector2(55, 4)
+	else:
+		_left.rotation = 0.38
+		_right.rotation = -0.38
+		_left.position.x -= 4
+		_right.position.x += 4
 
 
 func set_carrying(enabled: bool) -> void:
