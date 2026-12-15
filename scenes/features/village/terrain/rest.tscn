@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://Arte/aldea/terrain/rest.svg" id="rest"]
+[sub_resource type="RectangleShape2D" id="base"]
+size = Vector2(182, 36)
+[node name="Rest" type="StaticBody2D"]
+metadata/rest = "bench"
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -47)
+texture = ExtResource("rest")
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("base")
+
+[node name="Approach" type="Marker2D" parent="."]
+position = Vector2(0, 48)
+[node name="Seat" type="Marker2D" parent="."]
+position = Vector2(0, -8)

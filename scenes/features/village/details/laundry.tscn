@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/details/laundry.svg" id="art"]
+
+[sub_resource type="RectangleShape2D" id="foot"]
+size = Vector2(240, 32)
+
+[node name="Laundry" type="StaticBody2D"]
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -68.0)
+texture = ExtResource("art")
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("foot")

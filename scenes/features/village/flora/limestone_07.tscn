@@ -1,0 +1,15 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://Arte/aldea/flora/limestone_07.svg" id="art"]
+[sub_resource type="RectangleShape2D" id="Foot"]
+size = Vector2(66,20)
+
+[node name="Limestone07" type="StaticBody2D"]
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -39.0)
+texture = ExtResource("art")
+scale = Vector2(1,1)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10.0)
+shape = SubResource("Foot")

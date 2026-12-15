@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/buildings/baalam.svg" id="Baalam"]
+
+[ext_resource type="Texture2D" path="res://Arte/sprites/animal_baalam.svg" id="animal"]
+
+[sub_resource type="RectangleShape2D" id="Building"]
+size = Vector2(282, 88)
+
+[node name="Baalam" type="StaticBody2D"]
+metadata/greeting = "Sigue las piedras claras para llegar al mirador de Kuuts."
+
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -156)
+texture = ExtResource("Baalam")
+scale = Vector2(0.82, 0.82)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -44)
+shape = SubResource("Building")
+
+[node name="Approach" type="Marker2D" parent="."]
+position = Vector2(0, 80)
+
+[node name="Resident" type="Sprite2D" parent="."]
+position = Vector2(-103, 17)
+texture = ExtResource("animal")
+scale = Vector2(0.76, 0.76)
+
+[node name="Name" type="Label" parent="."]
+offset_left = -195.0
+offset_top = 52.0
+offset_right = -11.0
+offset_bottom = 84.0
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+mouse_filter = 2
+horizontal_alignment = 1
+text = "Báalam"

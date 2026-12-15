@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="172" viewBox="0 0 304 172">
+<g opacity=".2"><ellipse cx="152.0" cy="161" rx="145.92" ry="10" fill="#523020"/>
+</g>
+<path d="M25 18V152M279 18V152M8 154H42M261 154H296" fill="none" stroke="#784024" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 17V146M276 17V146" fill="none" stroke="#bb6631" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25 37L68 74M279 37L236 74" fill="none" stroke="#fff4cf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58 66Q152 131 246 66L227 117Q152 168 77 117Z" fill="#187d74" stroke="#784024" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68 84Q152 147 236 84" fill="none" stroke="#ffcc68" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76 103Q152 158 228 103" fill="none" stroke="#ff8963" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M90 128v12" fill="none" stroke="#ffcc68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M121 140v12" fill="none" stroke="#ffcc68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M152 144v12" fill="none" stroke="#ffcc68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M183 140v12" fill="none" stroke="#ffcc68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 128v12" fill="none" stroke="#ffcc68" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

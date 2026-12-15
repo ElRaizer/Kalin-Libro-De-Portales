@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="460" viewBox="0 0 480 460"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffe597"/><stop offset="1" stop-color="#dc852f"/></linearGradient></defs>
+<g opacity=".22"><ellipse cx="240" cy="423" rx="226" ry="28" fill="#463028"/>
+</g><rect x="50" y="213" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="146" y="213" width="94" height="50" rx="7" fill="#efd7a0" stroke="#a38258" stroke-width="5"/>
+<rect x="242" y="213" width="94" height="50" rx="7" fill="#f7e5b7" stroke="#a38258" stroke-width="5"/>
+<rect x="338" y="213" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="50" y="263" width="94" height="50" rx="7" fill="#efd7a0" stroke="#a38258" stroke-width="5"/>
+<rect x="146" y="263" width="94" height="50" rx="7" fill="#f7e5b7" stroke="#a38258" stroke-width="5"/>
+<rect x="242" y="263" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="338" y="263" width="94" height="50" rx="7" fill="#efd7a0" stroke="#a38258" stroke-width="5"/>
+<rect x="50" y="313" width="94" height="50" rx="7" fill="#f7e5b7" stroke="#a38258" stroke-width="5"/>
+<rect x="146" y="313" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="242" y="313" width="94" height="50" rx="7" fill="#efd7a0" stroke="#a38258" stroke-width="5"/>
+<rect x="338" y="313" width="94" height="50" rx="7" fill="#f7e5b7" stroke="#a38258" stroke-width="5"/>
+<rect x="50" y="363" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="146" y="363" width="94" height="50" rx="7" fill="#efd7a0" stroke="#a38258" stroke-width="5"/>
+<rect x="242" y="363" width="94" height="50" rx="7" fill="#f7e5b7" stroke="#a38258" stroke-width="5"/>
+<rect x="338" y="363" width="94" height="50" rx="7" fill="#dbbb86" stroke="#a38258" stroke-width="5"/>
+<rect x="24" y="169" width="432" height="62" rx="7" fill="#e6c387" stroke="#956641" stroke-width="5"/>
+<rect x="62" y="126" width="356" height="46" rx="5" fill="#fff0bc" stroke="#956641" stroke-width="5"/>
+<rect x="124" y="90" width="232" height="37" rx="5" fill="#e5be85" stroke="#956641" stroke-width="5"/>
+<rect x="163" y="238" width="154" height="175" rx="0" fill="#653f2a" stroke="#147a73" stroke-width="5"/>
+<path d="M60 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M180 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M240 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M360 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M420 180l20 18 -20 18 -20 -18Z" fill="#147a73" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="135" y="398" width="212" height="21" rx="6" fill="#cca875" stroke="none" stroke-width="5"/>
+<rect x="113" y="416" width="253" height="17" rx="6" fill="#fff0bc" stroke="none" stroke-width="5"/>
+<g transform="translate(395 366) scale(1)"><path d="M0 0Q-85 -43 -52 -64Q-20 -64 0 0M0 0Q-20 -104 10 -103Q43 -90 0 0" fill="#256b46" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0Q33 -95 71 -64Q61 -21 0 0" fill="#83b936" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-29" y="-10" width="58" height="45" rx="12" fill="#c76e35" stroke="#80432a" stroke-width="5"/>
+<rect x="-34" y="-13" width="68" height="11" rx="6" fill="#ffcd69" stroke="none" stroke-width="5"/>
+</g></svg>

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/details/lantern.svg" id="art"]
+
+[sub_resource type="RectangleShape2D" id="foot"]
+size = Vector2(32, 32)
+
+[node name="Lantern" type="StaticBody2D"]
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -90.5)
+texture = ExtResource("art")
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("foot")

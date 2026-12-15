@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/buildings/kaax.svg" id="Kaax"]
+
+[sub_resource type="RectangleShape2D" id="Building"]
+size = Vector2(260, 82)
+
+[node name="Kaax" type="StaticBody2D"]
+
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -139)
+texture = ExtResource("Kaax")
+scale = Vector2(0.82, 0.82)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -41)
+shape = SubResource("Building")
+
+[node name="Approach" type="Marker2D" parent="."]
+position = Vector2(0, 80)

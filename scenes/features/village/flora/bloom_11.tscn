@@ -1,0 +1,9 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://Arte/aldea/flora/bloom_11.svg" id="art"]
+
+[node name="Bloom11" type="Node2D"]
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -42.0)
+texture = ExtResource("art")
+scale = Vector2(1,1)

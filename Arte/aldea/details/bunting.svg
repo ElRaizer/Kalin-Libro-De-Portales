@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+<g opacity=".2"><ellipse cx="160.0" cy="169" rx="153.6" ry="10" fill="#523020"/>
+</g>
+<path d="M10 13V168M310 13V168" fill="none" stroke="#784024" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10 20Q160 91 310 20" fill="none" stroke="#784024" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 33h34l-17 40Z" fill="#dd5943" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 47h34l-17 40Z" fill="#ffcc68" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M118 56h34l-17 40Z" fill="#187d74" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M166 55h34l-17 40Z" fill="#e85c87" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 47h34l-17 40Z" fill="#ffcc68" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262 34h34l-17 40Z" fill="#187d74" stroke="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

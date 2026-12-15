@@ -1,0 +1,52 @@
+[gd_resource type="TileSet" format=3 uid="uid://mfqdcnd6ppsd"]
+
+[ext_resource type="Texture2D" uid="uid://b5xqnjyf7onpy" path="res://Arte/aldea/terrain/meadow.svg" id="atlas0"]
+[ext_resource type="Texture2D" uid="uid://blxu73cro42jj" path="res://Arte/aldea/porch/paving.svg" id="atlas1"]
+[ext_resource type="Texture2D" uid="uid://biowe7ux2dq8o" path="res://Arte/aldea/flora/pond.svg" id="atlas2"]
+[ext_resource type="Texture2D" uid="uid://vjo4ygrjqgm5" path="res://Arte/aldea/terrain/stepping.svg" id="atlas3"]
+
+[sub_resource type="TileSetAtlasSource" id="source0"]
+texture = ExtResource("atlas0")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:1/0 = 0
+0:2/0 = 0
+0:3/0 = 0
+1:0/0 = 0
+1:1/0 = 0
+1:2/0 = 0
+1:3/0 = 0
+2:0/0 = 0
+2:1/0 = 0
+2:2/0 = 0
+2:3/0 = 0
+3:0/0 = 0
+3:1/0 = 0
+3:2/0 = 0
+3:3/0 = 0
+4:0/0 = 0
+4:1/0 = 0
+4:2/0 = 0
+4:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="source1"]
+texture = ExtResource("atlas1")
+texture_region_size = Vector2i(192, 96)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="source2"]
+texture = ExtResource("atlas2")
+texture_region_size = Vector2i(302, 248)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="source3"]
+texture = ExtResource("atlas3")
+texture_region_size = Vector2i(120, 60)
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("source0")
+sources/1 = SubResource("source1")
+sources/2 = SubResource("source2")
+sources/3 = SubResource("source3")
