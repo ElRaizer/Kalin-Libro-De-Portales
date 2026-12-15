@@ -3,6 +3,10 @@
 extends Node2D
 class_name GridPathLevel
 
+signal practice_closed(completed: bool, repeat: bool)
+
+var free_practice: bool = false
+
 @export_category("Progreso y navegación")
 @export_range(1, 99, 1) var world_number: int = 1
 @export_range(1, 99, 1) var level_number: int = 1
@@ -85,7 +89,7 @@ func _ready() -> void:
 	grid_board.invalid_move.connect(_on_invalid_move)
 	grid_board.path_length_changed.connect(_on_path_length_changed)
 	grid_board.path_reset.connect(_on_path_reset)
-	var state: Dictionary = GameManager.get_scene_state(self)
+	var state: Dictionary = {} if free_practice else GameManager.get_scene_state(self)
 	_attempt.restore(state.get("attempt"))
 	_saved_scaffold = state.get("scaffold", {}) if state.get("scaffold") is Dictionary else {}
 	_name_seed = int(state.get("layout_seed", randi_range(1, 2000000000)))
@@ -106,11 +110,11 @@ func _ready() -> void:
 	_named_words = ExerciseProgress.restore_markers(state.get("named"), grid_board.words.size())
 	recall.submitted.connect(_submit_name)
 	recall.practice_requested.connect(_practice_name)
-	recall.support_used.connect(func() -> void: GameManager.checkpoint(self))
+	recall.support_used.connect(func() -> void: _save_progress())
 	ExerciseRecallFlow.bind_support(recall, _attempt)
 	recall.answer_changed.connect(
 		func():
-			if _naming_pending:
+			if _naming_pending and not free_practice:
 				GameManager.schedule_checkpoint(self)
 	)
 	if level_number > 1:
@@ -196,12 +200,13 @@ func _on_word_selected(word: GridWordData) -> void:
 
 func _on_word_connected(word: GridWordData, word_index: int) -> void:
 	AudioManager.play_sfx("camino_conectado")
-	GameManager.learn_word(word.maya_word)
+	if not free_practice:
+		GameManager.learn_word(word.maya_word)
 	_show_word_dialogue(word, word_index)
 
 
 func _on_drawing_stopped() -> void:
-	GameManager.checkpoint(self)
+	_save_progress()
 	if not _dialogue_open and not _completing:
 		_set_default_instruction()
 
@@ -243,9 +248,10 @@ func _show_word_dialogue(word: GridWordData, word_index: int) -> void:
 	if arrived:
 		arrived.hide()
 	if level_number == 1:
-		GameManager.mark_tutorial_seen("paths")
+		if not free_practice:
+			GameManager.mark_tutorial_seen("paths")
 		grid_board.focus_first_path(false)
-	GameManager.checkpoint(self)
+	_save_progress()
 	var walker: TextureRect = arriving_animal_scene.instantiate() as TextureRect
 	walker.name = "ArrivingAnimal"
 	walker.texture = word.sprite
@@ -341,17 +347,18 @@ func _close_dialogue() -> void:
 	elif not _completing:
 		grid_board.set_interaction_enabled(true)
 		_set_default_instruction()
-	GameManager.checkpoint(self)
+	_save_progress()
 
 
 func _on_level_complete() -> void:
 	_completing = true
 	grid_board.set_interaction_enabled(false)
 	guide.stop()
-	GameManager.complete_level(world_number, level_number)
+	if not free_practice:
+		GameManager.complete_level(world_number, level_number)
 	completion_overlay.show_completion(completion_title, completion_summary, completion_next_text)
 	_set_instr("Nivel completado. Pulsa el botón para continuar.")
-	GameManager.checkpoint(self)
+	_save_progress()
 
 
 func _safe_navigate(key: String) -> void:
@@ -363,10 +370,16 @@ func _safe_navigate(key: String) -> void:
 
 
 func _on_next_level_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(_completing, false)
+		return
 	_safe_navigate(next_scene_key)
 
 
 func _on_menu_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(_completing, false)
+		return
 	_safe_navigate("main_menu")
 
 
@@ -375,6 +388,9 @@ func _on_book_pressed() -> void:
 
 
 func _on_replay_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(_completing, true)
+		return
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 
@@ -512,17 +528,18 @@ func _submit_name() -> void:
 	if not result.correct:
 		_attempt.miss()
 		recall.advance_support()
-		GameManager.checkpoint(self)
+		_save_progress()
 		return
 	_attempt.supported = _attempt.supported or result.supported
-	GameManager.record_learning(
-		[word.maya_word],
-		ExerciseRecallFlow.phase(recall, level_number == 1),
-		_attempt.context,
-		_attempt.supported,
-		_attempt.mistakes,
-		_attempt.evidence([word.maya_word])
-	)
+	if not free_practice:
+		GameManager.record_learning(
+			[word.maya_word],
+			ExerciseRecallFlow.phase(recall, level_number == 1),
+			_attempt.context,
+			_attempt.supported,
+			_attempt.mistakes,
+			_attempt.evidence([word.maya_word])
+		)
 	_named_words.append(_dialogue_word_index)
 	_naming_pending = false
 	recall.hide()
@@ -530,13 +547,13 @@ func _submit_name() -> void:
 	dialogue.show()
 	continue_button.grab_focus()
 	guide.watch_continue(continue_button)
-	GameManager.checkpoint(self)
+	_save_progress()
 
 
 func mark_learning_help() -> void:
 	if grid_board.drawing or _dialogue_open and _dialogue_word_index not in _named_words:
 		_attempt.use_content_help()
-		GameManager.checkpoint(self)
+		_save_progress()
 
 
 func _speed_up_arrival() -> void:
@@ -554,3 +571,8 @@ func debug_answer() -> void:
 	mark_learning_help()
 	recall.debug_fill([grid_board.words[_dialogue_word_index].maya_word])
 	_submit_name()
+
+
+func _save_progress() -> void:
+	if not free_practice:
+		GameManager.checkpoint(self)
