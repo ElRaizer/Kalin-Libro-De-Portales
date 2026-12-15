@@ -17,6 +17,158 @@ Esta guía explica cómo abrir, ejecutar y mantener el repositorio. La presentac
 
 La escena principal es `res://scenes/ui/main_menu/main_menu.tscn`. **Jugar** abre una introducción breve, seguida del huracán y la exploración; **Continuar** recupera el punto guardado. **Saltar intro** sólo aparece al repetir una introducción terminada y continúa con el huracán.
 
+### Prototipo de aldea libre
+
+Abre [Aldea libre](../scenes/features/village/aldea_libre.tscn) y ejecuta la escena con **F6**.
+La partida comienza en el tramo del porche. Haz clic en Peek' o en su fachada
+para hablar. Los letreros del porche y del barrio permiten caminar a la ceiba, la tienda o las tres viviendas vecinas.
+Sigue el camino hacia la derecha para volver a la zona del prototipo inicial.
+
+Para editar el tramo, abre [PorchLane](../scenes/features/village/porch/porch_lane.tscn)
+en la vista 2D. **F6 se usa en AldeaLibre**. PorchLane es una pieza del mapa.
+Selecciona Spawn y pulsa F para centrar el visor. Preview sirve de referencia de
+escala en el editor. En ejecución lo sustituye el personaje animado.
+
+- Mueve Porch, Sign o PlazaTree como instancias completas. Conserva esos nombres.
+  Approach marca dónde se detiene Kalin. El rectángulo Footprint define la base
+  que GladeRoutes lee al cargar la zona y al terminar la decoración.
+- Duplica árboles o albarradas como hijos directos de PorchLane. Deja libres los
+  accesos y comprueba el paso con teclado y ratón. El follaje y las flores sin
+  colisión permiten caminar entre los grupos de plantas.
+- En Ground, pinta Soil (césped), Paths (adoquines) y Water (estanques del patio)
+  con el [TileSet de la aldea](../scenes/features/village/terrain/village.tres).
+  La cuadrícula mide 64 px. Para mantener el patrón al ampliar la aldea,
+  repite el bloque de césped de 5 × 4 celdas según las coordenadas globales.
+  Cada celda de Water representa un estanque completo. Usa la pieza del agua
+  una vez por estanque. Al cargar se bloquea su contorno elíptico.
+- Edita las líneas de Ground para trazar las curvas del sendero. Lane reduce
+  su ancho de 185 a 145 px al llegar a Crossing. Ambos coinciden a la altura
+  de 510 px con un solape de 16 px a cada lado. Para cada nueva conexión,
+  iguala altura, dirección y ancho en el cruce. Revisa la cámara desde ambos
+  sentidos y comprueba que no se corten las sombras, el suelo ni el follaje.
+- Las escenas de `buildings/` agrupan fachada, nombre, base y acceso. Conserva
+  Home, Sanctuary y Shop en el patio para que sigan vinculados a sus acciones.
+  La casa usa el libro cerrado y la tienda, el pergamino.
+- La ventana de la aldea amplía el encuadre en 16:10. Al abrir la práctica y al
+  cerrar la escena se restaura la configuración de aspecto anterior.
+
+Usa WASD o las flechas y **E**, o haz clic en un destino. El aro indica el punto
+de llegada. **Esc** o clic derecho cancelan la ruta. Al pulsar una dirección se
+retoma el control manual. El modo de movimiento reducido evita el balanceo y
+el retardo de cámara. Las colisiones de los muebles se actualizan al salir del editor.
+
+Abre `courtyard.tscn` para editar el patio o `room.tscn` para ver el interior
+sin ocultar el exterior a mano. Mueve cada edificio completo con su punto
+`Approach`. Los marcadores GardenPlot, SquarePlot y Plot fijan la esquina
+superior izquierda de las parcelas. Exit marca la salida de la casa.
+
+En exteriores, **Mapa** o **M** abre el mapa de la aldea. M, Esc o Volver
+lo cierran. Consultar el mapa pausa el recorrido. Al cerrarlo, Kalin sigue
+la misma ruta salvo que elijas otro destino. Usa Tab y Enter o selecciona un edificio o la ceiba con el ratón.
+El viaje se hace a pie y puedes interrumpirlo con las teclas de movimiento.
+En cada región hay una estrella. Pulsa E cerca o haz clic en ella para
+leer la nota y marcarla en el mapa durante la sesión del prototipo.
+
+El botón de altavoz o la tecla **O** abre Sonido en la aldea y en interiores.
+**Esc**, la X o **O** cierran el panel y permiten continuar el recorrido.
+Música, efectos y ambiente se guardan automáticamente en los ajustes de audio
+compartidos. El silencio general conserva los tres niveles. Los ajustes anteriores
+usan el volumen de efectos como valor inicial del ambiente. El control Sonidos del
+menú principal sigue cambiando efectos y ambiente juntos.
+
+**Hora** o **H** abre el selector de luz exterior. El día manual es el valor
+inicial. El modo automático recorre día, atardecer, noche y amanecer en 12 minutos
+de juego. Los paneles, la edición y la práctica detienen el reloj. La elección
+se conserva durante la visita. Ajusta `cycle_seconds` en World/Atmosphere.
+En depuración, **F3** muestra zona, FPS, tiempo de proceso, llamadas de dibujo,
+coordenadas y puntos pendientes de la ruta.
+
+Los tres AudioStreamPlayer2D de Atmosphere usan el bus Ambiente. El emisor
+Portal sigue al santuario. Ajusta River y Canopy en la escena. AudioManager
+realiza los fundidos. El shader `Arte/aldea/breeze.gdshader` mueve el follaje
+y las líneas Ripple sin tocar las colisiones. Movimiento reducido desactiva
+ambos desplazamientos. Los faroles de `details/lantern.tscn` reciben un halo
+al instanciarlos como hijos de una región. Los interiores mantienen su propia luz.
+
+GladeMap proyecta los caminos, las viviendas y la vegetación de la escena.
+Para mover una pista, desplaza su objeto en el editor. Si lo renombras,
+actualiza la referencia en `_prepare_finds` y comprueba el acceso en
+`validate_free_walk`. El punto de interacción se ajusta al suelo transitable.
+
+Abre [flora_gallery.tscn](../scenes/features/village/flora_gallery.tscn)
+en el editor o usa F6 y recorre sus ocho categorías con las flechas o la rueda.
+Las dos últimas páginas incluyen piezas de `scenes/features/village/details/` y la
+banca de `terrain/rest.tscn`. Los descansos llevan el metadato `rest` con valor
+`bench` o `hammock`. El marcador Approach debe quedar libre frente al mueble
+y Seat define la referencia para la pose. Haz clic en el mueble o pulsa E cerca
+para descansar. Pulsa E, haz clic en el suelo o camina para levantarte.
+
+La navegación usa las líneas Line2D anchas de Ground para dar preferencia a
+los senderos en viajes guiados de más de 260 píxeles. Al modificar un camino
+comprueba que conecta con los cruces vecinos y que hay espacio entre obstáculos.
+El teclado conserva el control libre y el clic en terreno libre permite atajos.
+
+Para colocar una variante de vegetación, instancia su escena de `scenes/features/village/flora/`
+como hija directa de Courtyard o PorchLane. Alinea la base con el suelo.
+Conserva Art y Footprint en árboles y rocas. Para copiar desde
+el catálogo, selecciona la instancia de la pieza. Los nodos Frame ajustan
+solo la escala de la vista previa y deben quedarse en la galería.
+
+`GladeRoutes` comparte las zonas transitables entre teclado y ratón. Lee la
+posición y el tamaño del estanque y las bases de los obstáculos al reconstruir
+las rutas. El ratón busca tramos rectos despejados y anticipa la orientación
+para evitar giros breves. Tras mover elementos, comprueba ambas orillas y las
+entradas con `validate_free_walk` y recorre los accesos en F6.
+
+El [barrio sur](../scenes/features/village/neighborhood.tscn) enlaza con
+el porche y el patio a la altura de 1024 px. Baja por la abertura entre las
+albarradas o por el camino del portal. Balcony y Kitchen llevan a los encuentros
+con Miis y Kaax. Mueve también al animal al reubicar su fachada. ReturnSign
+permite volver a la ceiba. Peek', Miis, Kaax y el portal ofrecen Caminos Blancos.
+El botón **Menú** regresa al lugar de partida. Completar la práctica da 25 semillas.
+
+### Bosque, monte y orilla
+
+El exterior ocupa 7680 × 3584 px. Las escenas usan coordenadas comunes con
+origen en el borde norte del patio original. Se mantienen cargadas durante la
+visita. Abre cada escena en 2D para editarla y usa F6 en AldeaLibre para jugar.
+
+| Escena | Recorrido |
+|---|---|
+| [Forest](../scenes/features/village/forest.tscn) | Sal al oeste desde Peek' o desde el barrio. El claro con banca queda entre el vivero de Kéej y el patio de K'éek'en. Ma'ax vive al norte. |
+| [Heights](../scenes/features/village/heights.tscn) | Sigue la salida norte de la ceiba o el sendero de la tienda. El camino alto une a Báalam, Kuuts y T'u'ul. |
+| [Shore](../scenes/features/village/shore.tscn) | Sal al este por la tienda o la cocina de Kaax. Los puentes cruzan a la ribera de Ch'íich'. Kay recibe a Kalin en el muelle y Áak junto al paso sur. |
+
+En cualquiera de los dos letreros elige **Bosque, monte y orilla** y luego un
+nombre. El recorrido se cancela con Esc o al caminar manualmente. El clic en la
+fachada o el animal lleva al mismo encuentro que acercarse y pulsar E. Desde
+el diálogo se puede volver a la ceiba caminando.
+
+Cada nueva vivienda de `buildings/` reúne Art, Resident, Name, Footprint y
+Approach. Mueve su raíz completa. El texto de bienvenida está en el metadato
+`greeting`. Conserva los nombres registrados en Glade. En Shore, los rectángulos
+Bank de Ground delimitan el agua bloqueada. Al mover el muelle o los puentes
+actualiza también estos rectángulos y comprueba los dos cruces en
+`validate_free_walk`. Mantén Soil bajo los caminos para que los senderos puedan
+prolongarse sobre la escena contigua.
+
+### Tienda y decoración
+
+La [tienda](../scenes/features/village/store.tscn) comparte el suelo y la puerta
+con la casa. Entra por la fachada del pergamino, haz clic en el mostrador o pulsa
+**E** junto a él. La compra desbloquea el mueble para uso ilimitado durante la
+sesión. Cierra el catálogo y usa Salida para volver frente a la tienda.
+El borde inferior del mostrador delimita el paso. Approach indica dónde se
+detiene Kalin. La tienda no muestra los muebles colocados en casa.
+
+Entra en casa o acércate a los letreros del jardín y la plaza para decorar con el ratón.
+**Esc** cierra los paneles. Al detener la escena se pierde todo el progreso del prototipo.
+
+La escena se ejecuta por separado. La práctica activa `GridPathLevel.free_practice`
+antes de entrar al árbol y recibe `practice_closed` al salir o repetir. El tablero omite
+los checkpoints, el registro educativo y la navegación de la campaña en este modo.
+La suite `validate_free_walk` verifica el recorrido y permite capturas.
+
 ## Configuración esencial
 
 El proyecto incluye los siguientes autoloads:
