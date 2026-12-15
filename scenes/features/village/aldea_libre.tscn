@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://cvdprasp7bhry"]
+
+[ext_resource type="Script" uid="uid://bm3xy3xitggyn" path="res://scripts/features/village/free_walk.gd" id="1"]
+[ext_resource type="Script" uid="uid://btc8kfe3xr765" path="res://scripts/features/village/glade.gd" id="2"]
+[ext_resource type="Theme" uid="uid://d3cw0ebb2x17v" path="res://themes/kalin_theme.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/courtyard.tscn" id="court"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/forest.tscn" id="Forest"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/heights.tscn" id="Heights"]
+[ext_resource type="PackedScene" uid="uid://1dowd8fv7xjc" path="res://scenes/features/village/porch/porch_lane.tscn" id="lane"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/shore.tscn" id="Shore"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/neighborhood.tscn" id="south"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/store.tscn" id="store"]
+
+[ext_resource type="Script" path="res://scripts/features/village/glade_atmosphere.gd" id="climate"]
+[ext_resource type="AudioStream" path="res://Audio/ambiente/ambiente_portal_zumbido.ogg" id="portal_hum"]
+[ext_resource type="AudioStream" path="res://Audio/ambiente/ambiente_olas_mar.ogg" id="water"]
+[ext_resource type="AudioStream" path="res://Audio/ambiente/ambiente_viento_suave.ogg" id="leaves"]
+
+[node name="AldeaLibre" type="Node2D" unique_id=2017802679]
+script = ExtResource("1")
+
+[node name="World" type="Node2D" parent="." unique_id=971730643]
+script = ExtResource("2")
+
+[node name="Actors" type="Node2D" parent="World" unique_id=1685401090]
+z_index = 1
+y_sort_enabled = true
+
+[node name="PorchLane" parent="World/Actors" unique_id=1723518826 instance=ExtResource("lane")]
+position = Vector2(-1600, 0)
+
+[node name="Courtyard" parent="World/Actors" unique_id=1106737856 instance=ExtResource("court")]
+
+[node name="Neighborhood" parent="World/Actors" unique_id=1037416246 instance=ExtResource("south")]
+
+[node name="Forest" parent="World/Actors" unique_id=1076811618 instance=ExtResource("Forest")]
+
+[node name="Heights" parent="World/Actors" unique_id=1743661978 instance=ExtResource("Heights")]
+
+[node name="Shore" parent="World/Actors" unique_id=167053061 instance=ExtResource("Shore")]
+
+[node name="Store" parent="World/Actors" unique_id=1081235087 instance=ExtResource("store")]
+visible = false
+
+[node name="Room" parent="World/Actors" unique_id=426126409 instance=ExtResource("room")]
+visible = false
+
+[node name="Atmosphere" type="Node2D" parent="World"]
+script = ExtResource("climate")
+
+[node name="Portal" type="AudioStreamPlayer2D" parent="World/Atmosphere"]
+position = Vector2(800, 270)
+stream = ExtResource("portal_hum")
+max_distance = 470.0
+volume_db = -14.0
+bus = &"Ambiente"
+
+[node name="River" type="AudioStreamPlayer2D" parent="World/Atmosphere"]
+position = Vector2(2780, 390)
+stream = ExtResource("water")
+max_distance = 1350.0
+volume_db = -10.0
+bus = &"Ambiente"
+
+[node name="Canopy" type="AudioStreamPlayer2D" parent="World/Atmosphere"]
+position = Vector2(-2460, 830)
+stream = ExtResource("leaves")
+max_distance = 880.0
+volume_db = -12.0
+bus = &"Ambiente"
+
+[node name="Camera" type="Camera2D" parent="World" unique_id=983012152]
+position = Vector2(-838, 443)
+zoom = Vector2(0.84, 0.84)
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=585663352]
+
+[node name="Interface" type="Control" parent="Hud" unique_id=1625698731]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3")
