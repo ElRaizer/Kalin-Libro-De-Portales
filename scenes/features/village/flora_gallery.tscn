@@ -1,0 +1,1779 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/palm.tscn" id="palm"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/orange_tree.tscn" id="orange_tree"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/flame_tree.tscn" id="flame_tree"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/pink_trumpet.tscn" id="pink_trumpet"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/lime_tree.tscn" id="lime_tree"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/sapote.tscn" id="sapote"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/golden_tree.tscn" id="golden_tree"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/jungle_fig.tscn" id="jungle_fig"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_01.tscn" id="shrub_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_02.tscn" id="shrub_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_03.tscn" id="shrub_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_04.tscn" id="shrub_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_05.tscn" id="shrub_05"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_06.tscn" id="shrub_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_07.tscn" id="shrub_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_08.tscn" id="shrub_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_01.tscn" id="bloom_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_02.tscn" id="bloom_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_03.tscn" id="bloom_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_04.tscn" id="bloom_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_05.tscn" id="bloom_05"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_06.tscn" id="bloom_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_07.tscn" id="bloom_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_08.tscn" id="bloom_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_09.tscn" id="bloom_09"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_10.tscn" id="bloom_10"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_11.tscn" id="bloom_11"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_12.tscn" id="bloom_12"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_01.tscn" id="grass_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_02.tscn" id="grass_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_03.tscn" id="grass_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_04.tscn" id="grass_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_05.tscn" id="grass_05"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_06.tscn" id="grass_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_07.tscn" id="grass_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_08.tscn" id="grass_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_09.tscn" id="grass_09"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_10.tscn" id="grass_10"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_01.tscn" id="limestone_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_02.tscn" id="limestone_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_03.tscn" id="limestone_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_04.tscn" id="limestone_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_05.tscn" id="limestone_05"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_06.tscn" id="limestone_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_07.tscn" id="limestone_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_08.tscn" id="limestone_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/porch/peek_house.tscn" id="peek_house"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/porch/wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/porch/trail_sign.tscn" id="trail_sign"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/porch/garden.tscn" id="garden"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/porch/ceiba.tscn" id="ceiba"]
+[ext_resource type="Script" path="res://scripts/features/village/flora_gallery.gd" id="gallery"]
+
+[ext_resource type="PackedScene" path="res://scenes/features/village/terrain/rest.tscn" id="rest"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/hammock.tscn" id="hammock"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/laundry.tscn" id="laundry"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/bunting.tscn" id="bunting"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/lantern.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/fountain.tscn" id="fountain"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/log.tscn" id="log"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/mushrooms.tscn" id="mushrooms"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/ruin.tscn" id="ruin"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/pots.tscn" id="pots"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/canoe.tscn" id="canoe"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/reeds.tscn" id="reeds"]
+[node name="FloraGallery" type="Node2D"]
+script = ExtResource("gallery")
+
+[node name="Trees" type="Node2D" parent="."]
+position = Vector2(0, 0)
+
+
+[node name="Board" type="Polygon2D" parent="Trees"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Trees"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "1 / 8     Árboles"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Trees"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Trees"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FramePalm" type="Node2D" parent="Trees"]
+position = Vector2(185, 320)
+scale = Vector2(0.66, 0.66)
+
+[node name="Palm" parent="Trees/FramePalm" instance=ExtResource("palm")]
+
+[node name="Caption0" type="Label" parent="Trees"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 330.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "palm"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Trees"]
+position = Vector2(340, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameOrangeTree" type="Node2D" parent="Trees"]
+position = Vector2(485, 320)
+scale = Vector2(0.66, 0.66)
+
+[node name="OrangeTree" parent="Trees/FrameOrangeTree" instance=ExtResource("orange_tree")]
+
+[node name="Caption1" type="Label" parent="Trees"]
+offset_left = 340.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "orange_tree"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Trees"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameFlameTree" type="Node2D" parent="Trees"]
+position = Vector2(785, 320)
+scale = Vector2(0.66, 0.66)
+
+[node name="FlameTree" parent="Trees/FrameFlameTree" instance=ExtResource("flame_tree")]
+
+[node name="Caption2" type="Label" parent="Trees"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 930.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "flame_tree"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Trees"]
+position = Vector2(940, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FramePinkTrumpet" type="Node2D" parent="Trees"]
+position = Vector2(1085, 320)
+scale = Vector2(0.66, 0.66)
+
+[node name="PinkTrumpet" parent="Trees/FramePinkTrumpet" instance=ExtResource("pink_trumpet")]
+
+[node name="Caption3" type="Label" parent="Trees"]
+offset_left = 940.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "pink_trumpet"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Trees"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameLimeTree" type="Node2D" parent="Trees"]
+position = Vector2(185, 625)
+scale = Vector2(0.66, 0.66)
+
+[node name="LimeTree" parent="Trees/FrameLimeTree" instance=ExtResource("lime_tree")]
+
+[node name="Caption4" type="Label" parent="Trees"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 330.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "lime_tree"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Trees"]
+position = Vector2(340, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameSapote" type="Node2D" parent="Trees"]
+position = Vector2(485, 625)
+scale = Vector2(0.66, 0.66)
+
+[node name="Sapote" parent="Trees/FrameSapote" instance=ExtResource("sapote")]
+
+[node name="Caption5" type="Label" parent="Trees"]
+offset_left = 340.0
+offset_top = 652.0
+offset_right = 630.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "sapote"
+horizontal_alignment = 1
+
+[node name="Card6" type="Polygon2D" parent="Trees"]
+position = Vector2(640, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameGoldenTree" type="Node2D" parent="Trees"]
+position = Vector2(785, 625)
+scale = Vector2(0.66, 0.66)
+
+[node name="GoldenTree" parent="Trees/FrameGoldenTree" instance=ExtResource("golden_tree")]
+
+[node name="Caption6" type="Label" parent="Trees"]
+offset_left = 640.0
+offset_top = 652.0
+offset_right = 930.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "golden_tree"
+horizontal_alignment = 1
+
+[node name="Card7" type="Polygon2D" parent="Trees"]
+position = Vector2(940, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameJungleFig" type="Node2D" parent="Trees"]
+position = Vector2(1085, 625)
+scale = Vector2(0.66, 0.66)
+
+[node name="JungleFig" parent="Trees/FrameJungleFig" instance=ExtResource("jungle_fig")]
+
+[node name="Caption7" type="Label" parent="Trees"]
+offset_left = 940.0
+offset_top = 652.0
+offset_right = 1230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "jungle_fig"
+horizontal_alignment = 1
+
+[node name="Shrubs" type="Node2D" parent="."]
+position = Vector2(0, 760)
+
+
+[node name="Board" type="Polygon2D" parent="Shrubs"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Shrubs"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "2 / 8     Arbustos"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Shrubs"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Shrubs"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub01" parent="Shrubs" instance=ExtResource("shrub_01")]
+position = Vector2(185, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption0" type="Label" parent="Shrubs"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 330.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_01"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Shrubs"]
+position = Vector2(340, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub02" parent="Shrubs" instance=ExtResource("shrub_02")]
+position = Vector2(485, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption1" type="Label" parent="Shrubs"]
+offset_left = 340.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_02"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Shrubs"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub03" parent="Shrubs" instance=ExtResource("shrub_03")]
+position = Vector2(785, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption2" type="Label" parent="Shrubs"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 930.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_03"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Shrubs"]
+position = Vector2(940, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub04" parent="Shrubs" instance=ExtResource("shrub_04")]
+position = Vector2(1085, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption3" type="Label" parent="Shrubs"]
+offset_left = 940.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_04"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Shrubs"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub05" parent="Shrubs" instance=ExtResource("shrub_05")]
+position = Vector2(185, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption4" type="Label" parent="Shrubs"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 330.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_05"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Shrubs"]
+position = Vector2(340, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub06" parent="Shrubs" instance=ExtResource("shrub_06")]
+position = Vector2(485, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption5" type="Label" parent="Shrubs"]
+offset_left = 340.0
+offset_top = 652.0
+offset_right = 630.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_06"
+horizontal_alignment = 1
+
+[node name="Card6" type="Polygon2D" parent="Shrubs"]
+position = Vector2(640, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub07" parent="Shrubs" instance=ExtResource("shrub_07")]
+position = Vector2(785, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption6" type="Label" parent="Shrubs"]
+offset_left = 640.0
+offset_top = 652.0
+offset_right = 930.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_07"
+horizontal_alignment = 1
+
+[node name="Card7" type="Polygon2D" parent="Shrubs"]
+position = Vector2(940, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Shrub08" parent="Shrubs" instance=ExtResource("shrub_08")]
+position = Vector2(1085, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption7" type="Label" parent="Shrubs"]
+offset_left = 940.0
+offset_top = 652.0
+offset_right = 1230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "shrub_08"
+horizontal_alignment = 1
+
+[node name="Blooms" type="Node2D" parent="."]
+position = Vector2(0, 1520)
+
+
+[node name="Board" type="Polygon2D" parent="Blooms"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Blooms"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "3 / 8     Flores"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Blooms"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Blooms"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom01" parent="Blooms" instance=ExtResource("bloom_01")]
+position = Vector2(135, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption0" type="Label" parent="Blooms"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_01"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Blooms"]
+position = Vector2(240, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom02" parent="Blooms" instance=ExtResource("bloom_02")]
+position = Vector2(335, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption1" type="Label" parent="Blooms"]
+offset_left = 240.0
+offset_top = 347.0
+offset_right = 430.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_02"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Blooms"]
+position = Vector2(440, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom03" parent="Blooms" instance=ExtResource("bloom_03")]
+position = Vector2(535, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption2" type="Label" parent="Blooms"]
+offset_left = 440.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_03"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Blooms"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom04" parent="Blooms" instance=ExtResource("bloom_04")]
+position = Vector2(735, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption3" type="Label" parent="Blooms"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 830.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_04"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Blooms"]
+position = Vector2(840, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom05" parent="Blooms" instance=ExtResource("bloom_05")]
+position = Vector2(935, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption4" type="Label" parent="Blooms"]
+offset_left = 840.0
+offset_top = 347.0
+offset_right = 1030.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_05"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Blooms"]
+position = Vector2(1040, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom06" parent="Blooms" instance=ExtResource("bloom_06")]
+position = Vector2(1135, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption5" type="Label" parent="Blooms"]
+offset_left = 1040.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_06"
+horizontal_alignment = 1
+
+[node name="Card6" type="Polygon2D" parent="Blooms"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom07" parent="Blooms" instance=ExtResource("bloom_07")]
+position = Vector2(135, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption6" type="Label" parent="Blooms"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_07"
+horizontal_alignment = 1
+
+[node name="Card7" type="Polygon2D" parent="Blooms"]
+position = Vector2(240, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom08" parent="Blooms" instance=ExtResource("bloom_08")]
+position = Vector2(335, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption7" type="Label" parent="Blooms"]
+offset_left = 240.0
+offset_top = 652.0
+offset_right = 430.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_08"
+horizontal_alignment = 1
+
+[node name="Card8" type="Polygon2D" parent="Blooms"]
+position = Vector2(440, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom09" parent="Blooms" instance=ExtResource("bloom_09")]
+position = Vector2(535, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption8" type="Label" parent="Blooms"]
+offset_left = 440.0
+offset_top = 652.0
+offset_right = 630.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_09"
+horizontal_alignment = 1
+
+[node name="Card9" type="Polygon2D" parent="Blooms"]
+position = Vector2(640, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom10" parent="Blooms" instance=ExtResource("bloom_10")]
+position = Vector2(735, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption9" type="Label" parent="Blooms"]
+offset_left = 640.0
+offset_top = 652.0
+offset_right = 830.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_10"
+horizontal_alignment = 1
+
+[node name="Card10" type="Polygon2D" parent="Blooms"]
+position = Vector2(840, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom11" parent="Blooms" instance=ExtResource("bloom_11")]
+position = Vector2(935, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption10" type="Label" parent="Blooms"]
+offset_left = 840.0
+offset_top = 652.0
+offset_right = 1030.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_11"
+horizontal_alignment = 1
+
+[node name="Card11" type="Polygon2D" parent="Blooms"]
+position = Vector2(1040, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Bloom12" parent="Blooms" instance=ExtResource("bloom_12")]
+position = Vector2(1135, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption11" type="Label" parent="Blooms"]
+offset_left = 1040.0
+offset_top = 652.0
+offset_right = 1230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bloom_12"
+horizontal_alignment = 1
+
+[node name="Grasses" type="Node2D" parent="."]
+position = Vector2(0, 2280)
+
+
+[node name="Board" type="Polygon2D" parent="Grasses"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Grasses"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "4 / 8     Hierbas"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Grasses"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Grasses"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass01" parent="Grasses" instance=ExtResource("grass_01")]
+position = Vector2(135, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption0" type="Label" parent="Grasses"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_01"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Grasses"]
+position = Vector2(240, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass02" parent="Grasses" instance=ExtResource("grass_02")]
+position = Vector2(335, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption1" type="Label" parent="Grasses"]
+offset_left = 240.0
+offset_top = 347.0
+offset_right = 430.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_02"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Grasses"]
+position = Vector2(440, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass03" parent="Grasses" instance=ExtResource("grass_03")]
+position = Vector2(535, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption2" type="Label" parent="Grasses"]
+offset_left = 440.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_03"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Grasses"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass04" parent="Grasses" instance=ExtResource("grass_04")]
+position = Vector2(735, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption3" type="Label" parent="Grasses"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 830.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_04"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Grasses"]
+position = Vector2(840, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass05" parent="Grasses" instance=ExtResource("grass_05")]
+position = Vector2(935, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption4" type="Label" parent="Grasses"]
+offset_left = 840.0
+offset_top = 347.0
+offset_right = 1030.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_05"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Grasses"]
+position = Vector2(1040, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass06" parent="Grasses" instance=ExtResource("grass_06")]
+position = Vector2(1135, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption5" type="Label" parent="Grasses"]
+offset_left = 1040.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_06"
+horizontal_alignment = 1
+
+[node name="Card6" type="Polygon2D" parent="Grasses"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass07" parent="Grasses" instance=ExtResource("grass_07")]
+position = Vector2(135, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption6" type="Label" parent="Grasses"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_07"
+horizontal_alignment = 1
+
+[node name="Card7" type="Polygon2D" parent="Grasses"]
+position = Vector2(240, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass08" parent="Grasses" instance=ExtResource("grass_08")]
+position = Vector2(335, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption7" type="Label" parent="Grasses"]
+offset_left = 240.0
+offset_top = 652.0
+offset_right = 430.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_08"
+horizontal_alignment = 1
+
+[node name="Card8" type="Polygon2D" parent="Grasses"]
+position = Vector2(440, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass09" parent="Grasses" instance=ExtResource("grass_09")]
+position = Vector2(535, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption8" type="Label" parent="Grasses"]
+offset_left = 440.0
+offset_top = 652.0
+offset_right = 630.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_09"
+horizontal_alignment = 1
+
+[node name="Card9" type="Polygon2D" parent="Grasses"]
+position = Vector2(640, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,190,0,190,253,0,253)
+
+[node name="Grass10" parent="Grasses" instance=ExtResource("grass_10")]
+position = Vector2(735, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption9" type="Label" parent="Grasses"]
+offset_left = 640.0
+offset_top = 652.0
+offset_right = 830.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "grass_10"
+horizontal_alignment = 1
+
+[node name="Stones" type="Node2D" parent="."]
+position = Vector2(0, 3040)
+
+
+[node name="Board" type="Polygon2D" parent="Stones"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Stones"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "5 / 8     Piedra caliza"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Stones"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Stones"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone01" parent="Stones" instance=ExtResource("limestone_01")]
+position = Vector2(185, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption0" type="Label" parent="Stones"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 330.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_01"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Stones"]
+position = Vector2(340, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone02" parent="Stones" instance=ExtResource("limestone_02")]
+position = Vector2(485, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption1" type="Label" parent="Stones"]
+offset_left = 340.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_02"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Stones"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone03" parent="Stones" instance=ExtResource("limestone_03")]
+position = Vector2(785, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption2" type="Label" parent="Stones"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 930.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_03"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Stones"]
+position = Vector2(940, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone04" parent="Stones" instance=ExtResource("limestone_04")]
+position = Vector2(1085, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption3" type="Label" parent="Stones"]
+offset_left = 940.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_04"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Stones"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone05" parent="Stones" instance=ExtResource("limestone_05")]
+position = Vector2(185, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption4" type="Label" parent="Stones"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 330.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_05"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Stones"]
+position = Vector2(340, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone06" parent="Stones" instance=ExtResource("limestone_06")]
+position = Vector2(485, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption5" type="Label" parent="Stones"]
+offset_left = 340.0
+offset_top = 652.0
+offset_right = 630.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_06"
+horizontal_alignment = 1
+
+[node name="Card6" type="Polygon2D" parent="Stones"]
+position = Vector2(640, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone07" parent="Stones" instance=ExtResource("limestone_07")]
+position = Vector2(785, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption6" type="Label" parent="Stones"]
+offset_left = 640.0
+offset_top = 652.0
+offset_right = 930.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_07"
+horizontal_alignment = 1
+
+[node name="Card7" type="Polygon2D" parent="Stones"]
+position = Vector2(940, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Limestone08" parent="Stones" instance=ExtResource("limestone_08")]
+position = Vector2(1085, 625)
+scale = Vector2(1, 1)
+
+[node name="Caption7" type="Label" parent="Stones"]
+offset_left = 940.0
+offset_top = 652.0
+offset_right = 1230.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "limestone_08"
+horizontal_alignment = 1
+
+[node name="Porch" type="Node2D" parent="."]
+position = Vector2(0, 3800)
+
+
+[node name="Board" type="Polygon2D" parent="Porch"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Porch"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "6 / 8     El porche"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Porch"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Porch"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FramePeekHouse" type="Node2D" parent="Porch"]
+position = Vector2(185, 320)
+scale = Vector2(0.52, 0.52)
+
+[node name="PeekHouse" parent="Porch/FramePeekHouse" instance=ExtResource("peek_house")]
+
+[node name="Caption0" type="Label" parent="Porch"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 330.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "peek_house"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Porch"]
+position = Vector2(340, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Wall" parent="Porch" instance=ExtResource("wall")]
+position = Vector2(485, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption1" type="Label" parent="Porch"]
+offset_left = 340.0
+offset_top = 347.0
+offset_right = 630.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "wall"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Porch"]
+position = Vector2(640, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="TrailSign" parent="Porch" instance=ExtResource("trail_sign")]
+position = Vector2(785, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption2" type="Label" parent="Porch"]
+offset_left = 640.0
+offset_top = 347.0
+offset_right = 930.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "trail_sign"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Porch"]
+position = Vector2(940, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="Garden" parent="Porch" instance=ExtResource("garden")]
+position = Vector2(1085, 320)
+scale = Vector2(1, 1)
+
+[node name="Caption3" type="Label" parent="Porch"]
+offset_left = 940.0
+offset_top = 347.0
+offset_right = 1230.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "garden"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Porch"]
+position = Vector2(40, 397)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,290,0,290,253,0,253)
+
+[node name="FrameCeiba" type="Node2D" parent="Porch"]
+position = Vector2(185, 625)
+scale = Vector2(0.52, 0.52)
+
+[node name="Ceiba" parent="Porch/FrameCeiba" instance=ExtResource("ceiba")]
+
+[node name="Caption4" type="Label" parent="Porch"]
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 330.0
+offset_bottom = 682.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ceiba"
+horizontal_alignment = 1
+
+[node name="Patios" type="Node2D" parent="."]
+position = Vector2(0, 4560)
+
+
+[node name="Board" type="Polygon2D" parent="Patios"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Patios"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "7 / 8     Vida en la aldea"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Patios"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Patios"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameRest" type="Node2D" parent="Patios"]
+position = Vector2(232, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Rest" parent="Patios/FrameRest" instance=ExtResource("rest")]
+
+[node name="Caption0" type="Label" parent="Patios"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 424.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "rest"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Patios"]
+position = Vector2(448, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameHammock" type="Node2D" parent="Patios"]
+position = Vector2(640, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Hammock" parent="Patios/FrameHammock" instance=ExtResource("hammock")]
+
+[node name="Caption1" type="Label" parent="Patios"]
+offset_left = 448.0
+offset_top = 347.0
+offset_right = 832.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "hammock"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Patios"]
+position = Vector2(856, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameLaundry" type="Node2D" parent="Patios"]
+position = Vector2(1048, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Laundry" parent="Patios/FrameLaundry" instance=ExtResource("laundry")]
+
+[node name="Caption2" type="Label" parent="Patios"]
+offset_left = 856.0
+offset_top = 347.0
+offset_right = 1240.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "laundry"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Patios"]
+position = Vector2(40, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameBunting" type="Node2D" parent="Patios"]
+position = Vector2(232, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Bunting" parent="Patios/FrameBunting" instance=ExtResource("bunting")]
+
+[node name="Caption3" type="Label" parent="Patios"]
+offset_left = 40.0
+offset_top = 649.0
+offset_right = 424.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "bunting"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Patios"]
+position = Vector2(448, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameLantern" type="Node2D" parent="Patios"]
+position = Vector2(640, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Lantern" parent="Patios/FrameLantern" instance=ExtResource("lantern")]
+
+[node name="Caption4" type="Label" parent="Patios"]
+offset_left = 448.0
+offset_top = 649.0
+offset_right = 832.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "lantern"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Patios"]
+position = Vector2(856, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameFountain" type="Node2D" parent="Patios"]
+position = Vector2(1048, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Fountain" parent="Patios/FrameFountain" instance=ExtResource("fountain")]
+
+[node name="Caption5" type="Label" parent="Patios"]
+offset_left = 856.0
+offset_top = 649.0
+offset_right = 1240.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "fountain"
+horizontal_alignment = 1
+
+
+[node name="Outdoors" type="Node2D" parent="."]
+position = Vector2(0, 5320)
+
+
+[node name="Board" type="Polygon2D" parent="Outdoors"]
+position = Vector2(0, 0)
+color = Color(0.09412, 0.30588, 0.27451, 1)
+polygon = PackedVector2Array(0,0,1280,0,1280,720,0,720)
+
+[node name="Heading" type="Label" parent="Outdoors"]
+offset_left = 42.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 61.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 29
+text = "8 / 8     Bosque, monte y río"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Outdoors"]
+offset_left = 649.0
+offset_top = 28.0
+offset_right = 1249.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 19
+text = "←   Categorías   →       ·       Rueda del ratón"
+horizontal_alignment = 1
+
+[node name="Card0" type="Polygon2D" parent="Outdoors"]
+position = Vector2(40, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameLog" type="Node2D" parent="Outdoors"]
+position = Vector2(232, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Log" parent="Outdoors/FrameLog" instance=ExtResource("log")]
+
+[node name="Caption0" type="Label" parent="Outdoors"]
+offset_left = 40.0
+offset_top = 347.0
+offset_right = 424.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "log"
+horizontal_alignment = 1
+
+[node name="Card1" type="Polygon2D" parent="Outdoors"]
+position = Vector2(448, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameMushrooms" type="Node2D" parent="Outdoors"]
+position = Vector2(640, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Mushrooms" parent="Outdoors/FrameMushrooms" instance=ExtResource("mushrooms")]
+
+[node name="Caption1" type="Label" parent="Outdoors"]
+offset_left = 448.0
+offset_top = 347.0
+offset_right = 832.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "mushrooms"
+horizontal_alignment = 1
+
+[node name="Card2" type="Polygon2D" parent="Outdoors"]
+position = Vector2(856, 92)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameRuin" type="Node2D" parent="Outdoors"]
+position = Vector2(1048, 305)
+scale = Vector2(1.0, 1.0)
+
+[node name="Ruin" parent="Outdoors/FrameRuin" instance=ExtResource("ruin")]
+
+[node name="Caption2" type="Label" parent="Outdoors"]
+offset_left = 856.0
+offset_top = 347.0
+offset_right = 1240.0
+offset_bottom = 377.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ruin"
+horizontal_alignment = 1
+
+[node name="Card3" type="Polygon2D" parent="Outdoors"]
+position = Vector2(40, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FramePots" type="Node2D" parent="Outdoors"]
+position = Vector2(232, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Pots" parent="Outdoors/FramePots" instance=ExtResource("pots")]
+
+[node name="Caption3" type="Label" parent="Outdoors"]
+offset_left = 40.0
+offset_top = 649.0
+offset_right = 424.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "pots"
+horizontal_alignment = 1
+
+[node name="Card4" type="Polygon2D" parent="Outdoors"]
+position = Vector2(448, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameCanoe" type="Node2D" parent="Outdoors"]
+position = Vector2(640, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Canoe" parent="Outdoors/FrameCanoe" instance=ExtResource("canoe")]
+
+[node name="Caption4" type="Label" parent="Outdoors"]
+offset_left = 448.0
+offset_top = 649.0
+offset_right = 832.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "canoe"
+horizontal_alignment = 1
+
+[node name="Card5" type="Polygon2D" parent="Outdoors"]
+position = Vector2(856, 394)
+color = Color(1.0, 0.94902, 0.83922, 1)
+polygon = PackedVector2Array(0,0,384,0,384,253,0,253)
+
+[node name="FrameReeds" type="Node2D" parent="Outdoors"]
+position = Vector2(1048, 607)
+scale = Vector2(1.0, 1.0)
+
+[node name="Reeds" parent="Outdoors/FrameReeds" instance=ExtResource("reeds")]
+
+[node name="Caption5" type="Label" parent="Outdoors"]
+offset_left = 856.0
+offset_top = 649.0
+offset_right = 1240.0
+offset_bottom = 679.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "reeds"
+horizontal_alignment = 1

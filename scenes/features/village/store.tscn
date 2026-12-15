@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/features/village/room.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/buildings/counter.svg" id="art"]
+
+[node name="Store" instance=ExtResource("base")]
+
+[node name="Counter" type="Sprite2D" parent="."]
+position = Vector2(800, 300)
+texture = ExtResource("art")
+
+[node name="Approach" type="Marker2D" parent="Counter"]
+position = Vector2(0, 180)
+
+[node name="Hint" type="Label" parent="Counter"]
+offset_left = -150.0
+offset_top = 46.0
+offset_right = 150.0
+offset_bottom = 94.0
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Hechizos"
+mouse_filter = 2
+horizontal_alignment = 1

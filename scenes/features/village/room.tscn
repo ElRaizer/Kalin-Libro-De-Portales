@@ -1,0 +1,340 @@
+[gd_scene format=3]
+
+[node name="Room" type="Node2D"]
+
+[node name="Floor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="Shade" type="Polygon2D" parent="Floor"]
+position = Vector2(-300, -300)
+color = Color(0.12941, 0.28627, 0.26275, 1)
+polygon = PackedVector2Array(0,0,2300,0,2300,1700,0,1700)
+
+[node name="Frame" type="Polygon2D" parent="Floor"]
+position = Vector2(320, 150)
+color = Color(0.45882, 0.27451, 0.18431, 1)
+polygon = PackedVector2Array(0,0,960,0,960,640,0,640)
+
+[node name="Wall" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 163)
+color = Color(0.92157, 0.74902, 0.5098, 1)
+polygon = PackedVector2Array(0,0,936,0,936,148,0,148)
+
+[node name="Plank0" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 310)
+color = Color(0.90588, 0.67451, 0.42745, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint0X0" type="Polygon2D" parent="Floor"]
+position = Vector2(400, 310)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint0X1" type="Polygon2D" parent="Floor"]
+position = Vector2(640, 310)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint0X2" type="Polygon2D" parent="Floor"]
+position = Vector2(880, 310)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint0X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1120, 310)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank1" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 356)
+color = Color(0.85098, 0.61569, 0.38039, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint1X0" type="Polygon2D" parent="Floor"]
+position = Vector2(520, 356)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint1X1" type="Polygon2D" parent="Floor"]
+position = Vector2(760, 356)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint1X2" type="Polygon2D" parent="Floor"]
+position = Vector2(1000, 356)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint1X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1240, 356)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank2" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 402)
+color = Color(0.90588, 0.67451, 0.42745, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint2X0" type="Polygon2D" parent="Floor"]
+position = Vector2(400, 402)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint2X1" type="Polygon2D" parent="Floor"]
+position = Vector2(640, 402)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint2X2" type="Polygon2D" parent="Floor"]
+position = Vector2(880, 402)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint2X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1120, 402)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank3" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 448)
+color = Color(0.85098, 0.61569, 0.38039, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint3X0" type="Polygon2D" parent="Floor"]
+position = Vector2(520, 448)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint3X1" type="Polygon2D" parent="Floor"]
+position = Vector2(760, 448)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint3X2" type="Polygon2D" parent="Floor"]
+position = Vector2(1000, 448)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint3X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1240, 448)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank4" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 494)
+color = Color(0.90588, 0.67451, 0.42745, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint4X0" type="Polygon2D" parent="Floor"]
+position = Vector2(400, 494)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint4X1" type="Polygon2D" parent="Floor"]
+position = Vector2(640, 494)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint4X2" type="Polygon2D" parent="Floor"]
+position = Vector2(880, 494)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint4X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1120, 494)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank5" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 540)
+color = Color(0.85098, 0.61569, 0.38039, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint5X0" type="Polygon2D" parent="Floor"]
+position = Vector2(520, 540)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint5X1" type="Polygon2D" parent="Floor"]
+position = Vector2(760, 540)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint5X2" type="Polygon2D" parent="Floor"]
+position = Vector2(1000, 540)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint5X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1240, 540)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank6" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 586)
+color = Color(0.90588, 0.67451, 0.42745, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint6X0" type="Polygon2D" parent="Floor"]
+position = Vector2(400, 586)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint6X1" type="Polygon2D" parent="Floor"]
+position = Vector2(640, 586)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint6X2" type="Polygon2D" parent="Floor"]
+position = Vector2(880, 586)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint6X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1120, 586)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank7" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 632)
+color = Color(0.85098, 0.61569, 0.38039, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint7X0" type="Polygon2D" parent="Floor"]
+position = Vector2(520, 632)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint7X1" type="Polygon2D" parent="Floor"]
+position = Vector2(760, 632)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint7X2" type="Polygon2D" parent="Floor"]
+position = Vector2(1000, 632)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint7X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1240, 632)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank8" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 678)
+color = Color(0.90588, 0.67451, 0.42745, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint8X0" type="Polygon2D" parent="Floor"]
+position = Vector2(400, 678)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint8X1" type="Polygon2D" parent="Floor"]
+position = Vector2(640, 678)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint8X2" type="Polygon2D" parent="Floor"]
+position = Vector2(880, 678)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint8X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1120, 678)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Plank9" type="Polygon2D" parent="Floor"]
+position = Vector2(332, 724)
+color = Color(0.85098, 0.61569, 0.38039, 1)
+polygon = PackedVector2Array(0,0,936,0,936,44,0,44)
+
+[node name="Joint9X0" type="Polygon2D" parent="Floor"]
+position = Vector2(520, 724)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint9X1" type="Polygon2D" parent="Floor"]
+position = Vector2(760, 724)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint9X2" type="Polygon2D" parent="Floor"]
+position = Vector2(1000, 724)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Joint9X3" type="Polygon2D" parent="Floor"]
+position = Vector2(1240, 724)
+color = Color(0.67451, 0.45882, 0.2549, 1)
+polygon = PackedVector2Array(0,0,2,0,2,44,0,44)
+
+[node name="Window0" type="Polygon2D" parent="Floor"]
+position = Vector2(451, 184)
+color = Color(0.56471, 0.34118, 0.18824, 1)
+polygon = PackedVector2Array(0,0,138,0,138,104,0,104)
+
+[node name="Glass00" type="Polygon2D" parent="Floor"]
+position = Vector2(460, 192)
+color = Color(0.60392, 0.8902, 0.87059, 1)
+polygon = PackedVector2Array(0,0,56,0,56,86,0,86)
+
+[node name="Glass01" type="Polygon2D" parent="Floor"]
+position = Vector2(524, 192)
+color = Color(0.60392, 0.8902, 0.87059, 1)
+polygon = PackedVector2Array(0,0,56,0,56,86,0,86)
+
+[node name="Window1" type="Polygon2D" parent="Floor"]
+position = Vector2(1011, 184)
+color = Color(0.56471, 0.34118, 0.18824, 1)
+polygon = PackedVector2Array(0,0,138,0,138,104,0,104)
+
+[node name="Glass10" type="Polygon2D" parent="Floor"]
+position = Vector2(1020, 192)
+color = Color(0.60392, 0.8902, 0.87059, 1)
+polygon = PackedVector2Array(0,0,56,0,56,86,0,86)
+
+[node name="Glass11" type="Polygon2D" parent="Floor"]
+position = Vector2(1084, 192)
+color = Color(0.60392, 0.8902, 0.87059, 1)
+polygon = PackedVector2Array(0,0,56,0,56,86,0,86)
+
+[node name="Rug0" type="Polygon2D" parent="Floor"]
+position = Vector2(616, 416)
+color = Color(0.6549, 0.31373, 0.21961, 1)
+polygon = PackedVector2Array(0,0,368,0,368,192,0,192)
+
+[node name="Rug1" type="Polygon2D" parent="Floor"]
+position = Vector2(625, 425)
+color = Color(1.0, 0.8549, 0.52157, 1)
+polygon = PackedVector2Array(0,0,350,0,350,174,0,174)
+
+[node name="Rug2" type="Polygon2D" parent="Floor"]
+position = Vector2(634, 434)
+color = Color(0.74118, 0.36863, 0.24706, 1)
+polygon = PackedVector2Array(0,0,332,0,332,156,0,156)
+
+[node name="Spawn" type="Marker2D" parent="."]
+position = Vector2(800, 650)
+
+
+[node name="Exit" type="Marker2D" parent="."]
+position = Vector2(800, 714)
+
+
+[node name="Name" type="Label" parent="Exit"]
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.96078, 0.85098, 1)
+theme_override_colors/font_outline_color = Color(0.14118, 0.27451, 0.22353, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "Salida"
+horizontal_alignment = 1
+
+[node name="Plot" type="Marker2D" parent="."]
+position = Vector2(520, 355)

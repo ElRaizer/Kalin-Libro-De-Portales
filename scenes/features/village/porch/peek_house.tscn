@@ -1,0 +1,26 @@
+[gd_scene format=3]
+[ext_resource type="Texture2D" path="res://Arte/aldea/porch/peek_house.svg" id="1"]
+[ext_resource type="Texture2D" path="res://Arte/sprites/animal_peek.svg" id="2"]
+
+[sub_resource type="RectangleShape2D" id="Foot"]
+size = Vector2(340, 102)
+
+[node name="Porch" type="StaticBody2D"]
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -182.0)
+texture = ExtResource("1")
+scale = Vector2(1, 1)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -47.0)
+shape = SubResource("Foot")
+
+[node name="Approach" type="Marker2D" parent="."]
+position = Vector2(0, 62)
+
+
+[node name="Peek" type="Sprite2D" parent="."]
+position = Vector2(79, -26)
+texture = ExtResource("2")
+scale = Vector2(0.78,0.78)

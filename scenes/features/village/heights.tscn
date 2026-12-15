@@ -1,0 +1,725 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/lantern.tscn" id="detail_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/pots.tscn" id="detail_pots"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/details/ruin.tscn" id="detail_ruin"]
+
+[ext_resource type="TileSet" path="res://scenes/features/village/terrain/village.tres" id="terrain"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/baalam.tscn" id="baalam"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/kuuts.tscn" id="kuuts"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/tuul.tscn" id="tuul"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/jungle_fig.tscn" id="jungle_fig"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/golden_tree.tscn" id="golden_tree"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_01.tscn" id="shrub_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_02.tscn" id="bloom_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_09.tscn" id="bloom_09"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_08.tscn" id="shrub_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/sapote.tscn" id="sapote"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_04.tscn" id="shrub_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_03.tscn" id="shrub_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_06.tscn" id="limestone_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/pink_trumpet.tscn" id="pink_trumpet"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_01.tscn" id="limestone_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_07.tscn" id="grass_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_02.tscn" id="grass_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_06.tscn" id="bloom_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_07.tscn" id="bloom_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_07.tscn" id="shrub_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_05.tscn" id="shrub_05"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_07.tscn" id="limestone_07"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_02.tscn" id="shrub_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/shrub_06.tscn" id="shrub_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_08.tscn" id="bloom_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_10.tscn" id="bloom_10"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_03.tscn" id="bloom_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_04.tscn" id="grass_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_01.tscn" id="bloom_01"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_08.tscn" id="limestone_08"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_02.tscn" id="limestone_02"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_03.tscn" id="limestone_03"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_06.tscn" id="grass_06"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_04.tscn" id="bloom_04"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/flora/bloom_05.tscn" id="bloom_05"]
+
+[ext_resource type="PackedScene" path="res://scenes/features/village/terrain/rest.tscn" id="rest"]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/terrain/stepping.svg" id="step"]
+[node name="Heights" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = -1
+
+[node name="Soil" type="TileMapLayer" parent="Ground"]
+z_index = -1
+tile_set = ExtResource("terrain")
+tile_map_data = PackedByteArray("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AAAAAO//AAAAAAMAAAABAO//AAABAAMAAAACAO//AAACAAMAAAADAO//AAADAAMAAAAEAO//AAAEAAMAAAAFAO//AAAAAAMAAAAGAO//AAABAAMAAAAHAO//AAACAAMAAAAIAO//AAADAAMAAAAJAO//AAAEAAMAAAAKAO//AAAAAAMAAAALAO//AAABAAMAAAAMAO//AAACAAMAAAANAO//AAADAAMAAAAOAO//AAAEAAMAAAAPAO//AAAAAAMAAAAQAO//AAABAAMAAAARAO//AAACAAMAAAASAO//AAADAAMAAAATAO//AAAEAAMAAAAUAO//AAAAAAMAAAAVAO//AAABAAMAAAAWAO//AAACAAMAAAAXAO//AAADAAMAAAAYAO//AAAEAAMAAADn//D/AAAAAAAAAADo//D/AAABAAAAAADp//D/AAACAAAAAADq//D/AAADAAAAAADr//D/AAAEAAAAAADs//D/AAAAAAAAAADt//D/AAABAAAAAADu//D/AAACAAAAAADv//D/AAADAAAAAADw//D/AAAEAAAAAADx//D/AAAAAAAAAADy//D/AAABAAAAAADz//D/AAACAAAAAAD0//D/AAADAAAAAAD1//D/AAAEAAAAAAD2//D/AAAAAAAAAAD3//D/AAABAAAAAAD4//D/AAACAAAAAAD5//D/AAADAAAAAAD6//D/AAAEAAAAAAD7//D/AAAAAAAAAAD8//D/AAABAAAAAAD9//D/AAACAAAAAAD+//D/AAADAAAAAAD///D/AAAEAAAAAAAAAPD/AAAAAAAAAAABAPD/AAABAAAAAAACAPD/AAACAAAAAAADAPD/AAADAAAAAAAEAPD/AAAEAAAAAAAFAPD/AAAAAAAAAAAGAPD/AAABAAAAAAAHAPD/AAACAAAAAAAIAPD/AAADAAAAAAAJAPD/AAAEAAAAAAAKAPD/AAAAAAAAAAALAPD/AAABAAAAAAAMAPD/AAACAAAAAAANAPD/AAADAAAAAAAOAPD/AAAEAAAAAAAPAPD/AAAAAAAAAAAQAPD/AAABAAAAAAARAPD/AAACAAAAAAASAPD/AAADAAAAAAATAPD/AAAEAAAAAAAUAPD/AAAAAAAAAAAVAPD/AAABAAAAAAAWAPD/AAACAAAAAAAXAPD/AAADAAAAAAAYAPD/AAAEAAAAAADn//H/AAAAAAEAAADo//H/AAABAAEAAADp//H/AAACAAEAAADq//H/AAADAAEAAADr//H/AAAEAAEAAADs//H/AAAAAAEAAADt//H/AAABAAEAAADu//H/AAACAAEAAADv//H/AAADAAEAAADw//H/AAAEAAEAAADx//H/AAAAAAEAAADy//H/AAABAAEAAADz//H/AAACAAEAAAD0//H/AAADAAEAAAD1//H/AAAEAAEAAAD2//H/AAAAAAEAAAD3//H/AAABAAEAAAD4//H/AAACAAEAAAD5//H/AAADAAEAAAD6//H/AAAEAAEAAAD7//H/AAAAAAEAAAD8//H/AAABAAEAAAD9//H/AAACAAEAAAD+//H/AAADAAEAAAD///H/AAAEAAEAAAAAAPH/AAAAAAEAAAABAPH/AAABAAEAAAACAPH/AAACAAEAAAADAPH/AAADAAEAAAAEAPH/AAAEAAEAAAAFAPH/AAAAAAEAAAAGAPH/AAABAAEAAAAHAPH/AAACAAEAAAAIAPH/AAADAAEAAAAJAPH/AAAEAAEAAAAKAPH/AAAAAAEAAAALAPH/AAABAAEAAAAMAPH/AAACAAEAAAANAPH/AAADAAEAAAAOAPH/AAAEAAEAAAAPAPH/AAAAAAEAAAAQAPH/AAABAAEAAAARAPH/AAACAAEAAAASAPH/AAADAAEAAAATAPH/AAAEAAEAAAAUAPH/AAAAAAEAAAAVAPH/AAABAAEAAAAWAPH/AAACAAEAAAAXAPH/AAADAAEAAAAYAPH/AAAEAAEAAADn//L/AAAAAAIAAADo//L/AAABAAIAAADp//L/AAACAAIAAADq//L/AAADAAIAAADr//L/AAAEAAIAAADs//L/AAAAAAIAAADt//L/AAABAAIAAADu//L/AAACAAIAAADv//L/AAADAAIAAADw//L/AAAEAAIAAADx//L/AAAAAAIAAADy//L/AAABAAIAAADz//L/AAACAAIAAAD0//L/AAADAAIAAAD1//L/AAAEAAIAAAD2//L/AAAAAAIAAAD3//L/AAABAAIAAAD4//L/AAACAAIAAAD5//L/AAADAAIAAAD6//L/AAAEAAIAAAD7//L/AAAAAAIAAAD8//L/AAABAAIAAAD9//L/AAACAAIAAAD+//L/AAADAAIAAAD///L/AAAEAAIAAAAAAPL/AAAAAAIAAAABAPL/AAABAAIAAAACAPL/AAACAAIAAAADAPL/AAADAAIAAAAEAPL/AAAEAAIAAAAFAPL/AAAAAAIAAAAGAPL/AAABAAIAAAAHAPL/AAACAAIAAAAIAPL/AAADAAIAAAAJAPL/AAAEAAIAAAAKAPL/AAAAAAIAAAALAPL/AAABAAIAAAAMAPL/AAACAAIAAAANAPL/AAADAAIAAAAOAPL/AAAEAAIAAAAPAPL/AAAAAAIAAAAQAPL/AAABAAIAAAARAPL/AAACAAIAAAASAPL/AAADAAIAAAATAPL/AAAEAAIAAAAUAPL/AAAAAAIAAAAVAPL/AAABAAIAAAAWAPL/AAACAAIAAAAXAPL/AAADAAIAAAAYAPL/AAAEAAIAAADn//P/AAAAAAMAAADo//P/AAABAAMAAADp//P/AAACAAMAAADq//P/AAADAAMAAADr//P/AAAEAAMAAADs//P/AAAAAAMAAADt//P/AAABAAMAAADu//P/AAACAAMAAADv//P/AAADAAMAAADw//P/AAAEAAMAAADx//P/AAAAAAMAAADy//P/AAABAAMAAADz//P/AAACAAMAAAD0//P/AAADAAMAAAD1//P/AAAEAAMAAAD2//P/AAAAAAMAAAD3//P/AAABAAMAAAD4//P/AAACAAMAAAD5//P/AAADAAMAAAD6//P/AAAEAAMAAAD7//P/AAAAAAMAAAD8//P/AAABAAMAAAD9//P/AAACAAMAAAD+//P/AAADAAMAAAD///P/AAAEAAMAAAAAAPP/AAAAAAMAAAABAPP/AAABAAMAAAACAPP/AAACAAMAAAADAPP/AAADAAMAAAAEAPP/AAAEAAMAAAAFAPP/AAAAAAMAAAAGAPP/AAABAAMAAAAHAPP/AAACAAMAAAAIAPP/AAADAAMAAAAJAPP/AAAEAAMAAAAKAPP/AAAAAAMAAAALAPP/AAABAAMAAAAMAPP/AAACAAMAAAANAPP/AAADAAMAAAAOAPP/AAAEAAMAAAAPAPP/AAAAAAMAAAAQAPP/AAABAAMAAAARAPP/AAACAAMAAAASAPP/AAADAAMAAAATAPP/AAAEAAMAAAAUAPP/AAAAAAMAAAAVAPP/AAABAAMAAAAWAPP/AAACAAMAAAAXAPP/AAADAAMAAAAYAPP/AAAEAAMAAADn//T/AAAAAAAAAADo//T/AAABAAAAAADp//T/AAACAAAAAADq//T/AAADAAAAAADr//T/AAAEAAAAAADs//T/AAAAAAAAAADt//T/AAABAAAAAADu//T/AAACAAAAAADv//T/AAADAAAAAADw//T/AAAEAAAAAADx//T/AAAAAAAAAADy//T/AAABAAAAAADz//T/AAACAAAAAAD0//T/AAADAAAAAAD1//T/AAAEAAAAAAD2//T/AAAAAAAAAAD3//T/AAABAAAAAAD4//T/AAACAAAAAAD5//T/AAADAAAAAAD6//T/AAAEAAAAAAD7//T/AAAAAAAAAAD8//T/AAABAAAAAAD9//T/AAACAAAAAAD+//T/AAADAAAAAAD///T/AAAEAAAAAAAAAPT/AAAAAAAAAAABAPT/AAABAAAAAAACAPT/AAACAAAAAAADAPT/AAADAAAAAAAEAPT/AAAEAAAAAAAFAPT/AAAAAAAAAAAGAPT/AAABAAAAAAAHAPT/AAACAAAAAAAIAPT/AAADAAAAAAAJAPT/AAAEAAAAAAAKAPT/AAAAAAAAAAALAPT/AAABAAAAAAAMAPT/AAACAAAAAAANAPT/AAADAAAAAAAOAPT/AAAEAAAAAAAPAPT/AAAAAAAAAAAQAPT/AAABAAAAAAARAPT/AAACAAAAAAASAPT/AAADAAAAAAATAPT/AAAEAAAAAAAUAPT/AAAAAAAAAAAVAPT/AAABAAAAAAAWAPT/AAACAAAAAAAXAPT/AAADAAAAAAAYAPT/AAAEAAAAAADn//X/AAAAAAEAAADo//X/AAABAAEAAADp//X/AAACAAEAAADq//X/AAADAAEAAADr//X/AAAEAAEAAADs//X/AAAAAAEAAADt//X/AAABAAEAAADu//X/AAACAAEAAADv//X/AAADAAEAAADw//X/AAAEAAEAAADx//X/AAAAAAEAAADy//X/AAABAAEAAADz//X/AAACAAEAAAD0//X/AAADAAEAAAD1//X/AAAEAAEAAAD2//X/AAAAAAEAAAD3//X/AAABAAEAAAD4//X/AAACAAEAAAD5//X/AAADAAEAAAD6//X/AAAEAAEAAAD7//X/AAAAAAEAAAD8//X/AAABAAEAAAD9//X/AAACAAEAAAD+//X/AAADAAEAAAD///X/AAAEAAEAAAAAAPX/AAAAAAEAAAABAPX/AAABAAEAAAACAPX/AAACAAEAAAADAPX/AAADAAEAAAAEAPX/AAAEAAEAAAAFAPX/AAAAAAEAAAAGAPX/AAABAAEAAAAHAPX/AAACAAEAAAAIAPX/AAADAAEAAAAJAPX/AAAEAAEAAAAKAPX/AAAAAAEAAAALAPX/AAABAAEAAAAMAPX/AAACAAEAAAANAPX/AAADAAEAAAAOAPX/AAAEAAEAAAAPAPX/AAAAAAEAAAAQAPX/AAABAAEAAAARAPX/AAACAAEAAAASAPX/AAADAAEAAAATAPX/AAAEAAEAAAAUAPX/AAAAAAEAAAAVAPX/AAABAAEAAAAWAPX/AAACAAEAAAAXAPX/AAADAAEAAAAYAPX/AAAEAAEAAADn//b/AAAAAAIAAADo//b/AAABAAIAAADp//b/AAACAAIAAADq//b/AAADAAIAAADr//b/AAAEAAIAAADs//b/AAAAAAIAAADt//b/AAABAAIAAADu//b/AAACAAIAAADv//b/AAADAAIAAADw//b/AAAEAAIAAADx//b/AAAAAAIAAADy//b/AAABAAIAAADz//b/AAACAAIAAAD0//b/AAADAAIAAAD1//b/AAAEAAIAAAD2//b/AAAAAAIAAAD3//b/AAABAAIAAAD4//b/AAACAAIAAAD5//b/AAADAAIAAAD6//b/AAAEAAIAAAD7//b/AAAAAAIAAAD8//b/AAABAAIAAAD9//b/AAACAAIAAAD+//b/AAADAAIAAAD///b/AAAEAAIAAAAAAPb/AAAAAAIAAAABAPb/AAABAAIAAAACAPb/AAACAAIAAAADAPb/AAADAAIAAAAEAPb/AAAEAAIAAAAFAPb/AAAAAAIAAAAGAPb/AAABAAIAAAAHAPb/AAACAAIAAAAIAPb/AAADAAIAAAAJAPb/AAAEAAIAAAAKAPb/AAAAAAIAAAALAPb/AAABAAIAAAAMAPb/AAACAAIAAAANAPb/AAADAAIAAAAOAPb/AAAEAAIAAAAPAPb/AAAAAAIAAAAQAPb/AAABAAIAAAARAPb/AAACAAIAAAASAPb/AAADAAIAAAATAPb/AAAEAAIAAAAUAPb/AAAAAAIAAAAVAPb/AAABAAIAAAAWAPb/AAACAAIAAAAXAPb/AAADAAIAAAAYAPb/AAAEAAIAAADn//f/AAAAAAMAAADo//f/AAABAAMAAADp//f/AAACAAMAAADq//f/AAADAAMAAADr//f/AAAEAAMAAADs//f/AAAAAAMAAADt//f/AAABAAMAAADu//f/AAACAAMAAADv//f/AAADAAMAAADw//f/AAAEAAMAAADx//f/AAAAAAMAAADy//f/AAABAAMAAADz//f/AAACAAMAAAD0//f/AAADAAMAAAD1//f/AAAEAAMAAAD2//f/AAAAAAMAAAD3//f/AAABAAMAAAD4//f/AAACAAMAAAD5//f/AAADAAMAAAD6//f/AAAEAAMAAAD7//f/AAAAAAMAAAD8//f/AAABAAMAAAD9//f/AAACAAMAAAD+//f/AAADAAMAAAD///f/AAAEAAMAAAAAAPf/AAAAAAMAAAABAPf/AAABAAMAAAACAPf/AAACAAMAAAADAPf/AAADAAMAAAAEAPf/AAAEAAMAAAAFAPf/AAAAAAMAAAAGAPf/AAABAAMAAAAHAPf/AAACAAMAAAAIAPf/AAADAAMAAAAJAPf/AAAEAAMAAAAKAPf/AAAAAAMAAAALAPf/AAABAAMAAAAMAPf/AAACAAMAAAANAPf/AAADAAMAAAAOAPf/AAAEAAMAAAAPAPf/AAAAAAMAAAAQAPf/AAABAAMAAAARAPf/AAACAAMAAAASAPf/AAADAAMAAAATAPf/AAAEAAMAAAAUAPf/AAAAAAMAAAAVAPf/AAABAAMAAAAWAPf/AAACAAMAAAAXAPf/AAADAAMAAAAYAPf/AAAEAAMAAADn//j/AAAAAAAAAADo//j/AAABAAAAAADp//j/AAACAAAAAADq//j/AAADAAAAAADr//j/AAAEAAAAAADs//j/AAAAAAAAAADt//j/AAABAAAAAADu//j/AAACAAAAAADv//j/AAADAAAAAADw//j/AAAEAAAAAADx//j/AAAAAAAAAADy//j/AAABAAAAAADz//j/AAACAAAAAAD0//j/AAADAAAAAAD1//j/AAAEAAAAAAD2//j/AAAAAAAAAAD3//j/AAABAAAAAAD4//j/AAACAAAAAAD5//j/AAADAAAAAAD6//j/AAAEAAAAAAD7//j/AAAAAAAAAAD8//j/AAABAAAAAAD9//j/AAACAAAAAAD+//j/AAADAAAAAAD///j/AAAEAAAAAAAAAPj/AAAAAAAAAAABAPj/AAABAAAAAAACAPj/AAACAAAAAAADAPj/AAADAAAAAAAEAPj/AAAEAAAAAAAFAPj/AAAAAAAAAAAGAPj/AAABAAAAAAAHAPj/AAACAAAAAAAIAPj/AAADAAAAAAAJAPj/AAAEAAAAAAAKAPj/AAAAAAAAAAALAPj/AAABAAAAAAAMAPj/AAACAAAAAAANAPj/AAADAAAAAAAOAPj/AAAEAAAAAAAPAPj/AAAAAAAAAAAQAPj/AAABAAAAAAARAPj/AAACAAAAAAASAPj/AAADAAAAAAATAPj/AAAEAAAAAAAUAPj/AAAAAAAAAAAVAPj/AAABAAAAAAAWAPj/AAACAAAAAAAXAPj/AAADAAAAAAAYAPj/AAAEAAAAAADn//n/AAAAAAEAAADo//n/AAABAAEAAADp//n/AAACAAEAAADq//n/AAADAAEAAADr//n/AAAEAAEAAADs//n/AAAAAAEAAADt//n/AAABAAEAAADu//n/AAACAAEAAADv//n/AAADAAEAAADw//n/AAAEAAEAAADx//n/AAAAAAEAAADy//n/AAABAAEAAADz//n/AAACAAEAAAD0//n/AAADAAEAAAD1//n/AAAEAAEAAAD2//n/AAAAAAEAAAD3//n/AAABAAEAAAD4//n/AAACAAEAAAD5//n/AAADAAEAAAD6//n/AAAEAAEAAAD7//n/AAAAAAEAAAD8//n/AAABAAEAAAD9//n/AAACAAEAAAD+//n/AAADAAEAAAD///n/AAAEAAEAAAAAAPn/AAAAAAEAAAABAPn/AAABAAEAAAACAPn/AAACAAEAAAADAPn/AAADAAEAAAAEAPn/AAAEAAEAAAAFAPn/AAAAAAEAAAAGAPn/AAABAAEAAAAHAPn/AAACAAEAAAAIAPn/AAADAAEAAAAJAPn/AAAEAAEAAAAKAPn/AAAAAAEAAAALAPn/AAABAAEAAAAMAPn/AAACAAEAAAANAPn/AAADAAEAAAAOAPn/AAAEAAEAAAAPAPn/AAAAAAEAAAAQAPn/AAABAAEAAAARAPn/AAACAAEAAAASAPn/AAADAAEAAAATAPn/AAAEAAEAAAAUAPn/AAAAAAEAAAAVAPn/AAABAAEAAAAWAPn/AAACAAEAAAAXAPn/AAADAAEAAAAYAPn/AAAEAAEAAADn//r/AAAAAAIAAADo//r/AAABAAIAAADp//r/AAACAAIAAADq//r/AAADAAIAAADr//r/AAAEAAIAAADs//r/AAAAAAIAAADt//r/AAABAAIAAADu//r/AAACAAIAAADv//r/AAADAAIAAADw//r/AAAEAAIAAADx//r/AAAAAAIAAADy//r/AAABAAIAAADz//r/AAACAAIAAAD0//r/AAADAAIAAAD1//r/AAAEAAIAAAD2//r/AAAAAAIAAAD3//r/AAABAAIAAAD4//r/AAACAAIAAAD5//r/AAADAAIAAAD6//r/AAAEAAIAAAD7//r/AAAAAAIAAAD8//r/AAABAAIAAAD9//r/AAACAAIAAAD+//r/AAADAAIAAAD///r/AAAEAAIAAAAAAPr/AAAAAAIAAAABAPr/AAABAAIAAAACAPr/AAACAAIAAAADAPr/AAADAAIAAAAEAPr/AAAEAAIAAAAFAPr/AAAAAAIAAAAGAPr/AAABAAIAAAAHAPr/AAACAAIAAAAIAPr/AAADAAIAAAAJAPr/AAAEAAIAAAAKAPr/AAAAAAIAAAALAPr/AAABAAIAAAAMAPr/AAACAAIAAAANAPr/AAADAAIAAAAOAPr/AAAEAAIAAAAPAPr/AAAAAAIAAAAQAPr/AAABAAIAAAARAPr/AAACAAIAAAASAPr/AAADAAIAAAATAPr/AAAEAAIAAAAUAPr/AAAAAAIAAAAVAPr/AAABAAIAAAAWAPr/AAACAAIAAAAXAPr/AAADAAIAAAAYAPr/AAAEAAIAAADn//v/AAAAAAMAAADo//v/AAABAAMAAADp//v/AAACAAMAAADq//v/AAADAAMAAADr//v/AAAEAAMAAADs//v/AAAAAAMAAADt//v/AAABAAMAAADu//v/AAACAAMAAADv//v/AAADAAMAAADw//v/AAAEAAMAAADx//v/AAAAAAMAAADy//v/AAABAAMAAADz//v/AAACAAMAAAD0//v/AAADAAMAAAD1//v/AAAEAAMAAAD2//v/AAAAAAMAAAD3//v/AAABAAMAAAD4//v/AAACAAMAAAD5//v/AAADAAMAAAD6//v/AAAEAAMAAAD7//v/AAAAAAMAAAD8//v/AAABAAMAAAD9//v/AAACAAMAAAD+//v/AAADAAMAAAD///v/AAAEAAMAAAAAAPv/AAAAAAMAAAABAPv/AAABAAMAAAACAPv/AAACAAMAAAADAPv/AAADAAMAAAAEAPv/AAAEAAMAAAAFAPv/AAAAAAMAAAAGAPv/AAABAAMAAAAHAPv/AAACAAMAAAAIAPv/AAADAAMAAAAJAPv/AAAEAAMAAAAKAPv/AAAAAAMAAAALAPv/AAABAAMAAAAMAPv/AAACAAMAAAANAPv/AAADAAMAAAAOAPv/AAAEAAMAAAAPAPv/AAAAAAMAAAAQAPv/AAABAAMAAAARAPv/AAACAAMAAAASAPv/AAADAAMAAAATAPv/AAAEAAMAAAAUAPv/AAAAAAMAAAAVAPv/AAABAAMAAAAWAPv/AAACAAMAAAAXAPv/AAADAAMAAAAYAPv/AAAEAAMAAADn//z/AAAAAAAAAADo//z/AAABAAAAAADp//z/AAACAAAAAADq//z/AAADAAAAAADr//z/AAAEAAAAAADs//z/AAAAAAAAAADt//z/AAABAAAAAADu//z/AAACAAAAAADv//z/AAADAAAAAADw//z/AAAEAAAAAADx//z/AAAAAAAAAADy//z/AAABAAAAAADz//z/AAACAAAAAAD0//z/AAADAAAAAAD1//z/AAAEAAAAAAD2//z/AAAAAAAAAAD3//z/AAABAAAAAAD4//z/AAACAAAAAAD5//z/AAADAAAAAAD6//z/AAAEAAAAAAD7//z/AAAAAAAAAAD8//z/AAABAAAAAAD9//z/AAACAAAAAAD+//z/AAADAAAAAAD///z/AAAEAAAAAAAAAPz/AAAAAAAAAAABAPz/AAABAAAAAAACAPz/AAACAAAAAAADAPz/AAADAAAAAAAEAPz/AAAEAAAAAAAFAPz/AAAAAAAAAAAGAPz/AAABAAAAAAAHAPz/AAACAAAAAAAIAPz/AAADAAAAAAAJAPz/AAAEAAAAAAAKAPz/AAAAAAAAAAALAPz/AAABAAAAAAAMAPz/AAACAAAAAAANAPz/AAADAAAAAAAOAPz/AAAEAAAAAAAPAPz/AAAAAAAAAAAQAPz/AAABAAAAAAARAPz/AAACAAAAAAASAPz/AAADAAAAAAATAPz/AAAEAAAAAAAUAPz/AAAAAAAAAAAVAPz/AAABAAAAAAAWAPz/AAACAAAAAAAXAPz/AAADAAAAAAAYAPz/AAAEAAAAAADn//3/AAAAAAEAAADo//3/AAABAAEAAADp//3/AAACAAEAAADq//3/AAADAAEAAADr//3/AAAEAAEAAADs//3/AAAAAAEAAADt//3/AAABAAEAAADu//3/AAACAAEAAADv//3/AAADAAEAAADw//3/AAAEAAEAAADx//3/AAAAAAEAAADy//3/AAABAAEAAADz//3/AAACAAEAAAD0//3/AAADAAEAAAD1//3/AAAEAAEAAAD2//3/AAAAAAEAAAD3//3/AAABAAEAAAD4//3/AAACAAEAAAD5//3/AAADAAEAAAD6//3/AAAEAAEAAAD7//3/AAAAAAEAAAD8//3/AAABAAEAAAD9//3/AAACAAEAAAD+//3/AAADAAEAAAD///3/AAAEAAEAAAAAAP3/AAAAAAEAAAABAP3/AAABAAEAAAACAP3/AAACAAEAAAADAP3/AAADAAEAAAAEAP3/AAAEAAEAAAAFAP3/AAAAAAEAAAAGAP3/AAABAAEAAAAHAP3/AAACAAEAAAAIAP3/AAADAAEAAAAJAP3/AAAEAAEAAAAKAP3/AAAAAAEAAAALAP3/AAABAAEAAAAMAP3/AAACAAEAAAANAP3/AAADAAEAAAAOAP3/AAAEAAEAAAAPAP3/AAAAAAEAAAAQAP3/AAABAAEAAAARAP3/AAACAAEAAAASAP3/AAADAAEAAAATAP3/AAAEAAEAAAAUAP3/AAAAAAEAAAAVAP3/AAABAAEAAAAWAP3/AAACAAEAAAAXAP3/AAADAAEAAAAYAP3/AAAEAAEAAADn//7/AAAAAAIAAADo//7/AAABAAIAAADp//7/AAACAAIAAADq//7/AAADAAIAAADr//7/AAAEAAIAAADs//7/AAAAAAIAAADt//7/AAABAAIAAADu//7/AAACAAIAAADv//7/AAADAAIAAADw//7/AAAEAAIAAADx//7/AAAAAAIAAADy//7/AAABAAIAAADz//7/AAACAAIAAAD0//7/AAADAAIAAAD1//7/AAAEAAIAAAD2//7/AAAAAAIAAAD3//7/AAABAAIAAAD4//7/AAACAAIAAAD5//7/AAADAAIAAAD6//7/AAAEAAIAAAD7//7/AAAAAAIAAAD8//7/AAABAAIAAAD9//7/AAACAAIAAAD+//7/AAADAAIAAAD///7/AAAEAAIAAAAAAP7/AAAAAAIAAAABAP7/AAABAAIAAAACAP7/AAACAAIAAAADAP7/AAADAAIAAAAEAP7/AAAEAAIAAAAFAP7/AAAAAAIAAAAGAP7/AAABAAIAAAAHAP7/AAACAAIAAAAIAP7/AAADAAIAAAAJAP7/AAAEAAIAAAAKAP7/AAAAAAIAAAALAP7/AAABAAIAAAAMAP7/AAACAAIAAAANAP7/AAADAAIAAAAOAP7/AAAEAAIAAAAPAP7/AAAAAAIAAAAQAP7/AAABAAIAAAARAP7/AAACAAIAAAASAP7/AAADAAIAAAATAP7/AAAEAAIAAAAUAP7/AAAAAAIAAAAVAP7/AAABAAIAAAAWAP7/AAACAAIAAAAXAP7/AAADAAIAAAAYAP7/AAAEAAIAAADn////AAAAAAMAAADo////AAABAAMAAADp////AAACAAMAAADq////AAADAAMAAADr////AAAEAAMAAADs////AAAAAAMAAADt////AAABAAMAAADu////AAACAAMAAADv////AAADAAMAAADw////AAAEAAMAAADx////AAAAAAMAAADy////AAABAAMAAADz////AAACAAMAAAD0////AAADAAMAAAD1////AAAEAAMAAAD2////AAAAAAMAAAD3////AAABAAMAAAD4////AAACAAMAAAD5////AAADAAMAAAD6////AAAEAAMAAAD7////AAAAAAMAAAD8////AAABAAMAAAD9////AAACAAMAAAD+////AAADAAMAAAD/////AAAEAAMAAAAAAP//AAAAAAMAAAABAP//AAABAAMAAAACAP//AAACAAMAAAADAP//AAADAAMAAAAEAP//AAAEAAMAAAAFAP//AAAAAAMAAAAGAP//AAABAAMAAAAHAP//AAACAAMAAAAIAP//AAADAAMAAAAJAP//AAAEAAMAAAAKAP//AAAAAAMAAAALAP//AAABAAMAAAAMAP//AAACAAMAAAANAP//AAADAAMAAAAOAP//AAAEAAMAAAAPAP//AAAAAAMAAAAQAP//AAABAAMAAAARAP//AAACAAMAAAASAP//AAADAAMAAAATAP//AAAEAAMAAAAUAP//AAAAAAMAAAAVAP//AAABAAMAAAAWAP//AAACAAMAAAAXAP//AAADAAMAAAAYAP//AAAEAAMAAAA=")
+
+[node name="Trail0" type="Line2D" parent="Ground"]
+points = PackedVector2Array(-1600, -780, -1320, -872, -1150, -872, -840, -808, -440, -650, 30, -550, 370, -618, 730, -865, 980, -935, 1250, -910, 1650, -805, 1890, -638)
+width = 130.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Trail1" type="Line2D" parent="Ground"]
+points = PackedVector2Array(-480, 244, -480, 10, -434, -265, -440, -650)
+width = 130.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Trail2" type="Line2D" parent="Ground"]
+points = PackedVector2Array(1250, -910, 1440, -585, 1460, -220, 1420, 40, 1405, 269, 1460, 460)
+width = 130.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Door3" type="Line2D" parent="Ground"]
+points = PackedVector2Array(-1150, -1010, -1150, -871)
+width = 102.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Door4" type="Line2D" parent="Ground"]
+points = PackedVector2Array(30, -690, 30, -551)
+width = 102.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Door5" type="Line2D" parent="Ground"]
+points = PackedVector2Array(1250, -1050, 1250, -911)
+width = 102.0
+default_color = Color(0.97, 0.862, 0.63, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Baalam" parent="." instance=ExtResource("baalam")]
+position = Vector2(-1150, -990)
+scale = Vector2(1, 1)
+
+[node name="Kuuts" parent="." instance=ExtResource("kuuts")]
+position = Vector2(30, -670)
+scale = Vector2(1, 1)
+
+[node name="Tuul" parent="." instance=ExtResource("tuul")]
+position = Vector2(1250, -1030)
+scale = Vector2(1, 1)
+
+[node name="Flora001" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-1520, -1315)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora002" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-1572, -1163)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora003" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(-1519, -1151)
+scale = Vector2(1, 1)
+
+[node name="Flora004" parent="." instance=ExtResource("bloom_02")]
+position = Vector2(-1486, -562)
+scale = Vector2(1, 1)
+
+[node name="Flora005" parent="." instance=ExtResource("bloom_09")]
+position = Vector2(-1438, -547)
+scale = Vector2(0.8, 0.8)
+
+[node name="Flora006" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-1465, -409)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora007" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(-1412, -397)
+scale = Vector2(1, 1)
+
+[node name="Flora008" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-1568, -217)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora009" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(-1515, -205)
+scale = Vector2(1, 1)
+
+[node name="Flora010" parent="." instance=ExtResource("sapote")]
+position = Vector2(-1465, -23)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora011" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-1383, -1304)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora012" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-1330, -1292)
+scale = Vector2(1, 1)
+
+[node name="Flora013" parent="." instance=ExtResource("shrub_03")]
+position = Vector2(-1315, -588)
+scale = Vector2(1, 1)
+
+[node name="Flora014" parent="." instance=ExtResource("limestone_06")]
+position = Vector2(-1300, -416)
+scale = Vector2(1, 1)
+
+[node name="Flora015" parent="." instance=ExtResource("limestone_06")]
+position = Vector2(-1355, -179)
+scale = Vector2(1, 1)
+
+[node name="Flora016" parent="." instance=ExtResource("sapote")]
+position = Vector2(-1356, -62)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora017" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(-1303, -50)
+scale = Vector2(1, 1)
+
+[node name="Flora018" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-1177, -1362)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora019" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-1124, -1350)
+scale = Vector2(1, 1)
+
+[node name="Flora020" parent="." instance=ExtResource("limestone_01")]
+position = Vector2(-1131, -612)
+scale = Vector2(1, 1)
+
+[node name="Flora021" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(-1167, -407)
+scale = Vector2(1, 1)
+
+[node name="Flora022" parent="." instance=ExtResource("grass_07")]
+position = Vector2(-1171, -231)
+scale = Vector2(1, 1)
+
+[node name="Flora023" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-1205, -60)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora024" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(-1152, -48)
+scale = Vector2(1, 1)
+
+[node name="Flora025" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-1001, -1287)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora026" parent="." instance=ExtResource("limestone_01")]
+position = Vector2(-928, -628)
+scale = Vector2(1, 1)
+
+[node name="Flora027" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-979, -257)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora028" parent="." instance=ExtResource("grass_02")]
+position = Vector2(-926, -9)
+scale = Vector2(1, 1)
+
+[node name="Flora029" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-780, -1375)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora030" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-809, -1183)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora031" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-825, -572)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora032" parent="." instance=ExtResource("bloom_06")]
+position = Vector2(-772, -441)
+scale = Vector2(1, 1)
+
+[node name="Flora033" parent="." instance=ExtResource("bloom_07")]
+position = Vector2(-724, -426)
+scale = Vector2(0.8, 0.8)
+
+[node name="Flora034" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-833, -253)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora035" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(-780, -241)
+scale = Vector2(1, 1)
+
+[node name="Flora036" parent="." instance=ExtResource("shrub_07")]
+position = Vector2(-830, -45)
+scale = Vector2(1, 1)
+
+[node name="Flora037" parent="." instance=ExtResource("sapote")]
+position = Vector2(-570, -1317)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora038" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(-517, -1305)
+scale = Vector2(1, 1)
+
+[node name="Flora039" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-624, -1174)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora040" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-571, -1162)
+scale = Vector2(1, 1)
+
+[node name="Flora041" parent="." instance=ExtResource("limestone_01")]
+position = Vector2(-613, -425)
+scale = Vector2(1, 1)
+
+[node name="Flora042" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(-597, -235)
+scale = Vector2(1, 1)
+
+[node name="Flora043" parent="." instance=ExtResource("limestone_07")]
+position = Vector2(-629, -43)
+scale = Vector2(1, 1)
+
+[node name="Flora044" parent="." instance=ExtResource("sapote")]
+position = Vector2(-366, -1307)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora045" parent="." instance=ExtResource("shrub_02")]
+position = Vector2(-313, -1295)
+scale = Vector2(1, 1)
+
+[node name="Flora046" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(-395, -1112)
+scale = Vector2(1, 1)
+
+[node name="Flora047" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(-441, -989)
+scale = Vector2(1, 1)
+
+[node name="Flora048" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-270, -1287)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora049" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-217, -1275)
+scale = Vector2(1, 1)
+
+[node name="Flora050" parent="." instance=ExtResource("sapote")]
+position = Vector2(-259, -1185)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora051" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(-206, -1173)
+scale = Vector2(1, 1)
+
+[node name="Flora052" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(-253, -971)
+scale = Vector2(1, 1)
+
+[node name="Flora053" parent="." instance=ExtResource("limestone_01")]
+position = Vector2(-265, -34)
+scale = Vector2(1, 1)
+
+[node name="Flora054" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-83, -1296)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora055" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(-30, -1284)
+scale = Vector2(1, 1)
+
+[node name="Flora056" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-24, -1184)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora057" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(29, -1172)
+scale = Vector2(1, 1)
+
+[node name="Flora058" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(-80, -926)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora059" parent="." instance=ExtResource("shrub_07")]
+position = Vector2(-27, -914)
+scale = Vector2(1, 1)
+
+[node name="Flora060" parent="." instance=ExtResource("limestone_01")]
+position = Vector2(-74, -211)
+scale = Vector2(1, 1)
+
+[node name="Flora061" parent="." instance=ExtResource("sapote")]
+position = Vector2(-11, -79)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora062" parent="." instance=ExtResource("sapote")]
+position = Vector2(171, -1323)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora063" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(224, -1311)
+scale = Vector2(1, 1)
+
+[node name="Flora064" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(147, -1164)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora065" parent="." instance=ExtResource("shrub_02")]
+position = Vector2(200, -1152)
+scale = Vector2(1, 1)
+
+[node name="Flora066" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(129, -239)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora067" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(182, -227)
+scale = Vector2(1, 1)
+
+[node name="Flora068" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(186, -78)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora069" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(383, -1336)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora070" parent="." instance=ExtResource("shrub_03")]
+position = Vector2(436, -1324)
+scale = Vector2(1, 1)
+
+[node name="Flora071" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(366, -1126)
+scale = Vector2(1, 1)
+
+[node name="Flora072" parent="." instance=ExtResource("bloom_08")]
+position = Vector2(308, -957)
+scale = Vector2(1, 1)
+
+[node name="Flora073" parent="." instance=ExtResource("bloom_10")]
+position = Vector2(356, -942)
+scale = Vector2(0.8, 0.8)
+
+[node name="Flora074" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(354, -367)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora075" parent="." instance=ExtResource("bloom_03")]
+position = Vector2(343, -194)
+scale = Vector2(1, 1)
+
+[node name="Flora076" parent="." instance=ExtResource("bloom_10")]
+position = Vector2(391, -179)
+scale = Vector2(0.8, 0.8)
+
+[node name="Flora077" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(340, -26)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora078" parent="." instance=ExtResource("sapote")]
+position = Vector2(494, -1350)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora079" parent="." instance=ExtResource("shrub_03")]
+position = Vector2(547, -1338)
+scale = Vector2(1, 1)
+
+[node name="Flora080" parent="." instance=ExtResource("grass_04")]
+position = Vector2(551, -1135)
+scale = Vector2(1, 1)
+
+[node name="Flora081" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(538, -973)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora082" parent="." instance=ExtResource("bloom_02")]
+position = Vector2(539, -572)
+scale = Vector2(1, 1)
+
+[node name="Flora083" parent="." instance=ExtResource("bloom_01")]
+position = Vector2(587, -557)
+scale = Vector2(0.8, 0.8)
+
+[node name="Flora084" parent="." instance=ExtResource("limestone_08")]
+position = Vector2(564, -386)
+scale = Vector2(1, 1)
+
+[node name="Flora085" parent="." instance=ExtResource("limestone_02")]
+position = Vector2(460, -19)
+scale = Vector2(1, 1)
+
+[node name="Flora086" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(701, -1371)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora087" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(754, -1359)
+scale = Vector2(1, 1)
+
+[node name="Flora088" parent="." instance=ExtResource("limestone_03")]
+position = Vector2(751, -1134)
+scale = Vector2(1, 1)
+
+[node name="Flora089" parent="." instance=ExtResource("sapote")]
+position = Vector2(659, -546)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora090" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(650, -406)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora091" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(703, -394)
+scale = Vector2(1, 1)
+
+[node name="Flora092" parent="." instance=ExtResource("grass_07")]
+position = Vector2(726, 1)
+scale = Vector2(1, 1)
+
+[node name="Flora093" parent="." instance=ExtResource("sapote")]
+position = Vector2(871, -1366)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora094" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(924, -1354)
+scale = Vector2(1, 1)
+
+[node name="Flora095" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(848, -1188)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora096" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(870, -755)
+scale = Vector2(1, 1)
+
+[node name="Flora097" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(907, -631)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora098" parent="." instance=ExtResource("shrub_01")]
+position = Vector2(960, -619)
+scale = Vector2(1, 1)
+
+[node name="Flora099" parent="." instance=ExtResource("grass_06")]
+position = Vector2(840, -411)
+scale = Vector2(1, 1)
+
+[node name="Flora100" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(928, -248)
+scale = Vector2(1.42, 1.42)
+
+[node name="Flora101" parent="." instance=ExtResource("shrub_07")]
+position = Vector2(981, -236)
+scale = Vector2(1, 1)
+
+[node name="Flora102" parent="." instance=ExtResource("grass_02")]
+position = Vector2(888, -42)
+scale = Vector2(1, 1)
+
+[node name="Flora103" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(1066, -1324)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora104" parent="." instance=ExtResource("shrub_02")]
+position = Vector2(1119, -1312)
+scale = Vector2(1, 1)
+
+[node name="Flora105" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(1117, -574)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora106" parent="." instance=ExtResource("shrub_07")]
+position = Vector2(1114, -391)
+scale = Vector2(1, 1)
+
+[node name="Flora107" parent="." instance=ExtResource("sapote")]
+position = Vector2(1067, -45)
+scale = Vector2(0.94, 0.94)
+
+[node name="Flora108" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(1120, -33)
+scale = Vector2(1, 1)
+
+[node name="Flora109" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(1296, -1348)
+scale = Vector2(1.08, 1.08)
+
+[node name="Flora110" parent="." instance=ExtResource("shrub_03")]
+position = Vector2(1349, -1336)
+scale = Vector2(1, 1)
+
+[node name="Flora111" parent="." instance=ExtResource("limestone_08")]
+position = Vector2(1229, -622)
+scale = Vector2(1, 1)
+
+[node name="Flora112" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(1273, -175)
+scale = Vector2(1, 1)
+
+[node name="Flora113" parent="." instance=ExtResource("grass_07")]
+position = Vector2(1229, -12)
+scale = Vector2(1, 1)
+
+[node name="Flora114" parent="." instance=ExtResource("sapote")]
+position = Vector2(1430, -1340)
+scale = Vector2(1.24, 1.24)
+
+[node name="Flora115" parent="." instance=ExtResource("shrub_08")]
+position = Vector2(1483, -1328)
+scale = Vector2(1, 1)
+
+[node name="Flora116" parent="." instance=ExtResource("pink_trumpet")]
+position = Vector2(-1460, -1027)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora117" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-1377, -979)
+scale = Vector2(1, 1)
+
+[node name="Flora118" parent="." instance=ExtResource("bloom_04")]
+position = Vector2(-1340, -948)
+scale = Vector2(1, 1)
+
+[node name="Flora119" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-840, -1027)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora120" parent="." instance=ExtResource("shrub_04")]
+position = Vector2(-923, -979)
+scale = Vector2(1, 1)
+
+[node name="Flora121" parent="." instance=ExtResource("bloom_04")]
+position = Vector2(-960, -948)
+scale = Vector2(1, 1)
+
+[node name="Flora122" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(-280, -707)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora123" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(-197, -659)
+scale = Vector2(1, 1)
+
+[node name="Flora124" parent="." instance=ExtResource("bloom_05")]
+position = Vector2(-160, -628)
+scale = Vector2(1, 1)
+
+[node name="Flora125" parent="." instance=ExtResource("golden_tree")]
+position = Vector2(340, -707)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora126" parent="." instance=ExtResource("shrub_05")]
+position = Vector2(257, -659)
+scale = Vector2(1, 1)
+
+[node name="Flora127" parent="." instance=ExtResource("bloom_05")]
+position = Vector2(220, -628)
+scale = Vector2(1, 1)
+
+[node name="Flora128" parent="." instance=ExtResource("jungle_fig")]
+position = Vector2(940, -1067)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora129" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(1023, -1019)
+scale = Vector2(1, 1)
+
+[node name="Flora130" parent="." instance=ExtResource("bloom_06")]
+position = Vector2(1060, -988)
+scale = Vector2(1, 1)
+
+[node name="Flora131" parent="." instance=ExtResource("sapote")]
+position = Vector2(1560, -1067)
+scale = Vector2(1.2, 1.2)
+
+[node name="Flora132" parent="." instance=ExtResource("shrub_06")]
+position = Vector2(1477, -1019)
+scale = Vector2(1, 1)
+
+[node name="Flora133" parent="." instance=ExtResource("bloom_06")]
+position = Vector2(1440, -988)
+scale = Vector2(1, 1)
+
+[node name="Rest" parent="." instance=ExtResource("rest")]
+position = Vector2(-430, -1060)
+
+[node name="Step0" type="Sprite2D" parent="Ground"]
+position = Vector2(-1410, -843)
+texture = ExtResource("step")
+
+[node name="Step1" type="Sprite2D" parent="Ground"]
+position = Vector2(-1140, -869)
+texture = ExtResource("step")
+
+[node name="Step2" type="Sprite2D" parent="Ground"]
+position = Vector2(-710, -755)
+texture = ExtResource("step")
+
+[node name="Step3" type="Sprite2D" parent="Ground"]
+position = Vector2(-427, -628)
+texture = ExtResource("step")
+
+[node name="Step4" type="Sprite2D" parent="Ground"]
+position = Vector2(-460, -116)
+texture = ExtResource("step")
+
+[node name="Step5" type="Sprite2D" parent="Ground"]
+position = Vector2(-189, -595)
+texture = ExtResource("step")
+
+[node name="Step6" type="Sprite2D" parent="Ground"]
+position = Vector2(199, -590)
+texture = ExtResource("step")
+
+[node name="Step7" type="Sprite2D" parent="Ground"]
+position = Vector2(480, -699)
+texture = ExtResource("step")
+
+[node name="Step8" type="Sprite2D" parent="Ground"]
+position = Vector2(923, -915)
+texture = ExtResource("step")
+
+[node name="Step9" type="Sprite2D" parent="Ground"]
+position = Vector2(1270, -898)
+texture = ExtResource("step")
+
+[node name="Step10" type="Sprite2D" parent="Ground"]
+position = Vector2(1442, -553)
+texture = ExtResource("step")
+
+[node name="Ruin0" parent="." instance=ExtResource("detail_ruin")]
+position = Vector2(345, -925)
+
+[node name="Pots1" parent="." instance=ExtResource("detail_pots")]
+position = Vector2(225, -887)
+
+[node name="Pots2" parent="." instance=ExtResource("detail_pots")]
+position = Vector2(-621, -1024)
+
+[node name="Ruin3" parent="." instance=ExtResource("detail_ruin")]
+position = Vector2(-778, -1038)
+
+[node name="Ruin4" parent="." instance=ExtResource("detail_ruin")]
+position = Vector2(-1120, -500)
+
+[node name="Pots5" parent="." instance=ExtResource("detail_pots")]
+position = Vector2(-986, -475)
+
+[node name="Lantern6" parent="." instance=ExtResource("detail_lantern")]
+position = Vector2(-921, -954)
+
+[node name="Lantern7" parent="." instance=ExtResource("detail_lantern")]
+position = Vector2(1030, -788)
