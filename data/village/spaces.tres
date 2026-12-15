@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="VillageSpaces" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="VillageSpaces" format=3 uid="uid://crcaipwpxd4bp"]
 
-[ext_resource type="Script" path="res://scripts/features/village/data/village_spaces.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/features/village/data/village_space.gd" id="2"]
+[ext_resource type="Script" uid="uid://dycei6cqv1xyg" path="res://scripts/features/village/data/village_spaces.gd" id="1"]
+[ext_resource type="Script" uid="uid://bf45ors51urj4" path="res://scripts/features/village/data/village_space.gd" id="2"]
 
 [sub_resource type="Resource" id="Patio"]
 script = ExtResource("2")
