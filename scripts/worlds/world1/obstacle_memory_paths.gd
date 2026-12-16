@@ -16,6 +16,8 @@ func _toggle_preview() -> void:
 	if _dialogue_open or _completing:
 		return
 	previewing = not previewing
+	if previewing and free_practice:
+		used_route_hint = true
 	guide.stop()
 	grid_board.set_obstacle_clues_visible(previewing)
 	grid_board.set_nearby_obstacle_reveal(not previewing, 0.65)

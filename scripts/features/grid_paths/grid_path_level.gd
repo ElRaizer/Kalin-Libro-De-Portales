@@ -3,9 +3,21 @@
 extends Node2D
 class_name GridPathLevel
 
+signal practice_answer(
+	word: String,
+	phase: String,
+	context: String,
+	supported: bool,
+	mistakes: int,
+	evidence: Dictionary
+)
+signal practice_finished
 signal practice_closed(completed: bool, repeat: bool)
 
+var used_route_hint: bool = false
 var free_practice: bool = false
+var practice_layout: Dictionary = {}
+var practice_team: Array[GridWordData] = []
 
 @export_category("Progreso y navegación")
 @export_range(1, 99, 1) var world_number: int = 1
@@ -93,7 +105,10 @@ func _ready() -> void:
 	_attempt.restore(state.get("attempt"))
 	_saved_scaffold = state.get("scaffold", {}) if state.get("scaffold") is Dictionary else {}
 	_name_seed = int(state.get("layout_seed", randi_range(1, 2000000000)))
-	if vary_board:
+	if free_practice:
+		grid_board.apply_practice(practice_team, practice_layout)
+		_restore_destination_texts()
+	elif vary_board:
 		_board_variant = GridReplayLayouts.configure(grid_board, level_number, state, _name_seed)
 		if (
 			not _board_variant.is_empty()
@@ -144,6 +159,7 @@ func _ready() -> void:
 	grid_board.focus_first_path(
 		(
 			level_number == 1
+			and not free_practice
 			and "paths" not in GameManager.session.tutorials_seen
 			and grid_board.connected.is_empty()
 		)
@@ -158,7 +174,7 @@ func _ready() -> void:
 		call_deferred("_show_word_dialogue", grid_board.words[pending_word], pending_word)
 	elif grid_board.is_completed():
 		call_deferred("_on_level_complete")
-	else:
+	elif not free_practice:
 		call_deferred("_show_help")
 
 
@@ -351,12 +367,21 @@ func _close_dialogue() -> void:
 
 
 func _on_level_complete() -> void:
+	if _completing:
+		return
 	_completing = true
 	grid_board.set_interaction_enabled(false)
 	guide.stop()
 	if not free_practice:
 		GameManager.complete_level(world_number, level_number)
-	completion_overlay.show_completion(completion_title, completion_summary, completion_next_text)
+	if free_practice:
+		completion_overlay.show()
+		completion_overlay.panel.hide()
+		practice_finished.emit()
+	else:
+		completion_overlay.show_completion(
+			completion_title, completion_summary, completion_next_text
+		)
 	_set_instr("Nivel completado. Pulsa el botón para continuar.")
 	_save_progress()
 
@@ -430,6 +455,7 @@ func _show_help() -> void:
 			points.append(
 				grid_board.cell_to_local_position(cell) + Vector2.ONE * grid_board.tile_size * 0.5
 			)
+		used_route_hint = true
 		guide.drag_path(grid_board, points)
 		_set_instr(
 			(
@@ -491,11 +517,23 @@ func _restore_destination_texts() -> void:
 		var label: Label = grid_board.destination_nodes[index].get_node("Label") as Label
 		label.text = word.get_destination_text() if level_number == 1 else word.spanish_word
 		label.tooltip_text = word.spanish_word
-		if level_number > 1:
+		if level_number > 1 or free_practice:
 			label.add_theme_font_size_override(
 				"font_size",
 				15 if label.text.length() > 10 else (17 if label.text.length() > 5 else 20)
 			)
+			if free_practice:
+				var font: Font = label.get_theme_font("font")
+				var size: int = label.get_theme_font_size("font_size")
+				while (
+					size > 12
+					and (
+						font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+						> grid_board.tile_size - 8
+					)
+				):
+					size -= 1
+				label.add_theme_font_size_override("font_size", size)
 			(grid_board.destination_nodes[index].get_node("House") as TextureRect).visible = (
 				label.text.length() <= 10
 			)
@@ -531,14 +569,20 @@ func _submit_name() -> void:
 		_save_progress()
 		return
 	_attempt.supported = _attempt.supported or result.supported
-	if not free_practice:
+	var phase: String = ExerciseRecallFlow.phase(recall, level_number == 1)
+	var evidence: Dictionary = _attempt.evidence([word.maya_word])
+	if free_practice:
+		practice_answer.emit(
+			word.maya_word, phase, _attempt.context, _attempt.supported, _attempt.mistakes, evidence
+		)
+	else:
 		GameManager.record_learning(
 			[word.maya_word],
-			ExerciseRecallFlow.phase(recall, level_number == 1),
+			phase,
 			_attempt.context,
 			_attempt.supported,
 			_attempt.mistakes,
-			_attempt.evidence([word.maya_word])
+			evidence
 		)
 	_named_words.append(_dialogue_word_index)
 	_naming_pending = false

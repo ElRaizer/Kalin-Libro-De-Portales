@@ -1,10 +1,29 @@
 extends Node2D
 
 const GladeRoutes = preload("res://scripts/features/village/glade_routes.gd")
-const PATHS: PackedScene = preload("res://scenes/worlds/world1/level1_caminos_blancos.tscn")
-const ITEMS: Array[String] = ["silla", "mesa", "hamaca_bonita"]
-const WORDS: Array[String] = ["K'áanche' · Silla", "Mayak · Mesa", "K'áan · Hamaca"]
-const PRICE: Array[int] = [0, 15, 25]
+const PATHS: Array[PackedScene] = [
+	preload("res://scenes/worlds/world1/level1_caminos_blancos.tscn"),
+	preload("res://scenes/worlds/world1/level2_animales_bosque.tscn"),
+	preload("res://scenes/worlds/world1/level3_guardianes_monte.tscn"),
+	preload("res://scenes/worlds/world1/level4_agua_y_cielo.tscn")
+]
+const PATH_NAMES: Array[String] = [
+	"Caminos blancos", "Animales del bosque", "Guardianes del monte", "Agua y cielo"
+]
+const VillagePathDeck = preload("res://scripts/features/grid_paths/village_path_deck.gd")
+var path_deck: VillagePathDeck = VillagePathDeck.new()
+const SpellShelf = preload("res://scripts/features/village/spell_shelf.gd")
+const Celebration = preload("res://scripts/features/village/path_celebration.gd")
+var earned: int = 0
+var bonus: int = 0
+var clean: bool = true
+const GladeProfiles = preload("res://scripts/features/village/glade_profiles.gd")
+var profiles: GladeProfiles = GladeProfiles.new()
+var progress: GladeProgress:
+	get:
+		return profiles.session.glade
+var save_timer: float = 0
+var notice: Button
 const GladeAtmosphere = preload("res://scripts/features/village/glade_atmosphere.gd")
 @onready var atmosphere: GladeAtmosphere = $World/Atmosphere
 const SOUND_PANEL: PackedScene = preload("res://scenes/features/village/sound_panel.tscn")
@@ -48,14 +67,19 @@ const DECORATE_HOME: int = 20
 @onready var camera: Camera2D = $World/Camera
 @onready var ui: Control = $Hud/Interface
 var original_aspect: Window.ContentScaleAspect
-var hammock: Texture2D
+var object_picker: OptionButton
+var variant_picker: OptionButton
 var hero: KalinWalker
 var routes: GladeRoutes = GladeRoutes.new()
 var marker: Line2D
 var held_at_click: Vector2 = Vector2.ZERO
 var pending: int = -1
-var seeds: int = 15
-var unlocked: Array[int] = [0]
+var points: int:
+	get:
+		return profiles.session.magic_points
+var unlocked: Array[int]:
+	get:
+		return GladeProgress.available(profiles.session.economy, profiles.session.words_learned)
 var furniture: Array[Dictionary] = [{}, {}, {}]
 var area: int = -1
 var brush: int = 0
@@ -74,10 +98,6 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	original_aspect = get_window().content_scale_aspect
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	var base: Image = preload("res://Arte/aldea/uso/hamaca_bonita.svg").get_image()
-	var cloth: Image = preload("res://Arte/aldea/uso/hamaca_frente_bonita.svg").get_image()
-	base.blend_rect(cloth, Rect2i(Vector2i.ZERO, cloth.get_size()), Vector2i.ZERO)
-	hammock = ImageTexture.create_from_image(base)
 	places.resize(world.destinations.size())
 	status = _button(ui, "", _guide)
 	status.position = Vector2(16, 12)
@@ -105,7 +125,14 @@ func _ready() -> void:
 	atmosphere.setup(world)
 	prompt = _button(ui, "", _interact)
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_build(false)
+	notice = _button(ui, "", _retry)
+	notice.position = Vector2(16, 70)
+	notice.hide()
+	if profiles.open(1):
+		_restore_profile()
+	else:
+		_build(false)
+		_failed_load(1)
 
 
 func _button(parent: Control, title: String, action: Callable) -> Button:
@@ -116,16 +143,6 @@ func _button(parent: Control, title: String, action: Callable) -> Button:
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
-
-
-func _sprite(path: String, at: Vector2, height: float) -> Sprite2D:
-	var sprite: Sprite2D = Sprite2D.new()
-	sprite.texture = load("res://Arte/" + path + ".svg")
-	sprite.scale = Vector2.ONE * height / sprite.texture.get_height()
-	sprite.offset.y = -sprite.texture.get_height() * 0.5
-	sprite.position = at
-	actors.add_child(sprite)
-	return sprite
 
 
 func _build(inside: bool, shop: bool = false) -> void:
@@ -225,11 +242,24 @@ func _fade_obstacles(delta: float) -> void:
 
 func _place_sprite(a: int, point: Vector2) -> void:
 	var item: int = furniture[a][point]
-	var s: Sprite2D = _sprite("aldea/uso/" + ITEMS[item], point + Vector2(0, 26), 52)
-	if item == 2:
-		s.texture = hammock
-	s.name = "Piece%d_%d_%d" % [a, point.x, point.y]
-	s.scale.x = minf(s.scale.x, 67.0 / s.texture.get_width())
+	var key: String = GladeProgress.ITEMS[item]
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = SpellShelf.texture(key)
+	var factor: float = 1.0
+	match key.get_slice("|", 1):
+		"mejen":
+			factor = 0.69
+		"nojoch":
+			factor = 1.23
+	sprite.scale = (
+		Vector2.ONE
+		* minf(52.0 / sprite.texture.get_height(), 55.0 / sprite.texture.get_width())
+		* factor
+	)
+	sprite.offset.y = -sprite.texture.get_height() * 0.5
+	sprite.position = point + Vector2(0, 24)
+	sprite.name = "Piece%d_%d_%d" % [a, point.x, point.y]
+	actors.add_child(sprite)
 
 
 func _seat_point(item: StaticBody2D) -> Vector2:
@@ -270,6 +300,18 @@ func _near() -> int:
 
 
 func _process(delta: float) -> void:
+	if (
+		practice == null
+		and panel == null
+		and area < 0
+		and profiles.active > 0
+		and not notice.visible
+	):
+		save_timer += delta
+		if save_timer >= 15:
+			save_timer = 0
+			if atmosphere.automatic or hero.position != progress.location:
+				_save_visit()
 	atmosphere.advance(
 		delta, hero.position, panel != null or area >= 0, AccessibilityManager.reduced_motion
 	)
@@ -300,7 +342,9 @@ func _process(delta: float) -> void:
 	clock.text = (
 		("Auto · " if atmosphere.automatic else "Hora · ") + atmosphere.PERIODS[atmosphere.period()]
 	)
-	status.text = "  %d semillas   ·   Ayuda  " % seeds
+	status.text = (
+		"  %d pts mágicos   ·   %s  " % [points, "Mi aventura" if profiles.active == 3 else "Menú"]
+	)
 	if panel != null or area >= 0:
 		prompt.hide()
 		return
@@ -563,12 +607,20 @@ func _neighbors() -> void:
 	_button(box, "Volver", _visit.bind(SIGN)).grab_focus()
 
 
+func _neighbor_sprite(index: int) -> Sprite2D:
+	return world.destinations[index].get_node(
+		"Resident" if index >= 9 else ("Peek" if index == 3 else "Art")
+	)
+
+
 func _visit(index: int) -> void:
 	_stop()
 	if index >= DISCOVERY:
 		var id: int = index - DISCOVERY
-		if not finds[id] in collected:
+		if GladeProgress.STARS[id] not in progress.stars:
+			progress.stars.append(GladeProgress.STARS[id])
 			collected.append(finds[id])
+			_save_visit()
 			sparks[id].color = Color("ffd65b")
 		var note: VBoxContainer = _open("Estrellas de la aldea  ·  %d/4" % collected.size())
 		var picture: TextureRect = TextureRect.new()
@@ -611,10 +663,17 @@ func _visit(index: int) -> void:
 			_button(options, "Seguir a pie", _close)
 		0:
 			_build(true)
+			_save_visit()
 		1:
-			_play()
+			var shrine: VBoxContainer = _open("Caminos de la aldea")
+			for i: int in PATHS.size():
+				var option: Button = _button(shrine, PATH_NAMES[i], _play.bind(i + 1))
+				if i == 0:
+					option.grab_focus()
+			_button(shrine, "Volver", _close)
 		2:
 			_build(true, true)
+			_save_visit()
 		COUNTER:
 			_shop()
 		7:
@@ -622,7 +681,7 @@ func _visit(index: int) -> void:
 			_text(
 				kitchen, "¡Ya está caliente el comal!\n¿Me ayudas a encontrar el camino al mercado?"
 			)
-			_button(kitchen, "Jugar Caminos Blancos   ·   +25", _play).grab_focus()
+			_button(kitchen, "Jugar Caminos Blancos", _play).grab_focus()
 			_button(kitchen, "Hasta luego", _close)
 		3, 4:
 			var box: VBoxContainer = _open("Peek'   ·   Perro" if index == 3 else "Miis   ·   Gato")
@@ -634,7 +693,7 @@ func _visit(index: int) -> void:
 					else "Me encanta dormir en una hamaca.\n¿Ya visitaste la cocina de Kaax al este?"
 				)
 			)
-			_button(box, "Jugar Caminos Blancos   ·   +25", _play)
+			_button(box, "Jugar Caminos Blancos", _play)
 			_button(box, "Hasta luego", _close)
 		5, 6, DECORATE_HOME:
 			_decorate({5: 0, 6: 2, DECORATE_HOME: 1}[index])
@@ -644,15 +703,22 @@ func _visit(index: int) -> void:
 			hero.position = door if routes.clear_at(door) else routes.nearest(door)
 			camera.position = _camera_target()
 			_stop()
+			_save_visit()
 
 
 func _close() -> void:
+	if profiles.active == 0:
+		return
 	if panel == null or not panel.has_meta("pause_walk"):
 		_stop()
 	_dismiss()
 
 
 func _dismiss() -> void:
+	var welcome: Node = ui.get_node_or_null("Welcome")
+	if welcome != null:
+		ui.remove_child(welcome)
+		welcome.queue_free()
 	if panel != null:
 		panel.hide()
 		panel.queue_free()
@@ -704,62 +770,213 @@ func _text(parent: Control, message: String, size_px: int = 21) -> void:
 	parent.add_child(label)
 
 
+func _demo_catalog() -> void:
+	if profiles.active != 2:
+		return
+	profiles.session.record_learning(MagicEconomy.design_words(), "practice", "glade_catalog_demo")
+	_save_visit()
+	_close()
+
+
 func _guide() -> void:
-	var box: VBoxContainer = _open("Un paseo por la aldea")
+	var box: VBoxContainer = _open(
+		"Mi aventura" if profiles.active == 3 else "Mi aldea  ·  Prueba %d" % profiles.active, true
+	)
 	_text(
 		box,
-		"Camina con las flechas o WASD. Usa E cerca de un lugar.\nTambién puedes hacer clic en casas, letreros y animales.\n\nDescansa en una banca o hamaca. Camina para levantarte.\nJuega en el portal para ganar 25 semillas.\nCompra un hechizo una vez y úsalo todas las veces que quieras.\n\nPrototipo sin guardado · Esc cierra los paneles."
+		"WASD o clic para caminar  ·  E para interactuar\nM para el mapa  ·  H para la hora  ·  O para el sonido"
 	)
-	_button(box, "Explorar", _close).grab_focus()
+	_text(
+		box,
+		"Aprende palabras para ganar puntos mágicos.\nCompra hechizos en la tienda y decora tus espacios."
+	)
+	_button(box, "Guardar y seguir", _save_and_return).grab_focus()
+	if profiles.active == 2:
+		for word: String in MagicEconomy.design_words():
+			if word not in profiles.session.words_learned:
+				_button(box, "Probar catálogo completo", _demo_catalog)
+				break
+	var other: int = 2 if profiles.active == 1 else 1
+	_button(box, "Cambiar al perfil %d" % other, _switch.bind(other))
+	if (
+		profiles.active != 3
+		and GameManager.session.has_finished_adventure()
+		and not GameManager.load_failed
+	):
+		_button(box, "Mi aventura", _confirm_adventure)
+	_button(box, "Guardar y salir", GameManager.quit_game)
+	_button(box, "Volver", _close)
 
 
-func _shop() -> void:
-	var box: VBoxContainer = _open("Hechizos   ·   %d semillas" % seeds)
-	_text(box, "Aprende una vez y crea todas las copias que quieras.")
-	for i: int in ITEMS.size():
-		var b: Button = _button(
-			box,
-			WORDS[i] + "     " + ("Aprendido" if i in unlocked else "%d semillas" % PRICE[i]),
-			_buy.bind(i)
-		)
-		b.icon = hammock if i == 2 else load("res://Arte/aldea/uso/" + ITEMS[i] + ".svg")
-		b.add_theme_constant_override("icon_max_width", 68)
-		b.disabled = i in unlocked or seeds < PRICE[i]
-	_button(box, "Cerrar el catálogo", _close).grab_focus()
+func _confirm_adventure() -> void:
+	var box: VBoxContainer = _open("Mi aventura")
+	_text(
+		box, "Usarás tus puntos y diseños de la historia.\nLas compras se guardarán en tu partida."
+	)
+	_button(box, "Volver", _guide).grab_focus()
+	_button(box, "Usar mi partida", _switch.bind(3))
 
 
-func _buy(i: int) -> void:
-	if not world.shopping or _near() != COUNTER or panel == null:
+func _shop(page: int = 0) -> void:
+	var session: GameSession = profiles.session
+	if session.prepare_sharing_corner():
+		_save_visit()
+	var box: VBoxContainer = _open("Hechizos  ·  %d puntos mágicos" % points)
+	panel.set_meta("shop", page)
+	var tabs: HBoxContainer = HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(tabs)
+	for index: int in SpellShelf.TABS.size():
+		var tab: Button = _button(tabs, SpellShelf.TABS[index], _shop.bind(index))
+		tab.toggle_mode = true
+		tab.set_pressed_no_signal(index == page)
+		if index == page:
+			tab.grab_focus()
+	var shelf: SpellShelf = SpellShelf.new()
+	box.add_child(shelf)
+	shelf.populate(session, page)
+	shelf.purchased.connect(_buy)
+	var tip: String = "Una compra, todas las copias que quieras."
+	if not session.economy.built:
+		tip = "Compra mayak y chich. Coloca la mesa fuerte."
+	elif page == 2:
+		tip = "Cada atributo sirve para todos los objetos compatibles."
+	_text(box, tip, 19)
+	_button(box, "Volver", _close)
+
+
+func _buy(word: String) -> void:
+	if not world.shopping or _near() != COUNTER or panel == null or not panel.has_meta("shop"):
 		return
-	if i not in unlocked and seeds >= PRICE[i]:
-		seeds -= PRICE[i]
-		unlocked.append(i)
-		_shop()
+	var page: int = panel.get_meta("shop")
+	if word not in SpellShelf.words_for(page):
+		return
+	var session: GameSession = profiles.session
+	if not MagicEconomy.can_purchase(
+		session.economy, word, session.words_learned, session.magic_points
+	):
+		return
+	if SpellShelf.needs_review(session, word):
+		_review(word, page)
+		return
+	var previous: Dictionary = session.economy.duplicate(true)
+	var balance: int = session.magic_points
+	if not session.purchase_design(word):
+		return
+	if not _save_visit():
+		session.economy = previous
+		session.magic_points = balance
+		notice.text = "Compra cancelada · Reintentar guardado"
+		return
+	_shop(page)
 
 
-func _play() -> void:
+func _review(word: String, page: int) -> void:
+	var box: VBoxContainer = _open("¿Cómo se dice en maya?")
+	panel.set_meta("review", word)
+	var art: TextureRect = TextureRect.new()
+	art.texture = (
+		SpellShelf.ATTRIBUTES[word]
+		if page == 2
+		else SpellShelf.texture(CombinationCatalog.key(word))
+	)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.custom_minimum_size = Vector2(230, 150)
+	box.add_child(art)
+	_text(box, SpellShelf.translation(word))
+	var options: Array[String] = SpellShelf.words_for(page)
+	options.erase(word)
+	options.shuffle()
+	options.resize(2)
+	options.append(word)
+	options.shuffle()
+	var row: HBoxContainer = HBoxContainer.new()
+	box.add_child(row)
+	for answer: String in options:
+		var choice: Button = _button(row, answer, _review_answer.bind(word, answer, page))
+		if answer == options[0]:
+			choice.grab_focus()
+	var feedback: Label = Label.new()
+	feedback.name = "Feedback"
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	feedback.text = "Practicar es gratis"
+	box.add_child(feedback)
+	_button(box, "Volver", _shop.bind(page))
+
+
+func _review_answer(word: String, answer: String, page: int) -> void:
+	if panel == null or panel.get_meta("review", "") != word or _near() != COUNTER:
+		return
+	if answer != word:
+		var feedback: Label = panel.get_child(0).get_node("Feedback")
+		feedback.text = "Busca «%s» y vuelve a intentar" % word
+		return
+	progress.reviewed.append(word)
+	profiles.session.record_learning([word], "recognition", "shop/" + word, true, 0, {}, false)
+	_save_visit()
+	_shop(page)
+
+
+func _answer(
+	word: String,
+	phase: String,
+	context: String,
+	supported: bool,
+	mistakes: int,
+	evidence: Dictionary
+) -> void:
+	var session: GameSession = profiles.session
+	var before: int = points
+	if profiles.active == 3:
+		GameManager.record_learning([word], phase, context, supported, mistakes, evidence)
+	else:
+		session.record_learning([word], phase, context, supported, mistakes, evidence)
+		_save_visit()
+	earned += points - before
+	clean = clean and mistakes == 0
+
+
+func _finish_paths() -> void:
+	bonus = progress.finish("paths", not practice.used_route_hint, clean)
+	profiles.session.magic_points += bonus
+	var saved: bool = _save_visit()
+	Celebration.results(
+		practice.completion_overlay, practice.practice_team, earned, bonus, points, saved
+	)
+
+
+func _play(level: int = 1, host: String = "") -> void:
 	_close()
-	atmosphere.set_practice(true)
+	atmosphere.set_practice(true, level)
 	world.hide()
 	get_window().content_scale_aspect = original_aspect
 	camera.enabled = false
 	get_viewport().canvas_transform = Transform2D.IDENTITY
 	$Hud.hide()
-	practice = PATHS.instantiate() as GridPathLevel
+	practice = PATHS[level - 1].instantiate() as GridPathLevel
+	path_deck.history = progress
+	practice.practice_layout = path_deck.draw(level)
+	practice.practice_team = path_deck.team(PATHS, host, profiles.session)
 	practice.free_practice = true
+	practice.level_title = "Aldea · " + PATH_NAMES[level - 1]
 	practice.completion_next_text = "Volver a la aldea"
-	practice.completion_summary = "¡Ganaste 25 semillas para tus hechizos!"
-	practice.practice_closed.connect(_return_from_paths, CONNECT_ONE_SHOT)
+	earned = 0
+	bonus = 0
+	clean = true
+	practice.practice_finished.connect(_finish_paths, CONNECT_ONE_SHOT)
+	practice.practice_answer.connect(_answer)
+	practice.practice_closed.connect(_return_from_paths.bind(host), CONNECT_ONE_SHOT)
+	_save_visit()
 	add_child(practice)
 
 
-func _return_from_paths(completed: bool, repeat: bool) -> void:
-	if completed:
-		seeds += 25
+func _return_from_paths(completed: bool, repeat: bool, host: String) -> void:
+	var level: int = practice.level_number
 	practice.queue_free()
 	practice = null
 	if repeat:
-		_play.call_deferred()
+		_play.call_deferred(level, host)
 		return
 	atmosphere.set_practice(false)
 	world.show()
@@ -767,12 +984,22 @@ func _return_from_paths(completed: bool, repeat: bool) -> void:
 	camera.enabled = true
 	$Hud.show()
 	_stop()
+	if completed:
+		var target: Sprite2D = world.destinations[1].get_node("Art")
+		for index: int in [3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]:
+			var name_label: String = (
+				"Peek'" if index == 3 else world.destinations[index].get_node("Name").text
+			)
+			if name_label == host:
+				target = _neighbor_sprite(index)
+				break
+		Celebration.welcome(ui, host, earned + bonus, target)
 
 
 func _decorate(a: int) -> void:
 	var box: VBoxContainer = _open("Elige y coloca con un clic")
 	area = a
-	brush = 0
+	brush = unlocked[0] if not unlocked.is_empty() else -1
 	camera.zoom = Vector2.ONE
 	hero.hide()
 	status.hide()
@@ -783,11 +1010,27 @@ func _decorate(a: int) -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_END
 	var row: HBoxContainer = HBoxContainer.new()
 	box.add_child(row)
-	for i: int in unlocked:
-		_button(row, WORDS[i], _choose.bind(i))
+	object_picker = OptionButton.new()
+	variant_picker = OptionButton.new()
+	for picker: OptionButton in [object_picker, variant_picker]:
+		picker.custom_minimum_size = Vector2(202, 48)
+		picker.add_theme_font_size_override("font_size", 20)
+		picker.get_popup().add_theme_font_size_override("font_size", 20)
+		row.add_child(picker)
+	for item: int in unlocked:
+		var key: String = GladeProgress.ITEMS[item]
+		if key.ends_with("|"):
+			object_picker.add_item(SpellShelf.name_for(item), item)
+	object_picker.item_selected.connect(_select_object)
+	variant_picker.item_selected.connect(_select_variant)
 	_button(row, "Retirar", _choose.bind(-1))
 	_button(row, "Listo", _close)
-	_choose(0)
+	if object_picker.item_count > 0:
+		_select_object(0)
+	else:
+		object_picker.hide()
+		variant_picker.hide()
+		_choose(-1)
 	var grid: Node2D = Node2D.new()
 	grid.name = "Grid"
 	world.add_child(grid)
@@ -804,10 +1047,38 @@ func _decorate(a: int) -> void:
 			grid.add_child(tile)
 
 
+func _select_object(index: int) -> void:
+	var noun: String = GladeProgress.ITEMS[object_picker.get_item_id(index)].get_slice("|", 0)
+	variant_picker.clear()
+	var base: int = 0
+	for item: int in unlocked:
+		var key: String = GladeProgress.ITEMS[item]
+		if key.get_slice("|", 0) != noun:
+			continue
+		var attribute: String = key.get_slice("|", 1)
+		var label: String = (
+			"Original" if attribute.is_empty() else SpellShelf.translation(attribute)
+		)
+		if attribute.is_empty() or (not profiles.session.economy.built and item == 1):
+			base = variant_picker.item_count
+		variant_picker.add_item(label, item)
+	variant_picker.select(base)
+	_select_variant(base)
+
+
+func _select_variant(index: int) -> void:
+	_choose(variant_picker.get_item_id(index))
+
+
 func _choose(i: int) -> void:
 	brush = i
+	if i < 0:
+		object_picker.select(-1)
+		variant_picker.hide()
+	else:
+		variant_picker.show()
 	var title: Label = panel.get_child(0).get_child(0) as Label
-	title.text = "Haz clic para retirar" if i < 0 else "Colocar   ·   " + WORDS[i]
+	title.text = "Haz clic para retirar" if i < 0 else "Colocar   ·   " + SpellShelf.name_for(i)
 
 
 func _paint(point: Vector2) -> void:
@@ -817,6 +1088,9 @@ func _paint(point: Vector2) -> void:
 	var center: Vector2 = (
 		rect.position + ((point - rect.position) / 70).floor() * 70 + Vector2(35, 35)
 	)
+	var cell: Vector2i = Vector2i(((point - rect.position) / 70).floor())
+	if not progress.place(area, cell, brush, unlocked):
+		return
 	if furniture[area].has(center):
 		var old: Node = actors.get_node("Piece%d_%d_%d" % [area, center.x, center.y])
 		actors.remove_child(old)
@@ -825,6 +1099,8 @@ func _paint(point: Vector2) -> void:
 	if brush >= 0:
 		furniture[area][center] = brush
 		_place_sprite(area, center)
+		profiles.session.confirm_sharing_corner(GladeProgress.ITEMS[brush])
+	_save_visit()
 
 
 func _prepare_finds() -> void:
@@ -833,6 +1109,7 @@ func _prepare_finds() -> void:
 			spark.queue_free()
 	sparks.clear()
 	finds.clear()
+	collected.clear()
 	targets = [
 		world.forest.get_node("Log1"),
 		world.heights.get_node("Ruin0"),
@@ -841,6 +1118,8 @@ func _prepare_finds() -> void:
 	]
 	for target: Node2D in targets:
 		var point: Vector2 = routes.nearest(_at(target) + Vector2(0, 90))
+		if GladeProgress.STARS[finds.size()] in progress.stars:
+			collected.append(point)
 		finds.append(point)
 		var spark: Polygon2D = Polygon2D.new()
 		spark.polygon = GladeMap.star()
@@ -905,6 +1184,7 @@ func _clock() -> void:
 
 func _select_time(index: int) -> void:
 	atmosphere.choose(index)
+	_save_visit()
 	_close()
 
 
@@ -919,3 +1199,90 @@ func _sound() -> void:
 	panel = settings
 	settings.closed.connect(_close)
 	ui.add_child(settings)
+
+
+func _save_visit() -> bool:
+	if profiles.active == 0:
+		return false
+	progress.room = ("shop" if world.shopping else "home") if world.indoors else "outside"
+	progress.location = hero.position
+	progress.automatic = atmosphere.automatic
+	progress.phase = atmosphere.phase if atmosphere.automatic else atmosphere.target
+	save_timer = 0
+	var ok: bool = profiles.save()
+	notice.visible = not ok
+	if not ok:
+		notice.text = "Sin guardar · Reintentar"
+	return ok
+
+
+func save_before_quit() -> bool:
+	if profiles.active == 0:
+		return true
+	if not _save_visit():
+		if practice != null:
+			for control: Control in [status, clock, sound, trails_map, prompt]:
+				control.hide()
+			$Hud.show()
+		return false
+	return true
+
+
+func _retry() -> void:
+	if _save_visit() and practice != null:
+		$Hud.hide()
+
+
+func _save_and_return() -> void:
+	if _save_visit():
+		_close()
+
+
+func _switch(index: int) -> void:
+	if profiles.active != 0 and not _save_visit():
+		return
+	if not (
+		(
+			not GameManager.load_failed
+			and profiles.use_adventure(GameManager.session, GameManager.save_glade)
+		)
+		if index == 3
+		else profiles.open(index)
+	):
+		_failed_load(index)
+		return
+	_close()
+	_restore_profile()
+
+
+func _failed_load(index: int) -> void:
+	var box: VBoxContainer = _open("Perfil no disponible")
+	_text(box, "No se pudo abrir el perfil %d. Se conservó la partida." % index)
+	_button(box, "Reintentar", _switch.bind(index)).grab_focus()
+	if profiles.active > 0:
+		_button(box, "Volver", _close)
+	else:
+		_button(box, "Abrir perfil %d" % (3 - index), _switch.bind(3 - index))
+		_button(box, "Salir", GameManager.quit_game)
+
+
+func _restore_profile() -> void:
+	save_timer = 0
+	notice.hide()
+	plots = world.plots()
+	for i: int in furniture.size():
+		furniture[i].clear()
+		for cell: Vector2i in progress.cells[i]:
+			var center: Vector2 = plots[i].position + Vector2(cell) * 70 + Vector2(35, 35)
+			furniture[i][center] = progress.cells[i][cell]
+	atmosphere.phase = progress.phase
+	atmosphere.choose(4 if progress.automatic else roundi(progress.phase) % 4)
+	_build(progress.room != "outside", progress.room == "shop")
+	if progress.location.is_finite() and world.bounds().has_point(progress.location):
+		hero.position = (
+			progress.location
+			if routes.clear_at(progress.location)
+			else routes.nearest(progress.location)
+		)
+	camera.position = _camera_target()
+	_stop()

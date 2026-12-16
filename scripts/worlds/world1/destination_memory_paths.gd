@@ -10,7 +10,13 @@ func _ready() -> void:
 	super._ready()
 	preview_button.pressed.connect(_toggle_preview)
 	grid_board.set_interaction_enabled(false)
-	_set_instr("Observa las casas. Pulsa Listo cuando quieras empezar.")
+	_set_instr(
+		(
+			"Observa las casas y los obstáculos. Pulsa Listo para empezar."
+			if free_practice
+			else "Observa las casas. Pulsa Listo cuando quieras empezar."
+		)
+	)
 	if not grid_board.bridges.is_empty() and not _completing:
 		_demonstrate_bridge()
 
@@ -19,6 +25,8 @@ func _toggle_preview() -> void:
 	if _dialogue_open or _completing:
 		return
 	previewing = not previewing
+	if previewing and free_practice:
+		used_route_hint = true
 	if is_instance_valid(_bridge_demo):
 		_bridge_demo.kill()
 	guide.stop()
@@ -26,8 +34,13 @@ func _toggle_preview() -> void:
 		var destination: Panel = grid_board.destination_nodes[index]
 		var label: Label = destination.get_child(destination.get_child_count() - 1) as Label
 		label.text = grid_board.words[index].spanish_word if previewing else "?"
+	if free_practice:
+		grid_board.set_obstacle_clues_visible(previewing)
+		grid_board.set_nearby_obstacle_reveal(not previewing, 0.65)
 	grid_board.set_interaction_enabled(not previewing)
-	preview_button.text = "Listo →" if previewing else "Ver casas"
+	preview_button.text = (
+		"Listo →" if previewing else ("Ver pistas" if free_practice else "Ver casas")
+	)
 	_set_instr(
 		(
 			"Observa las casas. Tú decides cuándo continuar."
@@ -35,6 +48,14 @@ func _toggle_preview() -> void:
 			else "Recuerda las casas. Puedes volver a mirarlas."
 		)
 	)
+
+
+func _restore_destination_texts() -> void:
+	super._restore_destination_texts()
+	if free_practice and not previewing:
+		for index: int in grid_board.words.size():
+			if index not in grid_board.connected:
+				grid_board.destination_nodes[index].get_node("Label").text = "?"
 
 
 func _show_help() -> void:
