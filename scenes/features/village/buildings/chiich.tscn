@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Chiich" type="StaticBody2D"]
-metadata/greeting = "He tejido mi nido junto al puente del norte. ¿Oyes el río?"
+metadata/greeting = "Mi nido está junto al río. ¿Recordarás dónde está?"
 
 
 [node name="Art" type="Sprite2D" parent="."]

@@ -6,6 +6,7 @@
 size = Vector2(340, 102)
 
 [node name="Porch" type="StaticBody2D"]
+metadata/greeting = "¡Seguí una mariposa! ¿Me ayudas a volver a casa?"
 
 [node name="Art" type="Sprite2D" parent="."]
 position = Vector2(0, -182.0)

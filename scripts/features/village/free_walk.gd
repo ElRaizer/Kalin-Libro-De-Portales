@@ -613,6 +613,33 @@ func _neighbor_sprite(index: int) -> Sprite2D:
 	)
 
 
+func _neighbor_chat(index: int) -> void:
+	var house: Node2D = world.destinations[index]
+	var portrait: Sprite2D = _neighbor_sprite(index)
+	var title: String = "Peek'" if index == 3 else house.get_node("Name").text
+	var entry: Dictionary = GameContent.VOCABULARY[title]
+	var level: int = entry.level
+	var chat: VBoxContainer = _open(title + "  ·  " + entry.spanish)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	chat.add_child(row)
+	var face: TextureRect = TextureRect.new()
+	face.texture = portrait.texture
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.custom_minimum_size = Vector2(82, 82)
+	row.add_child(face)
+	_text(row, house.get_meta("greeting"))
+	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
+	var paths: HBoxContainer = HBoxContainer.new()
+	chat.add_child(paths)
+	_button(paths, "Explorar senderos", _neighbors).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(paths, "Volver a la ceiba", _walk_to.bind(-1, _at(lane.get_node("PlazaTree")) + Vector2(0, 150))).size_flags_horizontal = (
+		Control.SIZE_EXPAND_FILL
+	)
+	_button(chat, "Hasta luego", _close)
+
+
 func _visit(index: int) -> void:
 	_stop()
 	if index >= DISCOVERY:
@@ -635,17 +662,8 @@ func _visit(index: int) -> void:
 		_button(note, "Ver mapa", _map)
 		_button(note, "Seguir explorando", _close).grab_focus()
 		return
-	if index >= 9 and index < SIGN:
-		var title: Label = world.destinations[index].get_node("Name")
-		var chat: VBoxContainer = _open(title.text)
-		_text(chat, world.destinations[index].get_meta("greeting"))
-		_button(chat, "Explorar senderos", _neighbors).grab_focus()
-		_button(
-			chat,
-			"Volver a la ceiba",
-			_walk_to.bind(-1, _at(lane.get_node("PlazaTree")) + Vector2(0, 150))
-		)
-		_button(chat, "Hasta luego", _close)
+	if index in [3, 4, 7] or 9 <= index and index < SIGN:
+		_neighbor_chat(index)
 		return
 	match index:
 		SIGN, 8:
@@ -676,25 +694,6 @@ func _visit(index: int) -> void:
 			_save_visit()
 		COUNTER:
 			_shop()
-		7:
-			var kitchen: VBoxContainer = _open("Kaax   ·   Gallina")
-			_text(
-				kitchen, "¡Ya está caliente el comal!\n¿Me ayudas a encontrar el camino al mercado?"
-			)
-			_button(kitchen, "Jugar Caminos Blancos", _play).grab_focus()
-			_button(kitchen, "Hasta luego", _close)
-		3, 4:
-			var box: VBoxContainer = _open("Peek'   ·   Perro" if index == 3 else "Miis   ·   Gato")
-			_text(
-				box,
-				(
-					"¿Me ayudas a encontrar el camino a casa?"
-					if index == 3
-					else "Me encanta dormir en una hamaca.\n¿Ya visitaste la cocina de Kaax al este?"
-				)
-			)
-			_button(box, "Jugar Caminos Blancos", _play)
-			_button(box, "Hasta luego", _close)
 		5, 6, DECORATE_HOME:
 			_decorate({5: 0, 6: 2, DECORATE_HOME: 1}[index])
 		EXIT_ROOM:

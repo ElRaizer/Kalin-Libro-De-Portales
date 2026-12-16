@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Maax" type="StaticBody2D"]
-metadata/greeting = "¡Hola desde mi escalera! El sendero del este sube al monte."
+metadata/greeting = "Desde mi escalera veo tres casas. ¿Cuál será la mía?"
 
 
 [node name="Art" type="Sprite2D" parent="."]

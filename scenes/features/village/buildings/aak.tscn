@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Aak" type="StaticBody2D"]
-metadata/greeting = "Me gusta caminar despacio. ¿Me acompañas al puente del sur?"
+metadata/greeting = "Voy despacio. ¿Me ayudas a cruzar el puente?"
 
 
 [node name="Art" type="Sprite2D" parent="."]

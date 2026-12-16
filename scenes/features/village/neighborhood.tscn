@@ -110,6 +110,7 @@ position = Vector2(0, 1550)
 scale = Vector2(1, 1)
 
 [node name="Miis" type="Node2D" parent="."]
+metadata/greeting = "¡Extraño mi hamaca! ¿Me ayudas a encontrar mi casa?"
 position = Vector2(-457, 1495)
 
 
@@ -132,6 +133,7 @@ text = "Miis"
 horizontal_alignment = 1
 
 [node name="Kaax" type="Node2D" parent="."]
+metadata/greeting = "¡Ya está caliente el comal! ¿Nos guías de vuelta?"
 position = Vector2(446, 1495)
 
 

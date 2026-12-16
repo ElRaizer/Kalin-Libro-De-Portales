@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Tuul" type="StaticBody2D"]
-metadata/greeting = "¡Qué hambre! Hoy recogí hojas tiernas de mi huerto."
+metadata/greeting = "Traigo hojas del huerto. ¿Me guías entre las rocas?"
 
 
 [node name="Art" type="Sprite2D" parent="."]

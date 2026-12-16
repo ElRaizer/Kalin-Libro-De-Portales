@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Kuuts" type="StaticBody2D"]
-metadata/greeting = "Desde aquí veo la ceiba. Si bajas por el sendero, llegarás a la plaza."
+metadata/greeting = "Desde el mirador veo las rocas. ¡Fíjate antes de salir!"
 
 
 [node name="Art" type="Sprite2D" parent="."]

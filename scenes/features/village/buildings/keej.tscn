@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Keej" type="StaticBody2D"]
-metadata/greeting = "¡Mira el brote nuevo! Al sur del vivero hay un claro."
+metadata/greeting = "¡Mira el brote nuevo! ¿Nos guías sin pisar los árboles?"
 
 
 [node name="Art" type="Sprite2D" parent="."]

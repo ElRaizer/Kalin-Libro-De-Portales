@@ -8,7 +8,7 @@
 size = Vector2(282, 88)
 
 [node name="Kay" type="StaticBody2D"]
-metadata/greeting = "¡Hola, Kalin! Desde mi muelle se ven los dos puentes."
+metadata/greeting = "¡Desde mi muelle se ven dos puentes! ¿Los cruzamos?"
 
 
 [node name="Art" type="Sprite2D" parent="."]
