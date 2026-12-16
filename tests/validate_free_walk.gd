@@ -1,5 +1,10 @@
 extends SceneTree
 
+const GladeProfiles = preload("res://scripts/features/village/glade_profiles.gd")
+var slots: Array[SaveRepository] = [
+	SaveRepository.new("user://validation_glade_a.json"),
+	SaveRepository.new("user://validation_glade_b.json")
+]
 var walk: Node
 var failures: Array[String] = []
 
@@ -20,7 +25,10 @@ func _capture(title: String) -> void:
 
 
 func _run() -> void:
+	var campaign: Dictionary = root.get_node("GameManager").session.snapshot()
+	_check_schema()
 	walk = load("res://scenes/features/village/aldea_libre.tscn").instantiate()
+	walk.profiles = GladeProfiles.new(slots)
 	root.add_child(walk)
 	current_scene = walk
 	await _capture("aldea")
@@ -80,8 +88,8 @@ func _run() -> void:
 		or not walk.routes.clear_at(Vector2(800, 600))
 	):
 		failures.append("La tienda debe abrir con el mostrador bloqueado y sin menú")
-	walk._buy(1)
-	if walk.seeds != 15:
+	walk._buy("k'áan")
+	if walk.points != 8:
 		failures.append("Compra fuera del mostrador")
 	await _capture("mostrador")
 	walk._click(walk.world.counter.global_position)
@@ -91,9 +99,29 @@ func _run() -> void:
 		walk._move(Vector2.ZERO, 1.0 / 60)
 	if walk.panel == null or walk._near() != walk.COUNTER:
 		failures.append("El mostrador no abre el catálogo")
-	walk._buy(1)
-	walk._buy(1)
-	if walk.seeds != 0 or walk.unlocked.size() != 2:
+	await _capture("hechizos")
+	walk._buy("k'áan")
+	await _capture("repaso")
+	walk._review_answer("k'áan", "mayak", 0)
+	if walk.points != 8 or "k'áan" in walk.progress.reviewed:
+		failures.append("Error de práctica cobrado o aceptado")
+	walk._review_answer("k'áan", "k'áan", 0)
+	var repository: SaveRepository = walk.profiles.repository
+	walk.profiles.repository = SaveRepository.new("user://missing_directory/failed_buy.json")
+	walk._buy("k'áan")
+	if walk.points != 8 or 2 in walk.unlocked:
+		failures.append("No se revirtió la compra fallida")
+	walk.profiles.repository = repository
+	walk._buy("k'áan")
+	walk._buy("k'áan")
+	if walk.points != 4 or 2 in walk.unlocked:
+		failures.append("La hamaca básica debe cobrarse una vez y sin atributos")
+	walk._shop(2)
+	await _capture("atributos")
+	_review_if_needed("Jats'uts", 2)
+	walk._buy("Jats'uts")
+	walk._buy("Jats'uts")
+	if walk.points != 0 or 2 not in walk.unlocked or "mayak|Jats'uts" not in _available_keys():
 		failures.append("Cobro incorrecto")
 	await _capture("tienda")
 	walk._close()
@@ -117,7 +145,7 @@ func _run() -> void:
 	):
 		failures.append("La casa debe tener música propia y luz interior")
 	walk._visit(walk.DECORATE_HOME)
-	walk._choose(1)
+	_pick("mayak|chich")
 	walk._paint(Vector2(650, 470))
 	walk._paint(Vector2(760, 470))
 	await _capture("casa")
@@ -131,28 +159,29 @@ func _run() -> void:
 		failures.append("La práctica debe recuperar su música original")
 	walk.practice.level_header.menu_pressed.emit()
 	await process_frame
-	if walk.seeds != 0 or walk.practice != null:
-		failures.append("Salir de la práctica otorgó semillas")
+	if walk.points != 0 or walk.practice != null:
+		failures.append("Salir de la práctica otorgó puntos")
 	walk._play()
 	await process_frame
-	var board: GridBoard = walk.practice.grid_board
-	var routes: Dictionary = GridPathFixture.routes(board)
-	for index: int in board.words.size():
-		board._handle_press(board.words[index].start_cell)
-		for cell: Vector2i in routes[index]:
-			board._try_cell(cell)
-		walk.practice.arrival_tween.custom_step(60.0)
-		await process_frame
-		walk.practice.recall.first.text = board.words[index].maya_word
-		walk.practice._submit_name()
-		walk.practice._close_dialogue()
-	if not walk.practice.completion_overlay.visible:
-		failures.append("Falta la recompensa de los tres caminos")
+	await _solve_paths()
+	await create_timer(0.65).timeout
+	await _capture("resultado")
+	walk.practice._on_level_complete()
+	if walk.progress.completed != 1 or walk.bonus != 4:
+		failures.append("Premio de finalización duplicado")
 	walk.practice.completion_overlay.next_pressed.emit()
 	await process_frame
 	walk._visit(0)
-	if walk.seeds != 25 or walk.furniture[1].size() != 2:
+	if walk.points != 16 or walk.furniture[1].size() != 2:
 		failures.append("Regreso a casa incorrecto")
+	await _check_profiles()
+	_check_deck()
+	await _check_neighbor_paths()
+	await _check_paths()
+	if campaign != root.get_node("GameManager").session.snapshot():
+		failures.append("La prueba de aldea modificó la campaña")
+	await _check_adventure()
+	_check_previous_shop()
 	walk.queue_free()
 	await process_frame
 	var gallery: Node = load("res://scenes/features/village/flora_gallery.tscn").instantiate()
@@ -647,3 +676,462 @@ func _check_sound() -> void:
 	audio.set_effects_volume(original[1])
 	audio.set_ambience_volume(original[2])
 	audio.set_muted(muted)
+
+
+func _check_schema() -> void:
+	var session: GameSession = GameSession.new()
+	var stats: GladeProgress = GladeProgress.new()
+	for expected: int in [4, 4, 3, 2, 1, 1]:
+		if stats.finish("paths", true, true) != expected:
+			failures.append("Límite por repetición incorrecto")
+	if stats.finish("maze", false, false) != 2 or stats.finish("paths", true, true) != 2:
+		failures.append("La variedad debe recuperar un escalón")
+	var deck: RefCounted = preload("res://scripts/features/grid_paths/village_path_deck.gd").new()
+	session.record_learning(["Miis"], "practice", "adaptive")
+	deck.history.visits["Miis"] = 1
+	if deck.priority("Miis", session) >= deck.priority("Kaax", session):
+		failures.append("No se espació el repaso")
+	session.learning_clock += LearningProgress.RECALL_GAP
+	if deck.priority("Miis", session) <= deck.priority("Kaax", session):
+		failures.append("No se priorizó la práctica con apoyo")
+	session.reset()
+	var old: Dictionary = session.snapshot()
+	old.erase("glade")
+	old.magic_points = 42
+	if not session.restore(old) or session.magic_points != 42 or not session.glade.stars.is_empty():
+		failures.append("Una partida vigente sin aldea debe seguir abriendo")
+	session.glade.stars.append("log")
+	var before: Dictionary = session.snapshot()
+	for bad: Dictionary in [
+		{"room": "river"},
+		{"phase": INF},
+		{"phase": 4},
+		{"seeds": -1},
+		{"seeds": 2.5},
+		{"automatic": 1},
+		{"position": [false, 1]},
+		{"position": [100, NAN]},
+		{"stars": ["log", "log"]},
+		{"stars": ["other"]},
+		{"rounds": [[1, 1], [], [], []]},
+		{"reviewed": ["mayak"]},
+		{"pressure": {"paths": 9}},
+		{"unlocked": [0, 0]},
+		{"unlocked": [0, 3]},
+		{"unlocked": []},
+		{"pieces": [{"area": 0, "item": 2, "x": 0, "y": 0}]},
+		{"pieces": [{"area": 0, "item": 0, "x": 4, "y": 0}]},
+		{"pieces": [{"area": 0, "item": 0, "x": 0, "y": 0}, {"area": 0, "item": 0, "x": 0, "y": 0}]}
+	]:
+		var broken: Dictionary = before.duplicate(true)
+		broken.glade.merge(bad, true)
+		if session.restore(broken) or session.snapshot() != before:
+			failures.append("Se aceptó un dato inválido de aldea: " + str(bad))
+	session.reset()
+	if not session.glade.stars.is_empty():
+		failures.append("Reiniciar debe limpiar el paseo")
+
+
+func _check_profiles() -> void:
+	walk._select_time(2)
+	walk._guide()
+	await _capture("perfiles")
+	walk._switch(2)
+	if (
+		walk.profiles.active != 2
+		or walk.points != 8
+		or walk.world.indoors
+		or not walk.collected.is_empty()
+		or not walk.furniture[1].is_empty()
+	):
+		failures.append("El perfil nuevo heredó datos")
+	walk.atmosphere.phase = 1.25
+	walk._select_time(4)
+	var safe: Vector2 = walk.hero.position
+	var repo: SaveRepository = walk.profiles.repository
+	walk.profiles.repository = SaveRepository.new("user://missing_directory/no_slot.json")
+	walk.profiles.session.record_learning(["lak"], "recall", "test_lak")
+	if walk.save_before_quit() or not walk.notice.visible:
+		failures.append("El fallo de escritura debe impedir salir")
+	walk._switch(1)
+	if walk.profiles.active != 2 or walk.points != 18 or repo.load_progress().magic_points != 8:
+		failures.append("Fallar al guardar debe conservar la visita y el archivo previo")
+	walk.profiles.repository = repo
+	walk._retry()
+	if walk.notice.visible or repo.load_progress().magic_points != 18:
+		failures.append("Reintentar debe guardar sin duplicar el premio")
+	walk._switch(1)
+	if (
+		not walk.world.indoors
+		or walk.world.shopping
+		or walk.points != 16
+		or walk.furniture[1].size() != 2
+		or walk.atmosphere.period() != 2
+		or walk.atmosphere.automatic
+	):
+		failures.append("No se recuperaron casa, saldo y noche")
+	if not walk.save_before_quit():
+		failures.append("No se pudo guardar al salir")
+	walk.queue_free()
+	await process_frame
+	walk = load("res://scenes/features/village/aldea_libre.tscn").instantiate()
+	walk.profiles = GladeProfiles.new(slots)
+	root.add_child(walk)
+	current_scene = walk
+	await _capture("casa_recargada")
+	if (
+		not walk.world.indoors
+		or walk.furniture[1].size() != 2
+		or 2 not in walk.unlocked
+		or walk.points != 16
+		or walk.progress.completed != 1
+		or walk.progress.rounds[0].size() != 2
+		or walk.progress.previous.size() != 3
+		or walk.progress.pressure.get("paths") != 1
+		or "k'áan" not in walk.progress.reviewed
+		or not walk.routes.clear_at(walk.hero.position)
+	):
+		failures.append("Reiniciar la escena perdió progreso")
+	walk._visit(walk.EXIT_ROOM)
+	if walk.collected.size() != 4:
+		failures.append("No se recuperaron las estrellas")
+	walk._switch(2)
+	if (
+		not walk.atmosphere.automatic
+		or not is_equal_approx(walk.atmosphere.phase, 1.25)
+		or walk.hero.position.distance_to(safe) > 0.1
+		or walk.points != 18
+	):
+		failures.append("Se mezclaron posición, ciclo y saldo")
+
+	# Usar solo estos dos archivos desechables del perfil aislado de validación.
+	var damaged: String = slots[0].save_path
+	_corrupt(damaged)
+	walk._switch(1)
+	if walk.profiles.active != 1 or walk.points != 16:
+		failures.append("No se recuperó el respaldo del perfil 1")
+	walk._switch(2)
+	_corrupt(damaged)
+	_corrupt(damaged + ".bak")
+	walk._switch(1)
+	if walk.profiles.active != 2 or walk.points != 18 or walk.panel == null:
+		failures.append("Una carga dañada no debe desplazar la visita activa")
+	walk._close()
+
+	walk._guide()
+	walk._demo_catalog()
+	if walk.points < 44:
+		failures.append("Faltan puntos para probar el catálogo")
+
+
+func _pick(key: String) -> void:
+	var base: int = GladeProgress.ITEMS.find(key.get_slice("|", 0) + "|")
+	var index: int = walk.object_picker.get_item_index(base)
+	if index < 0:
+		failures.append("Falta el objeto " + key)
+		return
+	walk.object_picker.select(index)
+	walk._select_object(index)
+	var choice: int = walk.variant_picker.get_item_index(GladeProgress.ITEMS.find(key))
+	if choice < 0:
+		failures.append("Falta la variante " + key)
+		return
+	walk.variant_picker.select(choice)
+	walk._select_variant(choice)
+
+
+func _corrupt(path: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		failures.append("Falta archivo de prueba")
+		return
+	file.store_string("{")
+	file.close()
+
+
+func _check_adventure() -> void:
+	var manager: Node = root.get_node("GameManager")
+	var repo: SaveRepository = SaveRepository.new("user://validation_shared_economy.json")
+	manager.use_save_repository(repo)
+	var story: GameSession = manager.session
+	story.reset()
+	if walk.profiles.use_adventure(story, manager.save_glade):
+		failures.append("La aventura incompleta permitió entrar")
+	story.scene_states["world5_cine1"] = {"complete": true}
+	story.record_learning(["mayak", "chich", "k'áan", "Jats'uts"], "practice", "story_words")
+	story.prepare_sharing_corner()
+	if (
+		not story.purchase_combination_designs("mayak|chich")
+		or not story.confirm_sharing_corner("mayak|chich")
+		or not story.purchase_design("k'áan")
+	):
+		failures.append("No se pudo preparar la partida compartida")
+	walk._switch(3)
+	if walk.profiles.session != story or walk.points != 4 or 1 not in walk.unlocked:
+		failures.append("La aventura debe reutilizar los diseños y el saldo")
+	walk._visit(2)
+	walk.hero.position = walk.world.counter_point()
+	walk._visit(walk.COUNTER)
+	walk._shop(2)
+	await _capture("compartido")
+	_review_if_needed("Jats'uts", 2)
+	walk._buy("Jats'uts")
+	walk._buy("Jats'uts")
+	if story.magic_points != 0 or 2 not in walk.unlocked or repo.load_progress().magic_points != 0:
+		failures.append("La hamaca solo debe cobrar el adjetivo que falta")
+	walk._close()
+	story.learn_word("lak")
+	walk._shop()
+	walk._buy("lak")
+	if 3 in walk.unlocked or story.magic_points != 0:
+		failures.append("Saldo insuficiente")
+	walk._close()
+	story.record_learning(["lak"], "recall", "word_help", true, 0, {"lak": {"support_level": 1}})
+	if story.magic_points != 6:
+		failures.append("La ayuda parcial debe conservar el premio de seis puntos")
+	walk._shop()
+	_review_if_needed("lak", 0)
+	walk._buy("lak")
+	walk._close()
+	var copy: GameSession = GameSession.new()
+	if (
+		not copy.restore(repo.load_progress())
+		or copy.magic_points != 2
+		or "lak" not in copy.economy.designs
+	):
+		failures.append("La compra no persistió en la aventura")
+
+	if "lak|Jats'uts" not in _available_keys() or "lak|chich" in _available_keys():
+		failures.append("El plato debe heredar solo los atributos compatibles")
+	story.record_learning(MagicEconomy.design_words(), "practice", "all_test")
+	var catalog: Array[String] = []
+	for page: int in 3:
+		walk._shop(page)
+		await _capture(["objetos", "alimentos", "globales"][page])
+		for word: String in walk.SpellShelf.words_for(page):
+			if word in catalog:
+				failures.append("Hechizo repetido " + word)
+			catalog.append(word)
+			_review_if_needed(word, page)
+			walk._buy(word)
+	walk._close()
+	if catalog.size() != 14 or walk.unlocked.size() != 37:
+		failures.append("Catálogo incompleto %s / %s" % [catalog, _available_keys()])
+	walk._visit(walk.EXIT_ROOM)
+	walk._visit(0)
+	walk._visit(walk.DECORATE_HOME)
+	for key: String in GladeProgress.ITEMS:
+		_pick(key)
+		if walk.SpellShelf.texture(key) == null:
+			failures.append("Sin imagen " + key)
+	_pick("lak|Jats'uts")
+	walk._paint(Vector2(650, 470))
+	await _capture("decoracion")
+	if (
+		not copy.restore(repo.load_progress())
+		or GladeProgress.ITEMS.find("lak|Jats'uts") not in copy.glade.cells[1].values()
+	):
+		failures.append("No se conservó el plato bonito")
+	walk._close()
+
+
+func _check_previous_shop() -> void:
+	var previous: Dictionary = GameSession.new().snapshot()
+	previous.glade.seeds = 15
+	previous.glade.unlocked = [0, 1, 2]
+	previous.glade.pieces = [{"area": 1, "x": 1, "y": 2, "item": 2}]
+	var repo: SaveRepository = SaveRepository.new("user://validation_old_shop.json")
+	var sample: GladeProfiles = GladeProfiles.new([repo, slots[1]])
+	if repo.save_progress(previous) != OK or not sample.open(1):
+		failures.append("No se pudo abrir la visita anterior")
+		return
+	if (
+		not sample.save()
+		or not sample.open(1)
+		or sample.session.glade.cells[1].get(Vector2i(1, 2)) != 2
+		or sample.session.magic_points != 0
+	):
+		failures.append("La visita anterior debe conservar la hamaca sin acuñar puntos extra")
+
+
+func _available_keys() -> Array[String]:
+	var result: Array[String] = []
+	for i: int in walk.unlocked:
+		result.append(GladeProgress.ITEMS[i])
+	return result
+
+
+func _check_paths() -> void:
+	walk.path_deck = walk.VillagePathDeck.new()
+	for round_ids: Array in walk.progress.rounds:
+		round_ids.clear()
+	var origin: Vector2 = walk.hero.position
+	for level: int in range(1, 5):
+		walk._visit(1)
+		if level == 1:
+			await _capture("santuario")
+		walk._play(level)
+		await _capture("reto%d" % level)
+		var played: Array[Dictionary] = []
+		var previous: Array[GridWordData] = []
+		for turn: int in walk.path_deck.Catalog.LEVELS[level].size():
+			if turn > 0:
+				walk.practice.completion_overlay.replay_pressed.emit()
+				await process_frame
+				await process_frame
+			if walk.practice.level_number != level or walk.practice.practice_layout in played:
+				failures.append("Repetición sin cambio de trazado")
+			played.append(walk.practice.practice_layout)
+			for word: GridWordData in walk.practice.practice_team:
+				if word in previous:
+					failures.append("Acompañante repetido desde el santuario")
+			previous = walk.practice.practice_team
+			var balance: int = walk.points
+			var before: Dictionary = walk.profiles.session.economy.awards.duplicate()
+			await _solve_paths()
+			var change: int = 0
+			for word: GridWordData in previous:
+				var key: String = VocabularyCatalog.resolve(word.maya_word)
+				var total: int = walk.profiles.session.economy.awards.get(key, 0)
+				change += total - int(before.get(key, 0))
+				if total > 10:
+					failures.append("Premio repetido por " + key)
+			if walk.points != balance + change + walk.bonus or walk.bonus < 1 or walk.bonus > 4:
+				failures.append("El saldo no coincide con las mejoras de las tres palabras")
+		walk.practice.completion_overlay.next_pressed.emit()
+		await process_frame
+		if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
+			failures.append("El regreso cambió el origen")
+
+
+func _solve_paths() -> void:
+	var board: GridBoard = walk.practice.grid_board
+	var level: int = walk.practice.level_number
+	if level in [3, 4]:
+		walk.practice.preview_button.pressed.emit()
+	if not board.input_enabled:
+		failures.append("El tablero no acepta trazos al empezar")
+	var data: Dictionary = walk.practice.practice_layout
+	var routes: Dictionary = {}
+	var endpoints: Array[Vector2i] = []
+	for index: int in board.words.size():
+		routes[index] = GridReplayLayouts.cells(data.solution[index]).slice(1)
+		if (
+			board.word_nodes[index].get_node("Icon").texture != board.words[index].sprite
+			or (
+				board.destination_nodes[index].get_node("ArrivedAnimal").texture
+				!= board.words[index].sprite
+			)
+		):
+			failures.append("Retrato equivocado")
+		endpoints.append(board.words[index].start_cell)
+		endpoints.append(board.words[index].destination_cell)
+	for source: Dictionary in GridVariantCatalog.DATA.levels.values():
+		for layout: Dictionary in [source.base] + source.variants:
+			var cells: Array[Vector2i] = GridReplayLayouts.cells(layout.starts + layout.goals)
+			if cells.all(func(cell: Vector2i) -> bool: return cell in endpoints):
+				failures.append("Extremos repetidos de la aventura")
+
+	for index: int in board.words.size():
+		board._handle_press(board.words[index].start_cell)
+		for cell: Vector2i in routes[index]:
+			board._try_cell(cell)
+		if index not in board.connected:
+			failures.append("Ruta bloqueada %d / %d" % [level, index])
+			return
+		walk.practice.arrival_tween.custom_step(60.0)
+		await process_frame
+		walk.practice.recall.first.text = board.words[index].maya_word
+		walk.practice._submit_name()
+		walk.practice._close_dialogue()
+		if level == 4 and index < 2:
+			if board.destination_nodes[index + 1].get_node("Label").text != "?":
+				failures.append("Se reveló otra casa al responder")
+	if not walk.practice.completion_overlay.visible:
+		failures.append("Falta la recompensa de los tres caminos")
+
+
+func _check_neighbor_paths() -> void:
+	var balance: int = walk.points
+	for index: int in [3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]:
+		var house: Node2D = walk.world.destinations[index]
+		var animal: String = "Peek'" if index == 3 else house.get_node("Name").text
+		var origin: Vector2 = walk.places[index]
+		walk.hero.position = origin
+		walk.camera.position = walk._camera_target()
+		walk._interact()
+		if walk.panel == null:
+			failures.append("Sin diálogo para " + animal)
+			continue
+		if index in [3, 9, 12, 17]:
+			await _capture("vecino%d" % index)
+		var button: Button = walk.panel.get_viewport().gui_get_focus_owner() as Button
+		if button == null or not button.text.begins_with("Jugar"):
+			failures.append("Falta la invitación de " + animal)
+			walk._close()
+			continue
+		button.pressed.emit()
+		await process_frame
+		var present: bool = false
+		for word: GridWordData in walk.practice.grid_board.words:
+			if word.maya_word == animal:
+				present = true
+		if not present:
+			failures.append("El vecino no aparece en su reto " + animal)
+		if index == 17:
+			await _capture("anfitrion")
+			walk.practice.preview_button.pressed.emit()
+			walk.practice.preview_button.pressed.emit()
+			if not walk.practice.used_route_hint:
+				failures.append("No se registró la consulta de pistas")
+			await _solve_paths()
+			if walk.bonus != 3:
+				failures.append("El repaso de pistas solo debe afectar al bono de ruta")
+			walk.practice.completion_overlay.replay_pressed.emit()
+			await process_frame
+			await process_frame
+			await _capture("otra_partida")
+			if not walk.practice.practice_team.any(
+				func(item: GridWordData) -> bool: return item.maya_word == animal
+			):
+				failures.append("Se perdió al anfitrión al repetir")
+			await _solve_paths()
+			walk.practice.completion_overlay.next_pressed.emit()
+			await _capture("regreso")
+		else:
+			walk.practice.level_header.menu_pressed.emit()
+			if walk.points != balance:
+				failures.append("Premio por cancelar")
+		await process_frame
+		if walk.hero.position != origin or walk._near() != index or walk.practice != null:
+			failures.append("Regreso incorrecto junto a " + animal)
+
+
+func _check_deck() -> void:
+	var deck: RefCounted = preload("res://scripts/features/grid_paths/village_path_deck.gd").new()
+	var seen: Dictionary = {}
+	for group: Dictionary in GridVariantCatalog.DATA.levels.values():
+		for layout: Dictionary in [group.base] + group.variants:
+			var ends: Array = layout.starts + layout.goals
+			ends.sort()
+			seen[str(ends)] = true
+	for level: int in range(1, 5):
+		var last: Dictionary = {}
+		for turn: int in deck.Catalog.LEVELS[level].size():
+			last = deck.draw(level)
+			var ends: Array = last.starts + last.goals
+			ends.sort()
+			if seen.has(str(ends)) or not GridReplayLayouts.has_solution(last, 12, 7):
+				failures.append("Reto repetido o sin solución %d / %d" % [level, turn])
+			seen[str(ends)] = true
+		if deck.draw(level) == last:
+			failures.append("Repetición al reiniciar la ronda")
+
+
+func _review_if_needed(word: String, page: int) -> void:
+	if walk.SpellShelf.needs_review(walk.profiles.session, word):
+		var balance: int = walk.points
+		walk._buy(word)
+		walk._review_answer(word, word, page)
+		if walk.points != balance or word not in walk.progress.reviewed:
+			failures.append("Repaso incorrecto para " + word)
