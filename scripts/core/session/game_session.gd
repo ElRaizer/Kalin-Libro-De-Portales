@@ -10,6 +10,7 @@ var village_experiences: Dictionary = VillageNeighbours.empty_experiences()
 var _personal_album: Array[Dictionary] = []
 var rest_corner: Dictionary = RestCornerState.empty_state()
 var laboratory_favorites: Array[String] = []
+var glade: GladeProgress = GladeProgress.new()
 var garden_identity: Dictionary = {}
 var garden_compositions: Dictionary = {}
 var snack_project: Dictionary = SnackState.empty_state()
@@ -36,6 +37,7 @@ func snapshot() -> Dictionary:
 			"personal_album": _personal_album,
 			"rest_corner": rest_corner,
 			"laboratory_favorites": laboratory_favorites,
+			"glade": glade.snapshot(),
 			"garden_identity": garden_identity,
 			"garden_compositions": garden_compositions,
 			"snack_project": snack_project,
@@ -68,6 +70,7 @@ func restore(data: Dictionary) -> bool:
 	_personal_album.assign(state.personal_album)
 	rest_corner = state.rest_corner
 	laboratory_favorites.assign(state.laboratory_favorites)
+	glade = state.glade
 	garden_identity = state.garden_identity
 	garden_compositions = state.garden_compositions
 	snack_project = state.snack_project
@@ -92,6 +95,7 @@ func reset() -> void:
 	_personal_album.clear()
 	rest_corner = RestCornerState.empty_state()
 	laboratory_favorites.clear()
+	glade = GladeProgress.new()
 	garden_identity.clear()
 	garden_compositions.clear()
 	snack_project = SnackState.empty_state()

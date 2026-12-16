@@ -9,6 +9,12 @@ static func decode(data: Dictionary) -> Dictionary:
 		"economy": data.get("economy", MagicEconomy.empty_state()).duplicate(true),
 		"garden": data.get("garden", GardenLayout.empty_state()).duplicate(true),
 		"laboratory_favorites": data.get("laboratory_favorites", []).duplicate(),
+		"glade":
+		GladeProgress.decode(
+			data.get("glade", {}),
+			data.get("economy", MagicEconomy.empty_state()),
+			data.get("words_learned", {})
+		),
 		"garden_identity": data.get("garden_identity", {}).duplicate(true),
 		"garden_compositions": data.get("garden_compositions", {}).duplicate(true),
 		"snack_project": data.get("snack_project", SnackState.empty_state()).duplicate(true),

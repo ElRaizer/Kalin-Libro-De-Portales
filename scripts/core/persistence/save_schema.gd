@@ -97,6 +97,11 @@ static func validate(data: Dictionary) -> Dictionary:
 		)
 	):
 		return {"_load_error": "La ampliación no conserva una entrada segura para sus invitados."}
+	if (
+		data.has("glade")
+		and (GladeProgress.decode(data.glade, economy, known) == null or data.glade.is_empty())
+	):
+		return {"_load_error": "El progreso de la aldea libre no es válido."}
 	if not GardenIdentity.valid_state(data.get("garden_identity", {}), rest.complete):
 		return {"_load_error": "El nombre o los adornos del rincón no son válidos."}
 	var garden: Dictionary = data.get("garden", GardenLayout.empty_state())

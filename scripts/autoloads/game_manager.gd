@@ -427,7 +427,19 @@ func mark_tutorial_seen(key: String) -> void:
 		_save()
 
 
+func save_glade() -> bool:
+	if not _save():
+		return false
+	magic_points_changed.emit(session.magic_points)
+	return true
+
+
 func quit_game() -> void:
+	var scene: Node = get_tree().current_scene
+	if scene != null and scene.has_method("save_before_quit"):
+		if scene.save_before_quit():
+			_request_quit()
+		return
 	checkpoint_current_scene()
 	if not _save():
 		return
