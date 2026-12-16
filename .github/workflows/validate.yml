@@ -44,6 +44,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/build_grid_variants.py --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/build_village_paths.py --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/build_combination_dialogue.py --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./tools/format.ps1 -Check

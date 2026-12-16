@@ -29,6 +29,7 @@ python tools/check_code_policy.py
 python -m unittest discover -s tests/tooling -v
 python tools/build_combination_catalog.py --check
 python tools/build_grid_variants.py --check
+python tools/build_village_paths.py --check
 python tools/build_combination_dialogue.py --check
 .\tools\format.ps1 -Check
 .\tools\validate.ps1
