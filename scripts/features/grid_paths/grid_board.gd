@@ -278,6 +278,22 @@ func get_hint_path(index: int, max_steps: int = 0) -> Array[Vector2i]:
 
 
 ## Recoloca los nodos guardados; no genera escena ni modifica recursos compartidos.
+func apply_practice(team: Array[GridWordData], layout: Dictionary) -> void:
+	for i: int in team.size():
+		var animal: GridWordData = team[i].duplicate() as GridWordData
+		animal.color = words[i].color
+		animal.destination_text = animal.maya_word
+		words[i] = animal
+		word_nodes[i].get_node("Icon").texture = animal.sprite
+		destination_nodes[i].get_node("ArrivedAnimal").texture = animal.sprite
+	apply_layout(
+		GridReplayLayouts.cells(layout.starts),
+		GridReplayLayouts.cells(layout.goals),
+		GridReplayLayouts.cells(layout.obstacles),
+		GridReplayLayouts.cells(layout.bridges)
+	)
+
+
 func apply_layout(
 	starts: Array[Vector2i],
 	goals: Array[Vector2i],
