@@ -1,9 +1,9 @@
 # Aldea 2.0 · Plan de desarrollo
 
-**Estado, 14 de diciembre de 2026.** Prototipo jugable con F6 en
+**Estado, 15 de diciembre de 2026.** Prototipo jugable con F6 en
 [Aldea libre](../scenes/features/village/aldea_libre.tscn). La primera visita permite
-hablar con los doce vecinos, jugar Caminos Blancos, comprar y decorar tres espacios.
-El progreso de esa escena vive en memoria. La campaña sigue usando el postjuego anterior.
+hablar con los doce vecinos, elegir entre cuatro retos de Caminos, comprar y decorar tres espacios.
+F6 ofrece dos pruebas y, tras terminar la historia, acceso opcional a la economía de la aventura. La campaña sigue usando el postjuego anterior.
 
 **Meta de una visita de cinco minutos.** Un niño de 10 a 12 años reconoce un destino
 sin leer instrucciones, elige una actividad, usa una palabra en maya y ve el efecto
@@ -54,20 +54,25 @@ desarrollo. No sustituyas el acceso normal hasta verificar la compatibilidad.
       ubicación. Aprovechar los hitos actuales y señalar los caminos de vuelta.
 - [x] **2B.4 — Ambiente.** Música continua con fundidos, tres emisores espaciales,
       copas y ondulaciones con movimiento reducido, faroles y ciclo manual o automático.
-      F3 muestra el rendimiento en depuración. Persistir la hora en 3A.
-- [ ] **3A · Progreso.** Separar reglas de visita y presentación. Integrar el estado
+      F3 muestra el rendimiento en depuración. La hora se conserva en 3A.
+- [x] **3A · Progreso.** Separar reglas de visita y presentación. Integrar el estado
       en GameSession y el esquema vigente. Probar dos perfiles, reinicio, escritura
       fallida y partidas existentes sin perder datos. No escribir en partidas reales.
-- [ ] **3B · Economía.** Persistir semillas y hechizos. Compra física única por
+- [x] **3B · Economía.** Compartir puntos mágicos y diseños con la campaña. Compra física única por
       hechizo, copias ilimitadas, precio visible, saldo insuficiente y doble clic
       seguros. Diferenciar palabra pendiente, disponible y aprendida con imágenes.
-- [ ] **4A · Caminos.** Habilitar los cuatro niveles originales en el santuario,
-      con opción original y variantes resolubles. Mantener escenas, reglas, música,
-      controles y enseñanza. Salir devuelve al origen, terminar paga una sola vez.
+- [x] **4A · Caminos.** Reutilizar controles, arte y enseñanza con desafíos exclusivos.
+  - [x] **4A.1** Cuatro escenas en el santuario con recorridos propios y regreso al origen.
+  - [x] **4A.2** Integrar los accesos de los vecinos y sus diálogos.
+  - [x] **4A.3** Variar tríos de animales, orígenes y destinos interiores y periféricos.
+        Combinar obstáculos, casillas invisibles y puentes con mayor dificultad.
+        Verificar soluciones y excluir tableros de la aventura.
+  - [x] **4A.4** Revisar recompensas, aprendizaje y retorno en todos los accesos.
 - [ ] **4B · Otros juegos.** Inventariar y probar por separado laberintos, palabras,
       adjetivos, números y demás ejercicios de la campaña. Reutilizar sus escenas
       desde vecinos y portales sin repetir cinemáticas ni alterar la historia.
       Registrar cada juego probado y sus rutas de cancelación, repetición y éxito.
+- [ ] **4C · Amistad.** Alternar desafíos por vecino y desbloquear regalos exclusivos.
 - [ ] **5A · Decoración.** Casa, jardín y espacios públicos con selección fija,
       vista previa, mover, girar cuando proceda, duplicar, retirar, cancelar y
       deshacer. Evitar superposiciones y salidas bloqueadas. Probar tras recargar.
@@ -109,3 +114,9 @@ pendientes y próximo paso. Si hay un error, conserva la casilla abierta.
 | 2026-12-14 | 2B.2b y 2B.2c | Rutas guiadas por senderos, dos páginas de recursos y seis descansos. Pruebas de cuatro recorridos y de cada asiento. | 2B.3 - Mapa y secretos. |
 | 2026-12-15 | 2B.3 | Mapa con posición, dieciséis destinos y cuatro estrellas opcionales con pistas y notas. Registro durante la sesión. | 2B.4 - Ambiente. |
 | 2026-12-15 | 2B.4 | Audio, brisa, río y luz exterior. Muestra de 120 cuadros en la orilla con OpenGL Intel, 31 FPS en movimiento con sincronización y 807 sin ella. Comprobar 60 FPS en el destino real. | 3A - Guardado por perfil y hora. |
+| 2026-12-15 | 3A | Dos perfiles independientes para F6. Guardado de ubicación, hora, hallazgos, compras y decoración con el esquema vigente y reintento. | 3B - Economía y catálogo de hechizos. |
+| 2026-12-15 | 3B | Saldo y diseños compartidos con Mi aventura. 9 objetos y alimentos, 5 atributos globales y 37 variantes compatibles. Compra única por palabra. | 4A - Los cuatro niveles de Caminos. |
+| 2026-12-15 | 4A.1 | Cuatro retos exclusivos en el santuario con dos orientaciones por recorrido. | 4A.2 - Accesos desde los vecinos. |
+| 2026-12-15 | 4A.2 | Los doce vecinos ofrecen su reto desde el diálogo. Al salir o terminar, Kalin vuelve junto al vecino. | 4A.3 - Variedad y dificultad. |
+| 2026-12-15 | 4A.3 | 64 tableros exclusivos, rotación de acompañantes y anfitrión fijo al repetir. | 4A.4 - Recompensas, aprendizaje y regreso. |
+| 2026-12-15 | 4A.4 | Bonos decrecientes, repaso en tienda, resultados, agradecimientos y selección adaptativa guardada. | 4B - Otros minijuegos. |

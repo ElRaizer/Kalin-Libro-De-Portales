@@ -20,7 +20,35 @@ La escena principal es `res://scenes/ui/main_menu/main_menu.tscn`. **Jugar** abr
 ### Prototipo de aldea libre
 
 Abre [Aldea libre](../scenes/features/village/aldea_libre.tscn) y ejecuta la escena con **F6**.
-La partida comienza en el tramo del porche. Haz clic en Peek' o en su fachada
+F6 abre la prueba 1. En **Puntos mágicos · Menú** se puede guardar y cambiar
+entre dos perfiles de prueba con archivos propios en `user://`
+(`kalin_glade_1.json` y `kalin_glade_2.json`). Ambos simulan el primer proyecto
+terminado y ofrecen diseños de ejemplo. Conservan los muebles y hechizos
+anteriores. Las semillas de prueba se retiran sin convertirlas en puntos.
+El audio se comparte entre perfiles.
+
+Al completar la historia, **Mi aventura → Usar mi partida** permite jugar
+con el progreso real. Las compras, puntos y diseños se comparten con el jardín.
+La ubicación y los muebles de la aldea libre permanecen en su propio espacio.
+No se transfieren recompensas desde los perfiles de prueba.
+
+En el mostrador cada tarjeta muestra la palabra, el objeto y su estado.
+Hay 9 palabras base y 5 atributos en tres pestañas. Una compra por palabra
+habilita todas sus combinaciones compatibles, incluso con compras futuras.
+En casa y jardín elige primero el objeto y después la variante. Las piezas
+se guardan por clave y se aceptan los cuatro índices numéricos anteriores.
+Para el proyecto inicial compra la mesa y el atributo fuerte y coloca la mesa fuerte.
+En el perfil 2 de prueba, **Probar catálogo completo** acredita el aprendizaje
+de las palabras pendientes para ensayar las compras sin tocar la aventura.
+
+Las compras, premios, estrellas, muebles, hora y entradas o salidas de edificios
+se guardan al cambiar. La posición y el reloj automático se actualizan cada
+15 segundos de exploración. Para probar el cierre usa **Guardar y salir** o la X.
+Detener el proceso desde el editor puede omitir el último tramo de caminata.
+Si falla la escritura, **Reintentar** guarda la visita en memoria antes de salir
+o cambiar de perfil. No se reanuda una práctica a medias.
+
+Una partida nueva comienza en el tramo del porche. Haz clic en Peek' o en su fachada
 para hablar. Los letreros del porche y del barrio permiten caminar a la ceiba, la tienda o las tres viviendas vecinas.
 Sigue el camino hacia la derecha para volver a la zona del prototipo inicial.
 
@@ -67,7 +95,7 @@ lo cierran. Consultar el mapa pausa el recorrido. Al cerrarlo, Kalin sigue
 la misma ruta salvo que elijas otro destino. Usa Tab y Enter o selecciona un edificio o la ceiba con el ratón.
 El viaje se hace a pie y puedes interrumpirlo con las teclas de movimiento.
 En cada región hay una estrella. Pulsa E cerca o haz clic en ella para
-leer la nota y marcarla en el mapa durante la sesión del prototipo.
+leer la nota y marcarla en el mapa en tu perfil.
 
 El botón de altavoz o la tecla **O** abre Sonido en la aldea y en interiores.
 **Esc**, la X o **O** cierran el panel y permiten continuar el recorrido.
@@ -79,7 +107,7 @@ menú principal sigue cambiando efectos y ambiente juntos.
 **Hora** o **H** abre el selector de luz exterior. El día manual es el valor
 inicial. El modo automático recorre día, atardecer, noche y amanecer en 12 minutos
 de juego. Los paneles, la edición y la práctica detienen el reloj. La elección
-se conserva durante la visita. Ajusta `cycle_seconds` en World/Atmosphere.
+se conserva por perfil. Ajusta `cycle_seconds` en World/Atmosphere.
 En depuración, **F3** muestra zona, FPS, tiempo de proceso, llamadas de dibujo,
 coordenadas y puntos pendientes de la ruta.
 
@@ -124,8 +152,35 @@ El [barrio sur](../scenes/features/village/neighborhood.tscn) enlaza con
 el porche y el patio a la altura de 1024 px. Baja por la abertura entre las
 albarradas o por el camino del portal. Balcony y Kitchen llevan a los encuentros
 con Miis y Kaax. Mueve también al animal al reubicar su fachada. ReturnSign
-permite volver a la ceiba. Peek', Miis, Kaax y el portal ofrecen Caminos Blancos.
-El botón **Menú** regresa al lugar de partida. Completar la práctica da 25 semillas.
+permite volver a la ceiba. Cada vecino invita al reto donde aparece. El nombre en maya
+identifica su ficha en `GameContent.VOCABULARY`. De ella se toman la traducción
+y el nivel. Edita `greeting` en Porch, Miis, Kaax o la casa correspondiente.
+La conversación permite jugar, explorar senderos o regresar a la ceiba. En el portal
+del santuario se elige entre las cuatro escenas de Caminos. Durante la visita,
+cada reto reparte 16 tableros sin reposición. Al empezar otra ronda evita
+repetir el último. Cada perfil guarda los tableros iniciados, incluso al salir antes de terminar.
+El anfitrión permanece al repetir. Para las demás plazas se excluye al trío
+anterior. Se da prioridad a los animales menos vistos y a las palabras con
+errores o apoyo reciente, dejando espacio entre repasos.
+El santuario deja libres las tres plazas.
+
+Ejecuta `python tools/build_village_paths.py` para regenerar los 64 trazados
+a partir de la semilla y los criterios del generador. Se excluyen los conjuntos
+de extremos de la campaña y se guarda una solución conjunta por tablero.
+`validate_free_walk` recorre las tres rutas de cada reto en Godot.
+Los niveles 3 y 4 ocultan obstáculos tras **Listo**. El cuarto también oculta
+los nombres y permite volver a consultar todo con **Ver pistas**.
+El botón **Menú** regresa al lugar de partida. Las respuestas conservan los
+premios de la campaña. Completar aporta 2 puntos, más 1 sin pistas de ruta y
+1 sin errores de vocabulario. Consultar la vista inicial es gratuito. Pedir una
+ruta o volver a ver pistas tras empezar consume la bonificación de ruta. El
+máximo en Caminos es 4, 4, 3, 2 y después 1. Todas las modalidades comparten
+el contador. Cada futura actividad diferente que llame a `GladeProgress.finish`
+recuperará un escalón. Salir antes conserva las respuestas y no añade bono.
+
+La tienda exige haber descubierto la palabra. Sin recuerdo escrito autónomo
+ni recompensa completa, ofrece un repaso gratuito de tres opciones.
+Acertar habilita la compra y no entrega puntos. Los diseños previos se conservan.
 
 ### Bosque, monte y orilla
 
@@ -156,8 +211,8 @@ prolongarse sobre la escena contigua.
 
 La [tienda](../scenes/features/village/store.tscn) comparte el suelo y la puerta
 con la casa. Entra por la fachada del pergamino, haz clic en el mostrador o pulsa
-**E** junto a él. La compra desbloquea el mueble para uso ilimitado durante la
-sesión. Cierra el catálogo y usa Salida para volver frente a la tienda.
+**E** junto a él. La compra desbloquea el mueble para uso ilimitado en ese
+perfil. Cierra el catálogo y usa Salida para volver frente a la tienda.
 El borde inferior del mostrador delimita el paso. Approach indica dónde se
 detiene Kalin. La tienda no muestra los muebles colocados en casa.
 

@@ -595,3 +595,25 @@ presentación si el destino se rechaza, conservando checkpoint y continuación.
 El cierre normal sólo se solicita tras un guardado correcto; un error mantiene
 la sesión abierta y el aviso de reintento. No se sobrescribe una partida rechazada
 por versión para permitir el cierre.
+
+### Aldea libre en F6
+
+`GladeProfiles` gestiona dos archivos de prueba mediante `SaveRepository`. Solo
+sustituye su `GameSession` después de validar y restaurar la candidata. Los perfiles de prueba
+se mantienen separados. La opción explícita Mi aventura usa directamente
+`GameManager.session` y su repositorio, sin copiar saldos entre archivos.
+`MagicEconomy` calcula precios y premios. `GameSession` posee los diseños y
+los puntos. `GladeProgress` conserva las rondas, los vecinos recientes, sus
+participaciones, las prácticas de la tienda y los contadores de bonificación.
+Los campos son opcionales para partidas antiguas. El orden de los 16 tableros
+por nivel identifica los índices de la ronda guardada. Al cambiar el catálogo,
+conservar esos índices o migrarlos. El controlador de la aldea recibe una sola
+señal de finalización por tablero, acredita el bono y guarda antes de presentar
+el resultado. El aprendizaje se registra por separado. Al cerrar, GameManager
+delega en `save_before_quit` si la escena posee un guardado independiente.
+Un error de escritura conserva la visita en memoria y bloquea el cierre normal.
+
+El campo opcional `glade` del esquema 9 usa `GladeProgress`. Al faltar, se crea
+una visita inicial. Los muebles usan casillas relativas a su parcela y los
+hallazgos tienen claves estables. Las posiciones se comprueban contra la escena
+al restaurar. El archivo no incluye rutas, diálogos ni premios pendientes.
