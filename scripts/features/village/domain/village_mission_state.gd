@@ -59,7 +59,8 @@ func restore(saved: Dictionary, items: Array[String], qualities: Array[String]) 
 		"quality": candidate.get("quality", ""),
 		"supported": candidate.get("supported") is not bool or candidate.supported,
 		"mistakes": _count(candidate.get("mistakes")),
-		"phase": "reconstruction" if phase is String and phase == "reconstruction" else "recall",
+		"phase":
+		phase if phase is String and phase in ["recognition", "reconstruction"] else "recall",
 		"attempt": attempt.snapshot()
 	}
 

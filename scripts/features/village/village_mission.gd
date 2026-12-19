@@ -10,6 +10,11 @@ class_name VillageMission
 var gathering_seen: bool = false
 @export var completion_objective: String = "¡Listo! Sigue hasta la salida →"
 var task_indices: Array[int] = []
+const ORDER = preload("res://scripts/features/village/house_order.gd")
+var order: ORDER
+const CONTEXT_TASK: int = 1
+const SEARCH_TASK: int = 2
+var _house_ready: bool = false
 var _mission: VillageMissionState = VillageMissionState.new()
 var _workbench_attempt: LearningAttempt = LearningAttempt.new()
 var met: Array[int]:
@@ -76,6 +81,7 @@ func _ready() -> void:
 	for index: int in range(tasks.size()):
 		tasks[index] = tasks[index].duplicate()
 	var key: String = GameManager.scene_key_for(self)
+	_house_ready = key == "world2_mission1"
 	var world: int = 2 if key == "world2_mission1" else (3 if key == "world3_mission1" else 4)
 	_combination_tasks = CombinationVariation.needs(
 		CombinationCatalog.stage(world), saved, 3, _seed, GameManager.session.learning_progress
@@ -106,7 +112,7 @@ func _ready() -> void:
 		var task: VillageTask = tasks[task_indices[index]]
 		var spot: ExplorationSpot = $Spots.get_node("Recipient%d" % index) as ExplorationSpot
 		spot.speaker = task.requester
-		spot.lines.assign([task.request])
+		spot.lines.assign([_request(index)])
 		spot.spot_texture = GameManager.get_visual_texture(task.requester)
 	var recipients: Array[ExplorationSpot] = []
 	for index: int in range(3):
@@ -236,7 +242,7 @@ func _recall_score(task: VillageTask) -> int:
 
 
 func _can_walk() -> bool:
-	return not gathering.visible and not mission_panel.visible and super._can_walk()
+	return not order and not gathering.visible and not mission_panel.visible and super._can_walk()
 
 
 func open_spot(spot: ExplorationSpot) -> void:
@@ -249,25 +255,75 @@ func open_spot(spot: ExplorationSpot) -> void:
 		_start_dialogue("Kalin", ["Todavía hay amigos esperando su encargo."], false)
 		return
 	var index: int = _recipient_index(spot)
+	if _can_share(index):
+		_open_order(index)
+		return
 	if index >= 0 and not carried.is_empty() and index not in delivered:
 		_deliver(index, spot)
 		return
 	if index >= 0:
 		if index not in delivered:
 			active_task = index
+			if _house_ready:
+				_update_counter()
 		spot.lines.assign(
-			[
-				(
-					tasks[task_indices[index]].success
-					if index in delivered
-					else tasks[task_indices[index]].request
-				)
-			]
+			[tasks[task_indices[index]].success if index in delivered else _request(index)]
 		)
+		if _house_ready and index != 0 and index not in met:
+			spot.lines.insert(0, tasks[task_indices[index]].purpose)
 		spot.set_meta(
 			"village_success", tasks[task_indices[index]].success if index in delivered else ""
 		)
 	super.open_spot(spot)
+
+
+const CONTEXT_CLUES: Dictionary = {
+	"mayak": "ponemos los platos",
+	"lak": "recipiente para servir",
+	"k'áan": "dormir y mecerme",
+	"k'áanche'": "sentarme",
+	"janal": "hambre"
+}
+
+
+func _highlight_request(index: int, color: String) -> String:
+	var message: String = _request(index)
+	if not _house_ready:
+		return message
+	var word: String = tasks[task_indices[index]].item
+	var clue: String = VocabularyCatalog.entry(word).spanish
+	if index == CONTEXT_TASK:
+		clue = CONTEXT_CLUES[word]
+	elif index == SEARCH_TASK:
+		clue = word
+	var start: int = message.findn(clue)
+	if start < 0:
+		return message
+	var selected: String = message.substr(start, clue.length())
+	return (
+		message.left(start)
+		+ "[color=%s][u]%s[/u][/color]" % [color, selected]
+		+ message.substr(start + clue.length())
+	)
+
+
+func _start_dialogue(speaker: String, lines: Array[String], surprised: bool) -> void:
+	if _house_ready and _active_spot and not lines.is_empty():
+		var index: int = _recipient_index(_active_spot)
+		if index >= 0 and lines[-1] == _request(index):
+			lines = lines.duplicate()
+			lines[-1] = _highlight_request(index, "#ffdb71")
+	super._start_dialogue(speaker, lines, surprised)
+
+
+func _request(index: int) -> String:
+	var task: VillageTask = tasks[task_indices[index]]
+	if _house_ready:
+		if index == SEARCH_TASK:
+			return "¿Me traes «%s» de la casa? ¡Vamos a buscarlo!" % task.item
+		if index == CONTEXT_TASK:
+			return ORDER.USES[task.item] + " Crea lo que falta en el taller."
+	return task.request
 
 
 func _recipient_index(spot: ExplorationSpot) -> int:
@@ -284,6 +340,8 @@ func _close_spot(spot: ExplorationSpot) -> void:
 		if index not in met:
 			met.append(index)
 		_update_counter()
+		if _can_share(index):
+			_open_order(index)
 		return
 	super._close_spot(spot)
 
@@ -296,6 +354,10 @@ func _open_workbench() -> void:
 			if index not in delivered:
 				active_task = index
 				break
+	if _can_share(active_task):
+		mission_panel.hide()
+		_open_order(active_task)
+		return
 	_viewed_task = active_task if active_task >= 0 and active_task not in delivered else -1
 	_has_target = false
 	mission_panel.show()
@@ -336,7 +398,7 @@ func _open_workbench() -> void:
 		recall.second.text = str(draft.get("quality", "")) if not task.quality.is_empty() else ""
 	_restoring_draft = false
 	$UI/MissionPanel/Title.text = "Para %s" % task.requester
-	$UI/MissionPanel/RequestHint.text = task.request
+	$UI/MissionPanel/RequestHint.text = _highlight_request(active_task, "#813a08")
 	feedback.text = (
 		"Crea el encargo y llévalo a su destinatario."
 		if carried.is_empty()
@@ -415,6 +477,56 @@ func _show_task_status(index: int) -> void:
 	GameManager.checkpoint(self)
 
 
+func _open_order(index: int) -> void:
+	if order or not _can_share(index):
+		return
+	guide.stop()
+	active_task = index
+	order = ORDER.new()
+	var state: Dictionary = GameManager.saved_scene_state("world2_level1")
+	order.assisted.connect(_order_assisted.bind(index))
+	order.closed.connect(_finish_order.bind(index), CONNECT_ONE_SHOT)
+	order.open_order($UI, tasks[task_indices[index]], state.get("room_layout", {}))
+	GameManager.checkpoint(self)
+
+
+func _order_assisted(missed: bool, index: int) -> void:
+	var key: String = str(index)
+	task_support[key] = true
+	if missed:
+		task_mistakes[key] = mini(1000, int(task_mistakes.get(key, 0)) + 1)
+	GameManager.checkpoint(self)
+
+
+func _finish_order(accepted: bool, index: int) -> void:
+	order = null
+	if accepted and _can_share(index):
+		var task: VillageTask = tasks[task_indices[index]]
+		carried = {
+			"item": task.item,
+			"quality": "",
+			"phase": "recognition",
+			"supported": task_support.get(str(index), false),
+			"mistakes": task_mistakes.get(str(index), 0)
+		}
+		drafts.erase(str(index))
+		_place_kalin($Spots/Workbench.position.x)
+		camera.reset_smoothing()
+		_update_carried()
+		_update_counter()
+		GameManager.checkpoint(self)
+
+
+func _can_share(index: int) -> bool:
+	return (
+		_house_ready
+		and index == SEARCH_TASK
+		and index in met
+		and index not in delivered
+		and carried.is_empty()
+	)
+
+
 func interaction_prompt(spot: ExplorationSpot) -> String:
 	var index: int = _recipient_index(spot)
 	if index < 0:
@@ -423,6 +535,8 @@ func interaction_prompt(spot: ExplorationSpot) -> String:
 		return "Hablar"
 	if index not in met:
 		return "Conocer encargo"
+	if _can_share(index):
+		return "Compartir de casa"
 	var task: VillageTask = tasks[task_indices[index]]
 	return (
 		"Entregar"
@@ -523,8 +637,9 @@ func _process(delta: float) -> void:
 		var lift: float = (
 			0.0 if get_node("/root/AccessibilityManager").reduced_motion else sin(_time * 2.8) * 4.0
 		)
-		var horizontal: float = 36.0 if anchor.x >= 0 else carried_art.size.x - 36.0
-		carried_art.position = anchor - Vector2(horizontal, 108) + Vector2(0, lift)
+		var grip: float = minf(54.0, absf(anchor.x) - 5.0)
+		var horizontal: float = grip if anchor.x >= 0 else carried_art.size.x - grip
+		carried_art.position = anchor - Vector2(horizontal, 81) + Vector2(0, lift)
 	var world_ui: bool = not gathering.visible and not mission_panel.visible
 	$UI/ObjectivePanel.visible = world_ui
 	$UI/VillageButton.visible = world_ui and not is_dialogue_open()
@@ -591,6 +706,7 @@ func _forge() -> void:
 		or active_task < 0
 		or active_task in delivered
 		or _viewed_task != active_task
+		or _can_share(active_task)
 		or not carried.is_empty()
 	):
 		return
@@ -668,7 +784,7 @@ func _deliver(index: int, spot: ExplorationSpot) -> void:
 			met.append(index)
 		active_task = index
 		AudioManager.play_sfx("error_suave")
-		_start_dialogue(task.requester, ["Ese encargo es diferente. " + task.request], false)
+		_start_dialogue(task.requester, ["Ese encargo es diferente. " + _request(index)], false)
 		GameManager.checkpoint(self)
 		return
 	var context: String = LearningContext.identify(
@@ -682,15 +798,23 @@ func _deliver(index: int, spot: ExplorationSpot) -> void:
 		context,
 		bool(carried.supported) or task_support.get(str(index), false),
 		int(carried.mistakes),
-		delivered_attempt.evidence(task.words())
+		delivered_attempt.evidence(task.words()),
+		carried.get("phase") != "recognition"
 	)
+	_confirm_delivery(index, task)
+
+
+func _confirm_delivery(index: int, task: VillageTask) -> void:
 	AudioManager.play_sfx("acierto")
 	delivered.append(index)
 	carried.clear()
 	_restore_deliveries(index)
 	_update_carried()
 	_update_counter()
-	_start_dialogue(task.requester, [task.success], false)
+	var thanks: String = task.success
+	if _house_ready:
+		thanks = "%s · %s\n%s" % [task.item, VocabularyCatalog.entry(task.item).spanish, thanks]
+	_start_dialogue(task.requester, [thanks], false)
 	GameManager.checkpoint(self)
 
 
@@ -744,11 +868,36 @@ func _update_carried() -> void:
 		carried_art.show_meaning(carried.item, carried.quality)
 
 
+func _house_hint() -> String:
+	if not _house_ready:
+		return ""
+	if not carried.is_empty():
+		for index: int in met:
+			if index not in delivered and tasks[task_indices[index]].item == carried.item:
+				return "Lleva el objeto a %s." % tasks[task_indices[index]].requester
+		return ""
+	if _can_share(active_task):
+		return "Vuelve con %s para entrar en casa." % tasks[task_indices[active_task]].requester
+	if active_task in met and active_task not in delivered:
+		return (
+			"En el taller, escribe en maya lo que falta."
+			if active_task == CONTEXT_TASK
+			else "Ve al taller y escribe el objeto en maya."
+		)
+	if delivered.size() < 3:
+		return "Elige a quién ayudar. Cada amigo tiene un reto distinto."
+	return ""
+
+
 func _update_counter() -> void:
 	if not is_instance_valid(counter_label):
 		return
 	counter_label.text = "Aportes a la plaza: %d / 3" % delivered.size()
 	_refresh_task_cards()
+	var hint: String = _house_hint()
+	if not hint.is_empty():
+		objective_label.text = hint
+		return
 	objective_label.text = (
 		completion_objective
 		if delivered.size() == 3
@@ -804,6 +953,8 @@ func _show_help() -> void:
 		guide.highlight(recall)
 	elif delivered.size() == 3:
 		_show_notice(completion_objective)
+	elif not _house_hint().is_empty():
+		_show_notice(_house_hint(), true)
 	else:
 		_show_notice("Habla con un amigo. Vuelve al taller y lleva su encargo.")
 
@@ -816,6 +967,11 @@ func _update_arrow() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if order:
+		if event.is_action_pressed("ui_cancel"):
+			order.cancel()
+			get_viewport().set_input_as_handled()
+		return
 	if mission_panel.visible:
 		if event.is_action_pressed("ui_cancel"):
 			_close_workbench()
@@ -825,6 +981,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func close_transient_ui() -> bool:
+	if order:
+		order.cancel()
+		return true
 	if gathering.visible:
 		gathering.close_gathering()
 		return true

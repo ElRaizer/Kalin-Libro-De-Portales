@@ -81,6 +81,7 @@ const OBJECTS := [
 	"board",
 	"memory",
 	"challenge_room",
+	"room_layout",
 	"practice",
 	"walk_target",
 	"neighbourhood"

@@ -178,6 +178,7 @@ func _run() -> void:
 	_check_deck()
 	await _check_neighbor_paths()
 	await _check_paths()
+	await _check_house()
 	if campaign != root.get_node("GameManager").session.snapshot():
 		failures.append("La prueba de aldea modificó la campaña")
 	await _check_adventure()
@@ -1135,3 +1136,89 @@ func _review_if_needed(word: String, page: int) -> void:
 		walk._review_answer(word, word, page)
 		if walk.points != balance or word not in walk.progress.reviewed:
 			failures.append("Repaso incorrecto para " + word)
+
+
+func _check_house() -> void:
+	var previous: int = walk.progress.completed
+	var balance: int = walk.points
+	walk._visit(1)
+	var box: VBoxContainer = walk.panel.get_child(0)
+	var start: Button = box.get_child(-2)
+	start.pressed.emit()
+	await process_frame
+	if walk.practice == null or not walk.practice.has_method("_current_object"):
+		failures.append("Falta La casa maya en el santuario")
+		return
+	walk.practice.get_node("UI/TopBar/BackBtn").pressed.emit()
+	await process_frame
+	if walk.practice != null or walk.points != balance or walk.progress.completed != previous:
+		failures.append("Cancelar la casa otorgó premios")
+	for index: int in [3, 7, 9, 17, 4]:
+		walk.hero.position = walk.places[index]
+		walk.camera.position = walk._camera_target()
+		walk._interact()
+		if index == 4:
+			await _capture("invitacion")
+		var chat: VBoxContainer = walk.panel.get_child(0)
+		var invite: Button = chat.get_child(3) as Button
+		if invite == null:
+			failures.append("Falta la invitación de casa")
+			return
+		invite.pressed.emit()
+		await process_frame
+		var game: Node = walk.practice
+		if game._current_object().animal != game.host:
+			failures.append("No empezó el anfitrión")
+		if index != 4:
+			game._on_menu_pressed()
+			await process_frame
+	var origin: Vector2 = walk.hero.position
+	var house: Node = walk.practice
+	var order: Array[int] = house.round_order.duplicate()
+	await _capture("casa_maya")
+	for turn: int in house.total_rounds:
+		if turn == house.objects.size():
+			await _capture("recuerda")
+		if house.mission_break.visible:
+			failures.append("Se abrió el paseo de campaña")
+		house._on_choice_pressed(house._current_object().maya)
+		house.next_button.pressed.emit()
+		await process_frame
+	await create_timer(0.8).timeout
+	await _capture("resultado_casa")
+	if (
+		not house.completion.visible
+		or walk.progress.completed != previous + 1
+		or walk.progress.pressure.paths != 3
+		or walk.bonus != 4
+	):
+		failures.append("La casa no recuperó el bono de Caminos")
+	var copy: GameSession = GameSession.new()
+	if (
+		not copy.restore(walk.profiles.repository.load_progress())
+		or copy.magic_points != walk.points
+		or copy.glade.completed != previous + 1
+	):
+		failures.append("No persistió la actividad")
+	house.completion.replay_pressed.emit()
+	await process_frame
+	await process_frame
+	if (
+		walk.practice.round_index != 0
+		or walk.practice.round_order == order
+		or walk.practice._current_object().animal != "Miis"
+	):
+		failures.append("La repetición no cambió el orden o perdió al vecino")
+	var again: Node = walk.practice
+	again._show_help()
+	again._on_choice_pressed(again.objects[again.round_order[1]].maya)
+	for turn: int in again.total_rounds:
+		again._on_choice_pressed(again._current_object().maya)
+		again.next_button.pressed.emit()
+		await process_frame
+	if walk.bonus != 2 or walk.progress.completed != previous + 2:
+		failures.append("Bono incorrecto al practicar con ayuda y un error")
+	again.completion.next_pressed.emit()
+	await process_frame
+	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
+		failures.append("La casa no regresó al vecino")

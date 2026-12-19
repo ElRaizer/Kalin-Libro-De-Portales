@@ -86,7 +86,10 @@ var brush: int = 0
 var panel: PanelContainer
 var status: Button
 var prompt: Button
-var practice: GridPathLevel
+const HOUSE: PackedScene = preload("res://scenes/worlds/world2/level2_construyendo_palabras.tscn")
+const HOUSE_CONTENT: ExerciseSet = preload("res://data/exercises/world2.tres")
+var practice: Node2D
+var house_order: Array[int] = []
 var elapsed: float = 0
 var places: Array[Vector2] = []
 
@@ -631,6 +634,8 @@ func _neighbor_chat(index: int) -> void:
 	row.add_child(face)
 	_text(row, house.get_meta("greeting"))
 	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
+	if HOUSE_CONTENT.has_house_request(title):
+		_button(chat, "Amueblar la casa", _play_house.bind(title))
 	var paths: HBoxContainer = HBoxContainer.new()
 	chat.add_child(paths)
 	_button(paths, "Explorar senderos", _neighbors).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -683,11 +688,12 @@ func _visit(index: int) -> void:
 			_build(true)
 			_save_visit()
 		1:
-			var shrine: VBoxContainer = _open("Caminos de la aldea")
+			var shrine: VBoxContainer = _open("Retos de la aldea")
 			for i: int in PATHS.size():
 				var option: Button = _button(shrine, PATH_NAMES[i], _play.bind(i + 1))
 				if i == 0:
 					option.grab_focus()
+			_button(shrine, "La casa maya", _play_house)
 			_button(shrine, "Volver", _close)
 		2:
 			_build(true, true)
@@ -936,46 +942,71 @@ func _answer(
 	clean = clean and mistakes == 0
 
 
-func _finish_paths() -> void:
-	bonus = progress.finish("paths", not practice.used_route_hint, clean)
+func _finish_practice(activity: String) -> void:
+	var house: bool = activity == "house"
+	var hint: bool = practice.used_hint if house else practice.used_route_hint
+	bonus = progress.finish(activity, not hint, clean)
 	profiles.session.magic_points += bonus
 	var saved: bool = _save_visit()
-	Celebration.results(
-		practice.completion_overlay, practice.practice_team, earned, bonus, points, saved
-	)
+	if house:
+		Celebration.house_results(
+			practice.completion, practice.objects, earned, bonus, points, saved
+		)
+	else:
+		Celebration.results(
+			practice.completion_overlay, practice.practice_team, earned, bonus, points, saved
+		)
+
+
+func _play_house(host: String = "") -> void:
+	var room_game: Node2D = HOUSE.instantiate()
+	room_game.host = host
+	room_game.previous_order = house_order
+	_start_practice(room_game, "house", "world2_level1", host, _play_house.bind(host))
+	house_order = room_game.round_order.duplicate()
 
 
 func _play(level: int = 1, host: String = "") -> void:
+	var paths: GridPathLevel = PATHS[level - 1].instantiate() as GridPathLevel
+	path_deck.history = progress
+	paths.practice_layout = path_deck.draw(level)
+	paths.practice_team = path_deck.team(PATHS, host, profiles.session)
+	paths.level_title = "Aldea · " + PATH_NAMES[level - 1]
+	paths.completion_next_text = "Volver a la aldea"
+	_start_practice(paths, "paths", "world1_level%d" % level, host, _play.bind(level, host))
+
+
+func _start_practice(
+	game: Node2D, activity: String, music: String, host: String, replay: Callable
+) -> void:
 	_close()
-	atmosphere.set_practice(true, level)
+	atmosphere.set_practice(true, music)
 	world.hide()
 	get_window().content_scale_aspect = original_aspect
 	camera.enabled = false
 	get_viewport().canvas_transform = Transform2D.IDENTITY
 	$Hud.hide()
-	practice = PATHS[level - 1].instantiate() as GridPathLevel
-	path_deck.history = progress
-	practice.practice_layout = path_deck.draw(level)
-	practice.practice_team = path_deck.team(PATHS, host, profiles.session)
+	practice = game
 	practice.free_practice = true
-	practice.level_title = "Aldea · " + PATH_NAMES[level - 1]
-	practice.completion_next_text = "Volver a la aldea"
 	earned = 0
 	bonus = 0
 	clean = true
-	practice.practice_finished.connect(_finish_paths, CONNECT_ONE_SHOT)
+	practice.practice_finished.connect(_finish_practice.bind(activity), CONNECT_ONE_SHOT)
 	practice.practice_answer.connect(_answer)
-	practice.practice_closed.connect(_return_from_paths.bind(host), CONNECT_ONE_SHOT)
+	practice.practice_closed.connect(
+		_return_from_practice.bind(host, replay, activity), CONNECT_ONE_SHOT
+	)
 	_save_visit()
 	add_child(practice)
 
 
-func _return_from_paths(completed: bool, repeat: bool, host: String) -> void:
-	var level: int = practice.level_number
+func _return_from_practice(
+	completed: bool, repeat: bool, host: String, replay: Callable, activity: String
+) -> void:
 	practice.queue_free()
 	practice = null
 	if repeat:
-		_play.call_deferred(level, host)
+		replay.call_deferred()
 		return
 	atmosphere.set_practice(false)
 	world.show()
@@ -992,7 +1023,7 @@ func _return_from_paths(completed: bool, repeat: bool, host: String) -> void:
 			if name_label == host:
 				target = _neighbor_sprite(index)
 				break
-		Celebration.welcome(ui, host, earned + bonus, target)
+		Celebration.welcome(ui, host, earned + bonus, target, activity)
 
 
 func _decorate(a: int) -> void:
@@ -1266,6 +1297,7 @@ func _failed_load(index: int) -> void:
 
 
 func _restore_profile() -> void:
+	house_order.clear()
 	save_timer = 0
 	notice.hide()
 	plots = world.plots()

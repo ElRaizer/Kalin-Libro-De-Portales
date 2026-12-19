@@ -99,11 +99,11 @@ func period() -> int:
 	return roundi(phase) % 4
 
 
-func set_practice(active: bool, level: int = 1) -> void:
+func set_practice(active: bool, music_key: String = "") -> void:
 	practice = active
 	zone = ""
 	if active:
-		AudioManager.apply_scene_key("world1_level%d" % level)
+		AudioManager.apply_scene_key(music_key)
 
 
 func _region(point: Vector2) -> String:

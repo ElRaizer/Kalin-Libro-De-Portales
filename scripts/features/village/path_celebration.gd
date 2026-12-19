@@ -48,6 +48,41 @@ static func results(
 	points: int,
 	saved: bool
 ) -> void:
+	var cards: Array[Dictionary] = []
+	for word: GridWordData in team:
+		cards.append({"maya": word.maya_word, "spanish": word.spanish_word, "sprite": word.sprite})
+	_present(overlay, cards, earned, bonus, points, saved, false)
+
+
+static func house_results(
+	overlay: CompletionOverlay,
+	objects: Array[ExerciseEntry],
+	earned: int,
+	bonus: int,
+	points: int,
+	saved: bool
+) -> void:
+	var cards: Array[Dictionary] = []
+	for item: ExerciseEntry in objects:
+		cards.append(
+			{
+				"maya": item.maya,
+				"spanish": Shelf.translation(item.maya),
+				"sprite": Shelf.texture(CombinationCatalog.key(item.maya))
+			}
+		)
+	_present(overlay, cards, earned, bonus, points, saved, true)
+
+
+static func _present(
+	overlay: CompletionOverlay,
+	team: Array[Dictionary],
+	earned: int,
+	bonus: int,
+	points: int,
+	saved: bool,
+	house: bool
+) -> void:
 	var center: CenterContainer = CenterContainer.new()
 	center.theme = preload("res://themes/kalin_theme.tres")
 	overlay.add_child(center)
@@ -56,7 +91,7 @@ static func results(
 	var box: VBoxContainer = VBoxContainer.new()
 	frame.add_child(box)
 	box.add_theme_constant_override("separation", 12)
-	_label(box, "¡Todos en casa!", 34, "ffdb83")
+	_label(box, "¡La casa está lista!" if house else "¡Todos en casa!", 34, "ffdb83")
 	var cards: HBoxContainer = HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 14)
 	box.add_child(cards)
@@ -65,7 +100,7 @@ static func results(
 		var column: VBoxContainer = VBoxContainer.new()
 		card.add_child(column)
 		var scene: TextureRect = TextureRect.new()
-		scene.texture = Shelf.FRAMES[i]
+		scene.texture = Shelf.FRAMES[i % Shelf.FRAMES.size()]
 		scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		scene.custom_minimum_size = Vector2(182, 128)
 		column.add_child(scene)
@@ -80,15 +115,17 @@ static func results(
 			hop.tween_interval(0.12 * i)
 			hop.tween_property(face, "position:y", -12.0, 0.17).set_trans(Tween.TRANS_SINE)
 			hop.tween_property(face, "position:y", 0.0, 0.2)
-		_label(column, team[i].maya_word, 26, "124940")
-		_label(column, team[i].spanish_word, 20, "72513b")
-	_label(box, "Palabras  +%d     ·     Caminos  +%d" % [earned, bonus], 22)
+		_label(column, team[i].maya, 26, "124940")
+		_label(column, team[i].spanish, 20, "72513b")
+	_label(
+		box, "Palabras  +%d     ·     %s  +%d" % [earned, "Casa" if house else "Caminos", bonus], 22
+	)
 	_label(box, "Saldo · %d puntos mágicos" % points, 28, "ffdb83")
 	if not saved:
 		_label(box, "Sin guardar · Reintenta al volver", 18)
 	var row: HBoxContainer = HBoxContainer.new()
 	box.add_child(row)
-	for action: String in ["Volver a la aldea", "Otro camino"]:
+	for action: String in ["Volver a la aldea", "Otra partida" if house else "Otro camino"]:
 		var button: Button = Button.new()
 		button.text = action
 		button.custom_minimum_size.y = 54
@@ -102,7 +139,9 @@ static func results(
 			button.pressed.connect(overlay.replay_pressed.emit)
 
 
-static func welcome(ui: Control, host: String, points: int, target: Sprite2D) -> void:
+static func welcome(
+	ui: Control, host: String, points: int, target: Sprite2D, activity: String
+) -> void:
 	if not AccessibilityManager.reduced_motion:
 		var glow: Tween = target.create_tween()
 		glow.tween_property(target, "self_modulate", Color(1.6, 1.4, 1.05), 0.25)
@@ -121,6 +160,8 @@ static func welcome(ui: Control, host: String, points: int, target: Sprite2D) ->
 	var message: String = (
 		"¡El santuario vuelve a brillar!" if host.is_empty() else host + " · " + THANKS[host]
 	)
+	if activity == "house" and not host.is_empty():
+		message = host + " · ¡Gracias por amueblar la casa!"
 	_label(bubble, message + "    +%d" % points, 22)
 	var fade: Tween = bubble.create_tween()
 	fade.tween_interval(2.8)
