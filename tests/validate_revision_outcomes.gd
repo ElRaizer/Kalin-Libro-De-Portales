@@ -66,6 +66,11 @@ func _exercise_views() -> void:
 				for key_id: String in CombinationCatalog.stage(3):
 					if key_id.ends_with("|"):
 						continue
+					scene.trial.compare(key_id.get_slice("|", 0), key_id.get_slice("|", 1))
+					_check(
+						scene.trial.trial.visible and scene.trial.trial.picture.texture != null,
+						"Vista previa de " + key_id
+					)
 					_check(scene.NEEDS.has(key_id), "Situación del Taller para " + key_id)
 				_check(
 					"[u]" in scene.target_badge.text, "Destacar la pista sin revelar la respuesta"
@@ -96,12 +101,45 @@ func _exercise_views() -> void:
 					"Acercar sin coste"
 				)
 				await _capture("hamaca_" + suffix)
+				scene._select_noun("lak")
+				scene._select_adjective("nojoch")
+				_check(scene.trial.pieces.size() == 3, "Tres frutas en el plato grande")
+				await _capture("frutas_" + suffix)
+				scene._select_adjective("mejen")
+				_check(scene.trial.pieces.size() == 1, "Retirar frutas al reducir el plato")
 				scene._select_noun("mayak")
 				scene._select_adjective("mejen")
 				_check(scene.feedback_label.text == "Solo cabe un plato", "Mesa pequeña")
 				scene._select_adjective("nojoch")
 				_check(scene.feedback_label.text == "Caben dos platos", "Ampliar la mesa")
 				await _capture("mesa_" + suffix)
+			else:
+				var before: int = manager.session.magic_points
+				for ingredient: String in ["ja'", "ja'as", "K'úum", "ich"]:
+					scene._select_food(ingredient)
+					_check(
+						(
+							scene.trial.visible
+							and not scene.trial.reset.visible
+							and scene.trial.trial.word == ingredient
+						),
+						"De la milpa al puesto " + ingredient
+					)
+				await _capture("milpa_" + suffix)
+				scene._select_modifier("ki'")
+				scene.trial.prepare.pressed.emit()
+				_check(scene.trial.plated and not scene.trial.original.visible, "Emplatar fruta")
+				await _capture("cocina_" + suffix)
+				scene._select_food("ja'as")
+				_check(
+					not scene.trial.plated and scene.trial.original.visible, "Rectificar alimento"
+				)
+				scene.trial.prepare.pressed.emit()
+				scene.trial.prepare.pressed.emit()
+				_check(
+					not scene.trial.plated and manager.session.magic_points == before,
+					"Retirar sin coste"
+				)
 			var selection: ExerciseEntry = scene._current_challenge()
 			if world == 3:
 				scene._select_noun(selection.noun)

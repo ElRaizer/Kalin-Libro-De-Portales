@@ -124,6 +124,13 @@ Con la hamaca, pulsa «Colgar» y luego «Separar» o «Acercar» para comparar
 su longitud con la distancia entre los árboles. Solo «Crear» confirma el intento.
 Los pedidos nuevos incluyen ambos retos. Se respetan las listas ya guardadas.
 
+El plato pequeño recibe una naranja y el grande tres. Las flores acompañan
+la cualidad de belleza y el aroma aparece sobre la comida deliciosa.
+En el mercado, seleccionar un alimento de la milpa muestra su origen y la
+porción. Con una cualidad válida, «Emplatar» permite revisar la presentación.
+«Retirar» vuelve a la comparación. Cambiar el ingrediente descarta el montaje.
+El ensayo es temporal y solo «Servir» evalúa el pedido.
+
 Probar con validate_revision_outcomes en las dos dimensiones de pantalla.
 
 ## Continuidad narrativa vigente
