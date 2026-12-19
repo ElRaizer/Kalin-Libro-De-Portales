@@ -1,5 +1,131 @@
 # Revisión de aventura, interacción y comodidad
 
+[Auditoría C0 y diseño jugable C1 de la campaña](campana_c0.md)
+
+## C2 · Tras las huellas
+
+La [orilla](../scenes/worlds/world1/exploracion1_orilla_isla.tscn) permite caminar con
+WASD, flechas o clic. Las huellas del palmar y la arena rodean la piedra. La concha
+es opcional. Al apartar el tronco, el viento acerca la hoja si sigue en la playa.
+Una partida lineal con el tronco abierto recupera la hoja pendiente al cargar.
+La salida sigue siendo el primer encuentro con los animales.
+
+El nodo Vegetacion contiene el terreno por capas, los caminos, las casas y la flora.
+Los rectángulos de paso bloqueado se editan en la raíz y siguen a Piedra e Islote.
+Conservar los nombres de Spots para reanudar partidas. El suelo anterior queda
+oculto como referencia de límites de cámara. Probar con validate_island_shore y
+validate_learning_flow en el ejecutor del proyecto.
+
+## C2.1 · Vida en la orilla
+
+El [ambiente de la playa](../scripts/worlds/world1/shore_life.gd) usa la cámara
+para separar islas, aves, reflejos y hojas cercanas. Ajustar depth en Life para
+cambiar la intensidad. El suelo, las dos rutas y los objetos interactivos
+conservan sus coordenadas. El cangrejo se refugia al acercarse y las mariposas
+se apartan. Ninguno cuenta para los descubrimientos. Examinar la concha produce
+un anillo visible. Las pisadas sobre arena dejan marcas que se borran.
+
+El mar sigue en el catálogo de audio. Wind y Birds pertenecen al bus Ambiente
+y se atenúan por distancia. Movimiento reducido detiene la brisa, la fauna y
+las capas adicionales. El modo de captura de validate_island_shore informa
+la media y el percentil 95 del tiempo entre fotogramas en reposo.
+
+## C3 · Ayudas en los caminos
+
+Las [pistas del tablero](../scripts/features/grid_paths/trail_clues.gd) se consultan
+antes de empezar a trazar, con clic o con el cursor y la tecla de aceptar.
+
+| Lugar | Acción del jugador | Resultado |
+|---|---|---|
+| Aldea | Tocar una casa | Un aro identifica al animal que busca esa casa. |
+| Bosque | Tocar una casilla libre | Deja una marca de planificación. Tocar de nuevo la elimina. La cuarta sustituye a la más antigua. |
+| Monte | Tocar el suelo después de Listo | Se abre una ventana en la niebla que incluye las cuatro casillas vecinas ortogonales. |
+| Costa | Tocar una casa después de Listo | Se lee el destino hasta elegir otra casa o empezar a trazar. |
+
+Las pistas son temporales. El guardado conserva los caminos y la variante.
+Al dejar una ruta en el bosque se comprueba si todavía existe una salida
+individual para cada animal pendiente. Esto puede detectar callejones sin
+salida, aunque no garantiza que todas las rutas restantes sean compatibles.
+
+Para la primera visita se eligen variantes con 2 giros en la solución de referencia
+del primer tablero, 15–16 en el bosque y 20–21 en el monte. La costa añade
+el puente. Son criterios de selección, nunca condiciones para aceptar el trazo.
+La repetición vuelve a usar el catálogo completo. Las variantes guardadas,
+los tableros de autor y las invitaciones de Aldea 2.0 conservan su propio flujo.
+Comprobar con validate_campaign_clues, validate_adventure y validate_replayability.
+
+## C4 · Prototipo de casa habitable
+
+Al acertar una palabra en Casa, tocar el objeto y después su destino o arrastrarlo.
+El clic atraviesa las partes transparentes y selecciona el dibujo visible más alto.
+El botón Mover selecciona un objeto. Cambiar recorre los disponibles. Con teclado,
+entrar en Mover, ajustar con flechas y confirmar con Intro. Escape o botón
+derecho cancela. Continuar conserva la última colocación confirmada. Se puede
+seguir con los ejercicios sin decorar. La vista de edición se oculta durante
+la escritura y no aparece en la práctica libre.
+
+Tras los cinco aciertos aparece la misma visita para todos. Kalin camina con
+flechas, WASD o clic en el suelo. Tocar un objeto permite repasar su nombre.
+Seguir abre la escritura con el mismo espacio de respuesta. Taller y Comida
+también continúan sin ofrecer paseos entre bloques. Se mantienen los encargos
+obligatorios en sus respectivas misiones.
+
+El [editor de muebles](../scripts/features/exercises/room_arranger.gd) reserva
+el acceso a la puerta y comprueba el apoyo de los objetos. El plato y la comida
+acompañan a la mesa hasta que se colocan por separado. El checkpoint opcional
+room_layout de world2_level1 asocia la palabra a un par de coordenadas locales
+confirmadas. Al cargar partidas sin él se usa el acomodo original.
+
+## C4.5 · Rincones para compartir
+
+En world2_mission1 hay tres encargos obligatorios que pueden atenderse en
+cualquier orden. La posición del vecino fija la modalidad aunque cambien los
+animales y las palabras. El primer vecino pide el objeto en español. El segundo
+describe una necesidad sin nombrar el objeto. En ambos casos hay que ir al
+taller, escribir en maya y transportar la creación.
+
+El tercero pide una palabra en maya. La casa se abre al terminar el primer
+diálogo. Si se cancela, basta volver a hablarle para entrar. Las pistas clave
+se subrayan en la petición y en el taller. Tocar el mueble o usar Cambiar y
+confirmar con Recoger. La selección solo ilumina el dibujo. Pista repite el
+pedido, explica la utilidad, reduce la búsqueda a dos objetos y finalmente
+traduce. Volver cancela. Al recoger, Kalin sale junto al taller y debe regresar
+al vecino. La distribución de la casa queda intacta.
+
+La partida conserva los encargos, las ayudas usadas, los errores y el objeto
+transportado. Salir durante la búsqueda permite reabrirla desde el exterior.
+La entrega de casa registra reconocimiento y uso sin premiar de nuevo ni
+acreditar escritura. Se respetan las entregas y los objetos que ya llevaba
+Kalin en partidas anteriores. Ver validate_room_arranger, validate_adventure
+y validate_revision_outcomes.
+
+## C5 · La mesa de Áak y el Taller
+
+Ejecutar historia6_objetos_a_la_medida.tscn. Tras la presentación de Áak se
+puede tocar el plato, arrastrarlo al tablero o usar Poner el plato. Los cuatro
+adjetivos cambian la mesa. Comparar el ancho disponible con el de los dos platos
+determina si caben. Solo se registra la elección cuando el segundo plato queda
+colocado. Se guarda la última cualidad y se respetan partidas ya resueltas.
+
+En level3_hechizos_adjetivos.tscn las tarjetas guiadas plantean una necesidad
+para cada combinación de mobiliario y comida del capítulo. Tras un error se
+muestra el objetivo directo. La escritura conserva su consigna original.
+Validar con validate_narrative_continuity y validate_revision_outcomes.
+
+## C5 y C6 · Ensayos en Taller y Comida
+
+Al combinar dos tarjetas, comparar el objeto original con la propuesta antes de
+crear o servir. Quitar cualidad conserva el sustantivo. Una mezcla fuera del
+catálogo pide probar otra. El ensayo no consulta la respuesta correcta, no
+registra evidencia y no otorga puntos. Se oculta al escribir o confirmar.
+En el Taller, combina una silla y una cualidad y pulsa «Probar peso».
+Cambia la cualidad con la calabaza encima para comparar la estabilidad.
+Con la hamaca, pulsa «Colgar» y luego «Separar» o «Acercar» para comparar
+su longitud con la distancia entre los árboles. Solo «Crear» confirma el intento.
+Los pedidos nuevos incluyen ambos retos. Se respetan las listas ya guardadas.
+
+Probar con validate_revision_outcomes en las dos dimensiones de pantalla.
+
 ## Continuidad narrativa vigente
 
 El portal lleva a Kalin desde su cuarto hasta una isla durante un huracán. Sólo

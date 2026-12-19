@@ -72,6 +72,13 @@ desarrollo. No sustituyas el acceso normal hasta verificar la compatibilidad.
       adjetivos, números y demás ejercicios de la campaña. Reutilizar sus escenas
       desde vecinos y portales sin repetir cinemáticas ni alterar la historia.
       Registrar cada juego probado y sus rutas de cancelación, repetición y éxito.
+  - [x] **4B.1** La casa maya (`world2_level1`). Reconocer y recordar objetos.
+  - [ ] **4B.2** Hechizos de adjetivos (`world3_level1`).
+  - [ ] **4B.3** Yo quiero (`world4_level1`). Peticiones y alimentos.
+  - [ ] **4B.4** Las piedras que cuentan (`world4_level2`).
+  - [ ] **4B.5** El portal de regreso (`world5_level1`). Aislar el cierre de historia.
+  - [ ] Revisar las tres misiones y los paseos por separado. El registro de niveles
+        actual no identifica un minijuego independiente de laberintos.
 - [ ] **4C · Amistad.** Alternar desafíos por vecino y desbloquear regalos exclusivos.
 - [ ] **5A · Decoración.** Casa, jardín y espacios públicos con selección fija,
       vista previa, mover, girar cuando proceda, duplicar, retirar, cancelar y
@@ -120,3 +127,4 @@ pendientes y próximo paso. Si hay un error, conserva la casilla abierta.
 | 2026-12-15 | 4A.2 | Los doce vecinos ofrecen su reto desde el diálogo. Al salir o terminar, Kalin vuelve junto al vecino. | 4A.3 - Variedad y dificultad. |
 | 2026-12-15 | 4A.3 | 64 tableros exclusivos, rotación de acompañantes y anfitrión fijo al repetir. | 4A.4 - Recompensas, aprendizaje y regreso. |
 | 2026-12-15 | 4A.4 | Bonos decrecientes, repaso en tienda, resultados, agradecimientos y selección adaptativa guardada. | 4B - Otros minijuegos. |
+| 2026-12-16 | 4B.1 | La casa maya desde el santuario y cinco vecinos. Cancelación, repetición, premios y regreso al origen. | 4B.2 - Hechizos de adjetivos. |

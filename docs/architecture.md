@@ -110,8 +110,8 @@ al aprender palabras o reanudar. `ExerciseProgress` valida índices, cobertura y
 modalidades únicas. Los recursos personalizados del Inspector conservan sus retos.
 
 El dominio expone los límites y contadores de modalidad del plan real. Las escenas
-presentan esos cambios mediante `MissionBreak`; el paseo opcional queda entre
-episodios y regresa a la ronda pendiente, sin añadir ejercicios al plan.
+presentan esos cambios mediante `MissionBreak`. Casa, Taller y Comida continúan
+a la ronda pendiente sin desvíos. Los encargos siguen en la ruta común.
 
 La navegación captura el origen antes de solicitar un cambio de escena y actualiza
 el destino de continuación sólo cuando el motor acepta la transición. El retorno

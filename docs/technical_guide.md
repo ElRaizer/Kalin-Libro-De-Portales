@@ -182,6 +182,18 @@ La tienda exige haber descubierto la palabra. Sin recuerdo escrito autónomo
 ni recompensa completa, ofrece un repaso gratuito de tres opciones.
 Acertar habilita la compra y no entrega puntos. Los diseños previos se conservan.
 
+### La casa maya en el santuario
+
+La segunda actividad reutiliza `level2_construyendo_palabras.tscn`. Cada entrada
+en `data/exercises/world2.tres` relaciona un objeto y su anfitrión. En el paseo
+libre esos vecinos ofrecen **Amueblar la casa**. Su petición abre el ejercicio
+y al repetir cambia el orden. La primera mitad usa tarjetas y la segunda
+permite escribir o pedir apoyo. En práctica se omiten el paseo intermedio, los
+puntos de control de historia y el acceso al libro de la campaña.
+El perfil recibe evidencia por respuesta. Completar la actividad reduce en uno
+el contador de repetición de Caminos y viceversa. Cancelar vuelve al origen
+con las respuestas registradas y sin bono de finalización.
+
 ### Bosque, monte y orilla
 
 El exterior ocupa 7680 × 3584 px. Las escenas usan coordenadas comunes con
