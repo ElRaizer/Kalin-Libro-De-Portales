@@ -135,6 +135,7 @@ func _ready() -> void:
 		return
 	trial = TRIAL.new()
 	trial.setup(feedback_label, _undo_quality)
+	trial.enable_kitchen()
 	_setup_drop_slots()
 	header.menu_pressed.connect(_on_menu_pressed)
 	header.book_pressed.connect(_on_book_pressed)
@@ -473,7 +474,10 @@ func _celebrate_selection(slot: Control) -> void:
 		)
 	)
 	PHRASE_BUILDER.celebrate(slot, feedback_label, message, _feedback_color)
-	trial.compare(selected_food, selected_modifier)
+	if slot == food_slot and selected_modifier.is_empty():
+		trial.from_field(selected_food)
+	else:
+		trial.compare(selected_food, selected_modifier)
 	GameManager.checkpoint(self)
 	if round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
 		_show_help()
