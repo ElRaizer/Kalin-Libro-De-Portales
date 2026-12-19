@@ -45,17 +45,17 @@ actors = Array[String](["Peek'", "Áak"])
 script = ExtResource("2_beat")
 kind = 3
 speaker = "Áak"
-text = "Una mesa grande: nojoch. Busquemos esa palabra en tu libro."
+text = "¿Qué palabra le dará más espacio a la mesa? Prueba un hechizo y coloca el segundo plato."
 actors = Array[String](["Peek'", "Áak"])
 target_word = "nojoch"
-options = Array[String](["mejen", "nojoch", "ki'", "Jats'uts"])
+options = Array[String](["mejen", "nojoch", "chich", "Jats'uts"])
 reveal_phrase = "mayak · nojoch"
 reveal_translation = "Mesa grande."
 
 [sub_resource type="Resource" id="Beat_9"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
-text = "La mesa creció. Áak acercó otro plato: ahora había sitio para compartir. mayak · nojoch."
+text = "La mesa creció. Kalin acercó otro plato: ahora había sitio para compartir. mayak · nojoch."
 actors = Array[String](["Áak", "K'éek'en", "Kéej", "Miis"])
 visual_scene = "tamano"
 visual_solved = true

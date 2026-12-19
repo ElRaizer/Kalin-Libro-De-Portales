@@ -14,6 +14,8 @@ var actor_buttons: Dictionary[String, Button] = {}
 var met_words: Array[String] = []
 var known_words: Array[String] = []
 var attempt: LearningAttempt = LearningAttempt.new()
+const TABLE_TRIAL = preload("res://scripts/features/story/table_trial.gd")
+var table_trial: TABLE_TRIAL
 var resolved: bool = false
 var actors_root: Control
 var choices_box: GridContainer
@@ -77,6 +79,10 @@ func restore_session(state: Dictionary) -> void:
 
 
 func begin(beat: StoryBeat, index: int, seed_value: int, scene_key: String) -> void:
+	if table_trial:
+		table_trial.hide()
+		table_trial.queue_free()
+		table_trial = null
 	_beat = beat
 	_index = index
 	_layout_seed = seed_value
@@ -94,6 +100,11 @@ func begin(beat: StoryBeat, index: int, seed_value: int, scene_key: String) -> v
 		StoryBeat.Kind.ELEGIR:
 			_set_hint("Elige la palabra correcta.", COLOR_HINT)
 			_build_choices(beat.options)
+			if scene_key == "world2_story1" and beat.target_word == "nojoch":
+				table_trial = TABLE_TRIAL.new()
+				table_trial.setup(choices_box)
+				table_trial.place.pressed.connect(_try_plate)
+				_set_hint("Prueba una palabra o intenta colocar el plato.", COLOR_HINT)
 	refresh()
 
 
@@ -351,6 +362,8 @@ func debug_answer() -> void:
 	var beat: StoryBeat = current_beat()
 	if beat.kind == StoryBeat.Kind.ELEGIR:
 		press_choice(beat.target_word, choice_for_word(beat.target_word))
+		if table_trial:
+			_try_plate()
 	elif beat.kind == StoryBeat.Kind.ADIVINAR:
 		press_actor(beat.target_word)
 	else:
@@ -381,6 +394,14 @@ func press_choice(word: String, button: Button) -> void:
 	):
 		return
 	if word not in beat.options or str(button.get_meta("word", "")) != word:
+		return
+	if table_trial and not table_trial.placed and not _restoring:
+		table_trial.preview(word)
+		var meaning: String = VocabularyCatalog.entry(word).spanish
+		button.text = "%s\n%s" % [word, meaning]
+		_set_hint("%s · %s. ¿Cabe el segundo plato?" % [word, meaning], COLOR_HINT)
+		table_trial.place.grab_focus()
+		checkpoint_requested.emit()
 		return
 	speaker_requested.emit(beat.speaker)
 	if word != beat.target_word:
@@ -416,6 +437,17 @@ func press_choice(word: String, button: Button) -> void:
 	_show_bubble(phrase, translation, COLOR_SUCCESS)
 	_set_hint("¡Muy bien, %s!  ▶ Continuar" % word, COLOR_HINT)
 	_resolve_interaction()
+
+
+func _try_plate() -> void:
+	if not table_trial or resolved or _navigation_locked or get_tree().paused:
+		return
+	if not table_trial.fits or table_trial.quality != _beat.target_word:
+		_set_hint("Falta espacio. Prueba otra palabra para agrandar la mesa.", COLOR_HINT)
+		(choices_box.get_child(0) as Button).grab_focus()
+		return
+	table_trial.serve(true)
+	press_choice(_beat.target_word, choice_for_word(_beat.target_word))
 
 
 func _resolve_interaction() -> void:
@@ -594,16 +626,27 @@ func apply_comfort_settings() -> void:
 
 
 func snapshot() -> Dictionary:
-	return {
+	var saved: Dictionary = {
 		"known": known_words.duplicate(),
 		"met": met_words.duplicate(),
 		"resolved": resolved,
 		"attempt": attempt.snapshot()
 	}
+	if table_trial:
+		saved["table_quality"] = table_trial.quality
+	return saved
 
 
 func restore_beat(state: Dictionary) -> void:
 	_restoring = true
+	if table_trial:
+		var draft: Variant = state.get("table_quality")
+		if state.get("resolved") == true:
+			table_trial.preview(_beat.target_word)
+			table_trial.serve(false)
+		elif draft is String and draft in _beat.options:
+			table_trial.preview(draft)
+			_set_hint("%s · ¿Cabe el segundo plato?" % draft, COLOR_HINT)
 	var met: Variant = state.get("met", [])
 	if _beat.kind == StoryBeat.Kind.CONOCER and met is Array:
 		for word: Variant in met:

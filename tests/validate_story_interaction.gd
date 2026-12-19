@@ -167,6 +167,8 @@ func _run() -> void:
 						story.interaction.choice_for_word(beat.target_word) as Button
 					)
 					answer.pressed.emit()
+					if story.interaction.table_trial:
+						story.interaction.table_trial.place.pressed.emit()
 					_assert_ignored(story, context + ", tras responder la pregunta")
 			if index + 1 < story.beats.size():
 				story._next_beat()

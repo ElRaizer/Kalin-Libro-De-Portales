@@ -198,7 +198,10 @@ func _show_beat(beat: StoryBeat) -> void:
 		"" if beat.visual_scene == "ninguna" else beat.visual_scene, beat.visual_solved
 	)
 	_animator.present_page(beat.page_motion, beat.page_word)
-	actors_root.visible = beat.visual_scene == "ninguna" or beat.visual_scene.is_empty()
+	actors_root.visible = (
+		interaction.table_trial == null
+		and (beat.visual_scene == "ninguna" or beat.visual_scene.is_empty())
+	)
 	speaker_label.text = _speaker_name(beat.speaker)
 	speaker_label.visible = speaker_label.text != ""
 	_reveal_text(beat.text)
