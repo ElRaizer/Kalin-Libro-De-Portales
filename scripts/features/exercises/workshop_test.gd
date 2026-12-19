@@ -76,6 +76,7 @@ func offer(noun: String, modifier: String) -> void:
 	clear()
 	if (
 		noun not in [CHAIR, HAMMOCK]
+		or (noun == HAMMOCK and modifier not in ["mejen", "nojoch"])
 		or not CombinationCatalog.allowed(CombinationCatalog.key(noun, modifier), false)
 	):
 		return
