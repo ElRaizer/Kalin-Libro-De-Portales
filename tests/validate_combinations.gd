@@ -77,6 +77,11 @@ func _plans() -> void:
 			)
 			if session.is_empty():
 				continue
+			if world == 3:
+				_check(
+					"k'áan|mejen" in session.ids and "k'áanche'|chich" in session.ids,
+					"Ambas pruebas del taller"
+				)
 			fingerprints[str(session.ids)] = true
 			var nouns: Dictionary = {}
 			var qualities: Dictionary = {}

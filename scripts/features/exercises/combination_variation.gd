@@ -51,7 +51,11 @@ static func exercises(
 			var extras: Array = pool.filter(
 				func(id: String): return id not in ids and not id.ends_with("|")
 			)
-			ids.append(extras[ReplayVariation.order(extras.size(), seed_value + 991)[0]])
+			var hammock: String = "k'áan|mejen"
+			if hammock in extras:
+				ids.append(hammock)
+			else:
+				ids.append(extras[ReplayVariation.order(extras.size(), seed_value + 991)[0]])
 		else:
 			ids.append("ja'|")
 			var solids: Array[int] = ReplayVariation.order(3, seed_value + 173)
@@ -89,8 +93,13 @@ static func exercises(
 			else:
 				for id: String in pool:
 					if id not in ids and not id.ends_with("|"):
-						ids[5] = id
-						break
+						if ids[5] == "k'áan|mejen":
+							if id.ends_with("|Jats'uts"):
+								ids[2] = id
+								break
+						else:
+							ids[5] = id
+							break
 	var animals: Array[String] = restore_keys(
 		saved.get("combination_animals"), ids.size(), _animals()
 	)

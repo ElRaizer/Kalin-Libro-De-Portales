@@ -103,7 +103,7 @@ var _practice_fallback: bool:
 @onready var animal_sprite: TextureRect = $UI/RequestPanel/Content/AnimalSprite
 @onready var animal_name: Label = $UI/RequestPanel/Content/AnimalName
 @onready var request_label: Label = $UI/RequestPanel/Content/RequestLabel
-@onready var target_badge: Label = $UI/RequestPanel/Content/TargetBadge
+@onready var target_badge: RichTextLabel = $UI/RequestPanel/Content/TargetBadge
 @onready var phase_label: Label = $UI/RequestPanel/Content/PhaseLabel
 @onready var noun_slot: Label = $UI/SpellPanel/Content/Sentence/NounSlot
 @onready var adjective_slot: Label = $UI/SpellPanel/Content/Sentence/AdjectiveSlot
@@ -119,6 +119,29 @@ var _practice_fallback: bool:
 @onready var magic_label: Label = $UI/TopBar/Bar/MagicLabel
 @onready var libro: CanvasLayer = $LibroHechizos
 
+const NEEDS: Dictionary = {
+	"mayak|mejen": "Una mesa para mi rincón. Hay [color=#813a08][u]poco espacio[/u][/color].",
+	"mayak|nojoch": "Una mesa donde quepan [color=#813a08][u]dos platos[/u][/color].",
+	"mayak|chich": "Una mesa que [color=#813a08][u]aguante mucho peso[/u][/color].",
+	"mayak|Jats'uts": "Quiero [color=#813a08][u]adornar[/u][/color] la mesa para la fiesta.",
+	"k'áanche'|mejen": "Una silla para alguien [color=#813a08][u]muy pequeñito[/u][/color].",
+	"k'áanche'|nojoch": "Una silla [color=#813a08][u]amplia[/u][/color] para mi amigo gigante.",
+	"k'áanche'|chich": "Mi silla se tambalea. ¿Puedes [color=#813a08][u]reforzarla[/u][/color]?",
+	"k'áanche'|Jats'uts": "Una silla [color=#813a08][u]con adornos[/u][/color] para la fiesta.",
+	"k'áan|mejen": "Una hamaca para dos árboles [color=#813a08][u]muy juntos[/u][/color].",
+	"k'áan|nojoch": "Una hamaca [color=#813a08][u]amplia[/u][/color] para descansar juntos.",
+	"k'áan|chich": "Una hamaca que [color=#813a08][u]aguante mucho peso[/u][/color].",
+	"k'áan|Jats'uts": "Una hamaca [color=#813a08][u]adornada[/u][/color] para el jardín.",
+	"lak|mejen": "Un plato para un bocado [color=#813a08][u]diminuto[/u][/color].",
+	"lak|nojoch": "Un plato donde quepa [color=#813a08][u]toda la fruta[/u][/color].",
+	"lak|Jats'uts": "Un plato [color=#813a08][u]con adornos[/u][/color] para la fiesta.",
+	"janal|ki'": "Quiero que la comida tenga un [color=#813a08][u]sabor delicioso[/u][/color]."
+}
+const WORKSHOP_TEST = preload("res://scripts/features/exercises/workshop_test.gd")
+var experiment: WORKSHOP_TEST
+const TRIAL = preload("res://scripts/features/exercises/spell_trial.gd")
+var trial: TRIAL
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -128,6 +151,10 @@ func _ready() -> void:
 	if not issues.is_empty():
 		push_error("Configuración incompleta: " + "; ".join(issues))
 		return
+	trial = TRIAL.new()
+	trial.setup(feedback_label, _undo_quality)
+	experiment = WORKSHOP_TEST.new()
+	experiment.setup(trial.comparison, feedback_label)
 	_setup_drop_slots()
 	_build_choice_buttons()
 	_configure_keyboard_navigation()
@@ -229,6 +256,8 @@ func _show_round() -> void:
 	_help_stage = 0
 	selected_noun = ""
 	selected_adjective = ""
+	experiment.clear()
+	trial.clear()
 	result_art.hide()
 	PHRASE_BUILDER.clear_mark(noun_slot)
 	PHRASE_BUILDER.clear_mark(adjective_slot)
@@ -247,6 +276,9 @@ func _show_round() -> void:
 	)
 	request_label.text = "Ayuda a %s" % challenge.animal
 	target_badge.text = "Necesito:\n" + challenge.translation
+	if guided and content.allows_combinations(3):
+		var key: String = CombinationCatalog.key(challenge.noun, challenge.adjective)
+		target_badge.text = NEEDS.get(key, target_badge.text)
 	instruction_label.text = ""
 	translation_label.text = ""
 	_update_slots()
@@ -313,8 +345,6 @@ func _show_block() -> void:
 			recent.adjective,
 			recent.animal
 		)
-		if _is_guided_phase():
-			mission_break.offer_walk("world3_explore1", "world3_level1")
 
 
 func _refresh_step() -> void:
@@ -382,7 +412,14 @@ func _select_adjective(word: String) -> void:
 	_celebrate_selection(adjective_slot)
 
 
+func _undo_quality() -> void:
+	if trial.visible and not _resolving and not recall.visible:
+		_select_adjective("")
+		PHRASE_BUILDER.focus_first_visible(adjective_grid)
+
+
 func _celebrate_selection(slot: Control) -> void:
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	PHRASE_BUILDER.clear_mark(slot)
@@ -392,6 +429,8 @@ func _celebrate_selection(slot: Control) -> void:
 		"Elige cómo es." if selected_adjective.is_empty() else "¡Crea el objeto!",
 		_feedback_color
 	)
+	trial.compare(selected_noun, selected_adjective)
+	experiment.offer(selected_noun, selected_adjective)
 	GameManager.checkpoint(self)
 	if round_index == 0 and "phrases" not in GameManager.session.tutorials_seen:
 		_show_help()
@@ -454,9 +493,13 @@ func _on_cast_pressed() -> void:
 
 
 func _show_incorrect_feedback(challenge: ExerciseEntry) -> void:
+	if _is_guided_phase():
+		target_badge.text = "Necesito:\n" + challenge.translation
 	AudioManager.play_sfx("error_suave")
 	_exercise.miss()
 	guide.stop()
+	experiment.clear()
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	CharacterReaction.play(animal_sprite, false)
@@ -536,6 +579,8 @@ func _on_replay_pressed() -> void:
 
 
 func _render_success(animate: bool) -> void:
+	experiment.clear()
+	trial.clear()
 	_exercise.resolve()
 	var result: ExerciseEntry = _current_challenge()
 	ExerciseRecallFlow.expand_for_recall(choices_panel, spell_panel, recall, true)
