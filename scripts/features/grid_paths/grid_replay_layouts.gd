@@ -93,7 +93,27 @@ static func configure(board: GridBoard, level: int, state: Dictionary, seed_valu
 	if chosen < 0:
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = seed_value
-		chosen = ReplayVariation.pick(source.variants.size(), rng, previous)
+		# La primera visita introduce un giro, luego un desvío y después memoria.
+		# Repetir conserva el catálogo completo, incluidas las rutas más exigentes.
+		var candidates: Array[int] = []
+		if previous < 0 and not state.has("board") and not state.has("previous_variation"):
+			for index: int in source.variants.size():
+				var turns: int = int(
+					source.variants[index].metrics.turns.reduce(
+						func(a: int, b: int) -> int: return a + b, 0
+					)
+				)
+				if (
+					(level == 1 and turns == 2)
+					or (level == 2 and turns in [15, 16])
+					or (level == 3 and turns in [20, 21])
+				):
+					candidates.append(index)
+		chosen = (
+			ReplayVariation.pick(source.variants.size(), rng, previous)
+			if candidates.is_empty()
+			else candidates[rng.randi_range(0, candidates.size() - 1)]
+		)
 	var layout: Dictionary = source.variants[chosen]
 	if not has_solution(layout, board.columns, board.rows):
 		return ""

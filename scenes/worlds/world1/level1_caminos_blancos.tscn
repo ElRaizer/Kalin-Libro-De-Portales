@@ -127,8 +127,8 @@ script = ExtResource("2_script")
 next_scene_key = "world1_story2"
 level_title = "Mundo 1 · Nivel 1 — Sak Beh (Animales)"
 completion_title = "¡Mundo 1 · Nivel 1 completado!"
-completion_summary = "Conectaste a Peek', Miis y Kaax con sus casas."
-default_instruction = "Une cada animal con su casa."
+completion_summary = "Peek', Miis y Kaax llegaron. ¡Hay huellas en el bosque!"
+default_instruction = "Une cada pareja. Toca una casa para ver a su amigo."
 selection_instruction = "Arrastra desde \"%s\" hasta su casa \"%s\"."
 
 [node name="Background" parent="." index="0"]

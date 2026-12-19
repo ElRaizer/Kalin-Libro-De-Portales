@@ -17,6 +17,7 @@ const BRIDGE_ART: Texture2D = preload("res://Arte/tiles/tile_bridge.svg")
 signal word_selected(word: GridWordData)
 signal word_connected(word: GridWordData, word_index: int)
 signal path_reset(word: GridWordData, word_index: int)
+signal cell_inspected(cell: Vector2i)
 signal drawing_stopped
 signal invalid_move(reason: String, cell: Vector2i)
 ## El jugador alarga o recorta el camino que está dibujando (para el sonido).
@@ -529,6 +530,8 @@ func set_keyboard_visual_visible(value: bool) -> void:
 func _handle_press(cell: Vector2i) -> void:
 	if not is_valid_cell(cell):
 		return
+	if not drawing and grid_state[cell.y][cell.x] in [Cell.EMPTY, Cell.OBSTACLE, Cell.DESTINATION]:
+		cell_inspected.emit(cell)
 	match grid_state[cell.y][cell.x]:
 		Cell.WORD:
 			var index: int = tile_owner[cell]

@@ -14,6 +14,9 @@ signal practice_answer(
 signal practice_finished
 signal practice_closed(completed: bool, repeat: bool)
 
+const TRAIL_CLUES = preload("res://scripts/features/grid_paths/trail_clues.gd")
+var trail_clues: TRAIL_CLUES
+var _cue_seen: bool = false
 var used_route_hint: bool = false
 var free_practice: bool = false
 var practice_layout: Dictionary = {}
@@ -82,6 +85,8 @@ func _ready() -> void:
 	recall.hide()
 	dialogue.visible = false
 	level_header.set_title(level_title)
+	if free_practice:
+		default_instruction = "Une cada pareja. Puedes rehacer un camino desde su animal."
 	_set_default_instruction()
 	_set_mouse_passthrough(dialogue)
 	dialogue.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -153,6 +158,11 @@ func _ready() -> void:
 	mission_progress.update_progress(
 		grid_board.connected.size(), grid_board.words.size(), "Lleva a tus amigos a casa"
 	)
+	if not free_practice:
+		trail_clues = TRAIL_CLUES.new()
+		grid_board.add_child(trail_clues)
+		trail_clues.setup(grid_board, level_number)
+		grid_board.cell_inspected.connect(func(_cell: Vector2i) -> void: guide.stop())
 	var pending_word: int = clampi(
 		int(state.get("dialogue_word", -1)), -1, grid_board.words.size() - 1
 	)
@@ -174,7 +184,9 @@ func _ready() -> void:
 		call_deferred("_show_word_dialogue", grid_board.words[pending_word], pending_word)
 	elif grid_board.is_completed():
 		call_deferred("_on_level_complete")
-	elif not free_practice:
+	elif level_number == 2 and not free_practice:
+		call_deferred("_show_clue_gesture")
+	elif not free_practice and level_number != 2 and grid_board.connected.is_empty():
 		call_deferred("_show_help")
 
 
@@ -363,6 +375,8 @@ func _close_dialogue() -> void:
 	elif not _completing:
 		grid_board.set_interaction_enabled(true)
 		_set_default_instruction()
+		if level_number == 1:
+			_show_clue_gesture()
 	_save_progress()
 
 
@@ -419,7 +433,60 @@ func _on_replay_pressed() -> void:
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 
+func _show_clue_gesture() -> void:
+	if (
+		not trail_clues
+		or _cue_seen
+		or not grid_board.input_enabled
+		or grid_board.drawing
+		or _dialogue_open
+	):
+		return
+	var target: Vector2i = Vector2i(-1, -1)
+	if level_number in [1, 4]:
+		for index: int in grid_board.words.size():
+			if index not in grid_board.connected:
+				target = grid_board.words[index].destination_cell
+				break
+	else:
+		var center: Vector2i = Vector2i(grid_board.columns, grid_board.rows) / 2
+		for cell: Vector2i in grid_board.tile_rects:
+			if grid_board.grid_state[cell.y][cell.x] != GridBoard.Cell.EMPTY:
+				continue
+			if level_number == 3 and not _near_rock(cell):
+				continue
+			if (
+				target.x < 0
+				or cell.distance_squared_to(center) < target.distance_squared_to(center)
+			):
+				target = cell
+	if target.x < 0:
+		return
+	_cue_seen = true
+	guide.click_world(
+		grid_board,
+		grid_board.cell_to_local_position(target) + Vector2.ONE * grid_board.tile_size * 0.5
+	)
+
+
+func _near_rock(cell: Vector2i) -> bool:
+	for rock: Vector2i in grid_board.obstacles:
+		if cell.distance_squared_to(rock) == 1:
+			return true
+	return false
+
+
 func _set_default_instruction() -> void:
+	if level_number == 2 and not free_practice and grid_board.input_enabled:
+		for index: int in grid_board.words.size():
+			if index not in grid_board.connected and grid_board.get_hint_path(index, 1).is_empty():
+				_set_instr(
+					(
+						"Sin paso para %s. Retoca una ruta."
+						% grid_board.words[index].spanish_word.to_lower()
+					)
+				)
+				return
 	_set_instr(default_instruction)
 
 
