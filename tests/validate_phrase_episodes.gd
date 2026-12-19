@@ -18,7 +18,7 @@ func _run() -> void:
 	for world: int in [3, 4]:
 		await _complete_episodes(world)
 		await _supported_recall(world)
-		await _breaks_and_walk(world)
+		await _episode_breaks(world)
 	await process_frame
 	if failures.is_empty():
 		print(
@@ -309,7 +309,7 @@ func _supported_recall(world: int) -> void:
 		)
 
 
-func _breaks_and_walk(world: int) -> void:
+func _episode_breaks(world: int) -> void:
 	var key: String = "world%d_level1" % world
 	for compact: bool in [false, true]:
 		root.size = Vector2i(640, 360) if compact else Vector2i(1280, 720)
@@ -339,33 +339,19 @@ func _breaks_and_walk(world: int) -> void:
 			await _capture(
 				"episodio_%d_%d_%s" % [world, index, "compacto" if compact else "escritorio"]
 			)
-			if index == 6:
-				_check(
-					scene.mission_break.get_node("WalkButton").visible,
-					"El paseo sigue siendo opcional"
-				)
-				var saved: Dictionary = scene.get_checkpoint_state()
-				scene.mission_break.get_node("WalkButton").pressed.emit()
-				await scene_changed
-				await process_frame
-				_check(
-					current_scene.next_scene_key == key, "El paseo conserva su destino de retorno"
-				)
-				manager.go_to_scene(key)
-				await scene_changed
-				await process_frame
-				_check(
-					(
-						current_scene.round_plan == saved.plan
-						and current_scene.round_index == index
-						and not current_scene.mission_break.visible
-					),
-					"Volver del paseo conserva el plan sin añadir rondas ni repetir la pausa"
-				)
-				scene = current_scene
-			if scene.mission_break.visible:
-				scene.mission_break.continue_button.pressed.emit()
+			_check(not scene.mission_break.has_node("WalkButton"), "Pausa sin desvíos opcionales")
+			var saved: Dictionary = scene.get_checkpoint_state()
+			scene.mission_break.continue_button.pressed.emit()
 			await process_frame
+			_check(
+				(
+					current_scene == scene
+					and scene.round_plan == saved.plan
+					and scene.round_index == index
+					and not scene.mission_break.visible
+				),
+				"Continuar conserva el plan y la ronda"
+			)
 			await _capture(
 				"modalidad_%d_%d_%s" % [world, index, "compacto" if compact else "escritorio"]
 			)

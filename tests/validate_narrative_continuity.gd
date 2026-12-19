@@ -203,7 +203,51 @@ func _cinematic_reading() -> void:
 
 
 func _shared_table_resume() -> void:
-	var story: Node = await _scene("world2_story1", {"beat": 5})
+	var story: Node = await _scene("world2_story1", {"beat": 4})
+	story._complete_text()
+	var trial: Control = story.interaction.table_trial
+	var balance: int = manager.session.magic_points
+	trial.place.pressed.emit()
+	_check(not story.can_continue(), "Probar el plato antes de transformar")
+	for word: String in ["mejen", "chich", "Jats'uts"]:
+		story.interaction.choice_for_word(word).pressed.emit()
+		trial.place.pressed.emit()
+		_check(not story.can_continue() and not trial.fits, "No cabe con " + word)
+	story.interaction.choice_for_word("nojoch").pressed.emit()
+	_check(trial.fits and not story.can_continue(), "Falta colocar el segundo plato")
+	_check(manager.session.magic_points == balance, "Experimentar es gratis")
+	await _capture("mesa_prueba")
+	story = await _resume("world2_story1")
+	trial = story.interaction.table_trial
+	_check(trial.quality == "nojoch" and not trial.placed, "Recuperar mesa sin resolver")
+	story._complete_text()
+	await process_frame
+	var start: Vector2 = trial.second.get_global_transform_with_canvas() * (trial.second.size * 0.5)
+	var end: Vector2 = trial.table.get_global_transform_with_canvas() * (trial.table.size * 0.5)
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = start
+	press.pressed = true
+	root.push_input(press, true)
+	var drag: InputEventMouseMotion = InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = end
+	drag.relative = end - start
+	root.push_input(drag, true)
+	var release: InputEventMouseButton = InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = end
+	root.push_input(release, true)
+	_check(story.can_continue() and trial.placed, "Servir completa el reto")
+	await create_timer(0.55).timeout
+	await _capture("mesa_lista")
+	var final_balance: int = manager.session.magic_points
+	story = await _resume("world2_story1")
+	_check(
+		story.can_continue() and manager.session.magic_points == final_balance,
+		"No premiar dos veces"
+	)
+	story = await _scene("world2_story1", {"beat": 5})
 	var plate: TextureRect = story.vignette.get_node("PlaceSetting1")
 	_check(
 		story.vignette.prop.get_rect().encloses(plate.get_rect()),

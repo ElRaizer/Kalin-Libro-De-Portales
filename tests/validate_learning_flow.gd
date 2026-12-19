@@ -131,8 +131,8 @@ func _validate_exploration_runtime() -> void:
 		guard += 1
 	if blocker.is_blocking():
 		failures.append("El obstáculo sigue bloqueando después de examinarlo")
-	if exploration.discovered != 1:
-		failures.append("Examinar el obstáculo debe contar como descubrimiento")
+	if exploration.discovered != 2 or not exploration.get_node("Spots/Pagina").examined:
+		failures.append("El viento recupera la hoja omitida al apartar el tronco")
 	for step: int in range(400):
 		exploration.walk(1.0, 0.1)
 		if exploration.is_dialogue_open():
@@ -282,6 +282,8 @@ func _validate_story_choice_runtime() -> void:
 		if story.can_continue() or not wrong_button.text.contains("\n"):
 			failures.append("Un error en ELEGIR debe revelar el significado sin avanzar")
 		right_button.pressed.emit()
+		if story.interaction.table_trial:
+			story.interaction.table_trial.place.pressed.emit()
 		if not story.can_continue() or story.choices_box.visible:
 			failures.append(
 				"La respuesta correcta en ELEGIR no muestra la frase ni permite avanzar"

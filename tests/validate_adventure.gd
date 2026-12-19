@@ -175,9 +175,16 @@ func _complete_delivery() -> void:
 		mission._place_kalin(bench.position.x)
 		mission.open_spot(bench)
 		var task: VillageTask = mission.tasks[mission.task_indices[index]]
-		mission.recall.first.text = task.item
-		mission.recall.second.text = task.quality
-		mission._forge()
+		if mission.order:
+			for attempt: int in 5:
+				mission.order._cycle()
+				if mission.order.chosen == task.item:
+					break
+			mission.order._take()
+		else:
+			mission.recall.first.text = task.item
+			mission.recall.second.text = task.quality
+			mission._forge()
 		mission._place_kalin(friend.position.x)
 		mission.open_spot(friend)
 		_close_lines(mission)

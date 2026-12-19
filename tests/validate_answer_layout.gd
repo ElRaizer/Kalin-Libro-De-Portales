@@ -277,4 +277,6 @@ func _stories() -> void:
 				)
 			var answer: Button = story.interaction.choice_for_word(beat.target_word) as Button
 			answer.pressed.emit()
+			if story.interaction.table_trial:
+				story.interaction.table_trial.place.pressed.emit()
 			_check(story.can_continue(), key + ": respuesta correcta permite continuar")

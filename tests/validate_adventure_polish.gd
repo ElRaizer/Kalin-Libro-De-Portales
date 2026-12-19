@@ -214,7 +214,9 @@ func _walks() -> void:
 	episode.build_plan(6, {})
 	manager.session.scene_states.world3_level1 = {"plan": episode.plan, "round": 6}
 	await _scene("world3_level1", false)
-	await _click(current_scene.mission_break.get_node("WalkButton"))
+	_check(not current_scene.mission_break.has_node("WalkButton"), "La pausa tiene una sola salida")
+	# Simular el retorno de una partida guardada antes de unificar la campaña.
+	manager.start_walk("world3_explore1", "world3_level1")
 	await create_timer(0.1).timeout
 	_check(
 		(

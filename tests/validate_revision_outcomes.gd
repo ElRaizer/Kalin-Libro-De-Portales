@@ -62,6 +62,46 @@ func _exercise_views() -> void:
 					)
 			_check(not scene.result_art.visible, "La creación no aparece antes de confirmar")
 			await _capture("tarjetas_%d_%s" % [world, suffix])
+			if world == 3:
+				for key_id: String in CombinationCatalog.stage(3):
+					if key_id.ends_with("|"):
+						continue
+					_check(scene.NEEDS.has(key_id), "Situación del Taller para " + key_id)
+				_check(
+					"[u]" in scene.target_badge.text, "Destacar la pista sin revelar la respuesta"
+				)
+				var points: int = manager.session.magic_points
+				scene._select_noun("k'áanche'")
+				scene._select_adjective("mejen")
+				scene.experiment.action.pressed.emit()
+				_check(
+					scene.experiment.loaded and not scene.experiment.fits, "La silla se tambalea"
+				)
+				scene._select_adjective("chich")
+				_check(scene.experiment.loaded and scene.experiment.fits, "La silla resiste")
+				await _capture("peso_" + suffix)
+				scene.experiment.action.pressed.emit()
+				_check(not scene.experiment.loaded, "Retirar el peso")
+				scene._select_noun("k'áan")
+				scene._select_adjective("nojoch")
+				scene.experiment.action.pressed.emit()
+				_check(not scene.experiment.fits, "La hamaca sobra entre árboles cercanos")
+				scene.experiment.action.pressed.emit()
+				_check(scene.experiment.fits, "La hamaca grande cabe con los árboles separados")
+				scene._select_adjective("mejen")
+				_check(not scene.experiment.fits, "La hamaca corta no alcanza")
+				scene.experiment.action.pressed.emit()
+				_check(
+					scene.experiment.fits and manager.session.magic_points == points,
+					"Acercar sin coste"
+				)
+				await _capture("hamaca_" + suffix)
+				scene._select_noun("mayak")
+				scene._select_adjective("mejen")
+				_check(scene.feedback_label.text == "Solo cabe un plato", "Mesa pequeña")
+				scene._select_adjective("nojoch")
+				_check(scene.feedback_label.text == "Caben dos platos", "Ampliar la mesa")
+				await _capture("mesa_" + suffix)
 			var selection: ExerciseEntry = scene._current_challenge()
 			if world == 3:
 				scene._select_noun(selection.noun)
@@ -73,6 +113,20 @@ func _exercise_views() -> void:
 				not scene.result_art.visible,
 				"Elegir tarjetas no muestra el resultado antes de confirmar"
 			)
+			var quality: String = selection.adjective if world == 3 else selection.modifier
+			if not quality.is_empty():
+				_check(scene.trial.visible and scene.trial.trial.visible, "Ensayo de la elección")
+				await _capture("ensayo_%d_%s" % [world, suffix])
+				var balance: int = manager.session.magic_points
+				scene.trial.reset.pressed.emit()
+				_check(
+					not scene.trial.visible and manager.session.magic_points == balance,
+					"Deshacer gratis"
+				)
+				if world == 3:
+					scene._select_adjective(quality)
+				else:
+					scene._select_modifier(quality)
 			scene._show_help()
 			await _capture("ayuda_tarjetas_%d_%s" % [world, suffix])
 			scene = await _scene(key, PhraseExerciseFixture.recall_state(743))
@@ -162,8 +216,15 @@ func _shared_projects() -> void:
 			_close_lines(scene)
 			_visit_workbench(scene)
 			var task: VillageTask = scene.tasks[scene.task_indices[index]]
-			scene.recall.debug_fill([task.item, task.quality])
-			scene._forge()
+			if scene.order:
+				for attempt: int in 5:
+					scene.order._cycle()
+					if scene.order.chosen == task.item:
+						break
+				scene.order._take()
+			else:
+				scene.recall.debug_fill([task.item, task.quality])
+				scene._forge()
 			if index == 2:
 				scene = await _resume(key)
 				_check(
