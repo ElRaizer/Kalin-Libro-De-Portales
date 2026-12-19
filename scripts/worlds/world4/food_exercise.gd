@@ -121,6 +121,9 @@ var _practice_fallback: bool:
 @onready var completion: Control = $UI/CompletionOverlay
 @onready var libro: CanvasLayer = $LibroHechizos
 
+const TRIAL = preload("res://scripts/features/exercises/spell_trial.gd")
+var trial: TRIAL
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -130,6 +133,8 @@ func _ready() -> void:
 	if not issues.is_empty():
 		push_error("Configuración incompleta: " + "; ".join(issues))
 		return
+	trial = TRIAL.new()
+	trial.setup(feedback_label, _undo_quality)
 	_setup_drop_slots()
 	header.menu_pressed.connect(_on_menu_pressed)
 	header.book_pressed.connect(_on_book_pressed)
@@ -226,6 +231,7 @@ func _is_guided_phase() -> bool:
 func _show_round() -> void:
 	guide.stop()
 	mission_break.hide()
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	if is_instance_valid(_serving):
@@ -334,8 +340,6 @@ func _show_round() -> void:
 			recent.modifier,
 			recent.animal
 		)
-		if _is_guided_phase():
-			mission_break.offer_walk("world3_explore1", "world4_level1")
 	GameManager.checkpoint(self)
 
 
@@ -445,7 +449,17 @@ func _select_modifier(value: String) -> void:
 	_celebrate_selection(modifier_slot)
 
 
+func _undo_quality() -> void:
+	if trial.visible and not _resolving and not recall.visible:
+		_select_modifier("")
+		if modifier_slot.visible:
+			PHRASE_BUILDER.focus_first_visible(modifier_grid)
+		else:
+			serve_button.grab_focus()
+
+
 func _celebrate_selection(slot: Control) -> void:
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	PHRASE_BUILDER.clear_mark(slot)
@@ -453,12 +467,13 @@ func _celebrate_selection(slot: Control) -> void:
 		"Elige el alimento."
 		if selected_food.is_empty()
 		else (
-			"Elige el tamaño."
+			"Elige la cualidad."
 			if not _current_challenge().modifier.is_empty() and selected_modifier.is_empty()
 			else "¡Sirve la petición!"
 		)
 	)
 	PHRASE_BUILDER.celebrate(slot, feedback_label, message, _feedback_color)
+	trial.compare(selected_food, selected_modifier)
 	GameManager.checkpoint(self)
 	if round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
 		_show_help()
@@ -537,6 +552,7 @@ func _show_incorrect_feedback(challenge: ExerciseEntry) -> void:
 	AudioManager.play_sfx("error_suave")
 	_exercise.miss()
 	guide.stop()
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	CharacterReaction.play(animal_sprite, false)
@@ -588,6 +604,7 @@ func _on_replay_pressed() -> void:
 
 
 func _render_success(animate: bool) -> void:
+	trial.clear()
 	_exercise.resolve()
 	var result: ExerciseEntry = _current_challenge()
 	ExerciseRecallFlow.expand_for_recall(choices_panel, spell_panel, recall, true)
@@ -612,6 +629,7 @@ func _render_success(animate: bool) -> void:
 	serve_button.disabled = false
 	serve_button.grab_focus()
 	guide.watch_continue(serve_button)
+	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
 	if animate:
@@ -682,7 +700,7 @@ func _show_help() -> void:
 	else:
 		guide.highlight(grid)
 	_help_stage += 1
-	feedback_label.text = "Elige el alimento." if needs_food else "Elige el tamaño."
+	feedback_label.text = "Elige el alimento." if needs_food else "Elige la cualidad."
 
 
 func get_checkpoint_state() -> Dictionary:
