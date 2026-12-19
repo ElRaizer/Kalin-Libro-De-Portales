@@ -11,8 +11,13 @@ $files = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'scripts'),(Join-P
     Select-Object -ExpandProperty FullName)
 $arguments = @('--line-length=100')
 if ($Check) { $arguments += '--check' }
-& $formatter.Source @arguments @files
-if ($LASTEXITCODE -ne 0) { throw "El formato GDScript requiere correcciones. Ejecuta tools/format.ps1." }
+# Las rutas absolutas del proyecto pueden superar el límite de Windows.
+for ($start = 0; $start -lt $files.Count; $start += 80) {
+    $end = [Math]::Min($start + 79, $files.Count - 1)
+    $batch = $files[$start..$end]
+    & $formatter.Source @arguments @batch
+    if ($LASTEXITCODE -ne 0) { throw "El formato GDScript requiere correcciones. Ejecuta tools/format.ps1." }
+}
 if (-not $Check) {
     $encoding = [Text.UTF8Encoding]::new($false)
     foreach ($file in $files) {
