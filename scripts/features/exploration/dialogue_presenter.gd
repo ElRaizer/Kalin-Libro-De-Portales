@@ -89,7 +89,9 @@ func _next_line() -> void:
 		return
 	text_label.visible_ratio = 0.0
 	text_tween = host.create_tween()
-	text_tween.tween_property(text_label, "visible_ratio", 1.0, value.length() * reveal_seconds)
+	text_tween.tween_property(
+		text_label, "visible_ratio", 1.0, text_label.get_total_character_count() * reveal_seconds
+	)
 
 
 func restore_line(index: int) -> void:

@@ -2,91 +2,527 @@
 
 [ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_scene.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_spot.tscn" id="2_spot"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/prop_concha.svg" id="3_concha"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/prop_pagina.svg" id="4_pagina"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/prop_tronco.svg" id="5_tronco"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/prop_piedra_sakbeh.svg" id="6_piedra"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/prop_huellas.svg" id="7_huellas"]
+[ext_resource type="Texture2D" uid="uid://lkl4s1idnt6i" path="res://Arte/exploracion/prop_concha.svg" id="3_concha"]
+[ext_resource type="Texture2D" uid="uid://dtdomwloivwbk" path="res://Arte/exploracion/prop_pagina.svg" id="4_pagina"]
+[ext_resource type="Texture2D" uid="uid://decbs74m5on81" path="res://Arte/exploracion/prop_tronco.svg" id="5_tronco"]
+[ext_resource type="Texture2D" uid="uid://bsd1cwxy6re3n" path="res://Arte/exploracion/prop_piedra_sakbeh.svg" id="6_piedra"]
 [ext_resource type="Texture2D" uid="uid://bt5cevfxvdhq8" path="res://Arte/sprites/animal_kaax.svg" id="8_kaax"]
 [ext_resource type="Texture2D" uid="uid://c82xhit3gbmdq" path="res://Arte/sprites/animal_peek.svg" id="9_peek"]
 [ext_resource type="Texture2D" uid="uid://bjtthugdl1hx" path="res://Arte/sprites/animal_miis.svg" id="10_miis"]
+[ext_resource type="Texture2D" uid="uid://b7thqd46726ro" path="res://Arte/aldea/flora/bloom_01.svg" id="bloom_01"]
+[ext_resource type="Texture2D" uid="uid://c5kraip6ursox" path="res://Arte/aldea/flora/bloom_08.svg" id="bloom_08"]
+[ext_resource type="Texture2D" uid="uid://bmdkapj6hkka6" path="res://Arte/aldea/casa_miis.svg" id="casa_miis"]
+[ext_resource type="Texture2D" uid="uid://b11pxc7q507j6" path="res://Arte/aldea/casa_peek.svg" id="casa_peek"]
+[ext_resource type="Texture2D" uid="uid://biif0j03dw31x" path="res://Arte/aldea/flora/golden_tree.svg" id="golden_tree"]
+[ext_resource type="Texture2D" uid="uid://bbrdoi2c288gb" path="res://Arte/aldea/flora/grass_04.svg" id="grass_04"]
+[ext_resource type="Texture2D" uid="uid://c5wlkwgbywn3x" path="res://Arte/exploracion/prop_huellas.svg" id="huellas"]
+[ext_resource type="Texture2D" uid="uid://cnl2djg5vwylw" path="res://Arte/aldea/flora/jungle_fig.svg" id="jungle_fig"]
+[ext_resource type="Texture2D" uid="uid://0kte5kjdsnrl" path="res://Arte/aldea/flora/limestone_03.svg" id="limestone_03"]
+[ext_resource type="Texture2D" uid="uid://wu3vrofcmyqa" path="res://Arte/aldea/flora/palm.svg" id="palm"]
+[ext_resource type="Script" uid="uid://bw0nrvstj2gqf" path="res://scripts/worlds/world1/island_shore.gd" id="shore"]
+[ext_resource type="Texture2D" uid="uid://ciwpo2ujs6dkk" path="res://Arte/aldea/flora/shrub_03.svg" id="shrub_03"]
+[ext_resource type="Texture2D" uid="uid://dk5g6ffuw5sg8" path="res://Arte/aldea/flora/shrub_05.svg" id="shrub_05"]
+
+[ext_resource type="Script" path="res://scripts/worlds/world1/shore_life.gd" id="life"]
+[ext_resource type="AudioStream" path="res://Audio/ambiente/ambiente_viento_suave.ogg" id="wind"]
+[ext_resource type="AudioStream" path="res://Audio/ambiente/ambiente_selva_pajaros.ogg" id="birds"]
 
 [node name="Exploracion1" unique_id=1597525449 instance=ExtResource("1_base")]
+script = ExtResource("shore")
+stone_base = Rect2(-170, -65, 340, 90)
+grove_base = Rect2(-110, -55, 220, 80)
 chapter_title = "Mundo 1 · Exploración — La orilla de la isla"
-next_scene_key = "world1_story1"
-footstep_surface = "arena"
-objective_text = "Sigue el sendero hasta las casas →"
+objective_text = "Sigue las huellas por la isla."
+free_roam = true
+roaming_floor = Vector2(340, 660)
 intro_lines = Array[String](["¿Dónde estoy? ¡Voy a seguir esas huellas!"])
 intro_surprised = true
+footstep_surface = "arena"
+
+[node name="Terreno" parent="." index="1"]
+visible = false
 
 [node name="Kaax" type="Sprite2D" parent="Animales" index="0" unique_id=539945058]
+z_index = 590
 position = Vector2(3320, 592)
 scale = Vector2(1.3, 1.3)
 texture = ExtResource("8_kaax")
 offset = Vector2(0, -58)
 
 [node name="Peek" type="Sprite2D" parent="Animales" index="1" unique_id=1009259523]
+z_index = 590
 position = Vector2(3460, 598)
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("9_peek")
 offset = Vector2(0, -58)
 
 [node name="Miis" type="Sprite2D" parent="Animales" index="2" unique_id=596832243]
+z_index = 590
 position = Vector2(3580, 590)
 scale = Vector2(1.3, 1.3)
 texture = ExtResource("10_miis")
 offset = Vector2(0, -58)
 
 [node name="Concha" parent="Spots" index="0" unique_id=810067002 instance=ExtResource("2_spot")]
-position = Vector2(560, 626)
+position = Vector2(340, 620)
 lines = Array[String](["¡Una concha! Todavía guarda el sonido del mar."])
+reach_radius = 160.0
 spot_texture = ExtResource("3_concha")
 
 [node name="Pagina" parent="Spots" index="1" unique_id=318250681 instance=ExtResource("2_spot")]
-position = Vector2(900, 618)
+position = Vector2(1020, 632)
 prompt = "Recoger"
 lines = Array[String](["¡Una página de mi libro! Su tinta se apagó. La guardaré y buscaré cómo devolverle sus palabras."])
 surprised = true
+reach_radius = 160.0
 reaction = 2
 spot_texture = ExtResource("4_pagina")
 sprite_offset = Vector2(0, -50)
 
 [node name="Tronco" parent="Spots" index="2" unique_id=247531688 instance=ExtResource("2_spot")]
-position = Vector2(1500, 636)
+position = Vector2(1500, 510)
 prompt = "Mover con magia"
 lines = Array[String](["Aún puedo mover cosas con magia. Para crear algo nuevo necesito las palabras del libro."])
-reach_radius = 190.0
+reach_radius = 230.0
 blocks_path = true
 reaction = 1
 spot_texture = ExtResource("5_tronco")
-sprite_offset = Vector2(0, -120)
-sprite_scale = Vector2(1.25, 1.25)
+sprite_offset = Vector2(0, -65)
+sprite_scale = Vector2(1.13, 1.13)
 glow_position = Vector2(0, -140)
 glow_extents = Vector2(150, 70)
 
 [node name="Piedra" parent="Spots" index="3" unique_id=1167249300 instance=ExtResource("2_spot")]
-position = Vector2(2250, 562)
+position = Vector2(840, 525)
 lines = Array[String](["El huracán rompió el Sak Beh: el Camino Blanco."])
+reach_radius = 230.0
 spot_texture = ExtResource("6_piedra")
-sprite_offset = Vector2(0, -100)
-sprite_scale = Vector2(1.15, 1.15)
-glow_position = Vector2(0, -130)
+sprite_offset = Vector2(0, -65)
+sprite_scale = Vector2(0.85, 0.85)
+glow_position = Vector2(0, -80)
 
 [node name="Huellas" parent="Spots" index="4" unique_id=561837767 instance=ExtResource("2_spot")]
-position = Vector2(2700, 618)
-lines = Array[String](["¡Huellas de animales! Van hacia las casas."])
-spot_texture = ExtResource("7_huellas")
+position = Vector2(470, 455)
+lines = Array[String](["¡Huellas de animales! Unas rodean la piedra por las palmas y otras siguen la arena."])
+reach_radius = 160.0
+spot_texture = ExtResource("huellas")
 sprite_offset = Vector2(0, -40)
 glow_position = Vector2(0, -30)
 glow_extents = Vector2(110, 20)
 
 [node name="Aldea" parent="Spots" index="5" unique_id=329002914 instance=ExtResource("2_spot")]
-position = Vector2(3360, 579)
+position = Vector2(3360, 510)
 prompt = "Saludar"
 lines = Array[String](["¡Hola! Mi portal se cerró con la tormenta. ¿Pueden ayudarme a volver a casa?"])
 surprised = true
-reach_radius = 170.0
+reach_radius = 210.0
 is_goal = true
 auto_trigger = true
 glow_position = Vector2(110, -150)
 glow_extents = Vector2(160, 50)
+
+[node name="ContinueButton" parent="UI" index="8"]
+offset_left = 1024.0
+offset_top = 646.0
+offset_right = 1256.0
+offset_bottom = 704.0
+
+[node name="HelpButton" parent="UI" index="9"]
+offset_left = 666.0
+offset_top = 12.0
+offset_right = 816.0
+offset_bottom = 58.0
+
+[node name="MenuButton" parent="UI" index="10"]
+offset_left = 832.0
+offset_top = 12.0
+offset_right = 1012.0
+offset_bottom = 58.0
+
+[node name="Vegetacion" type="Node2D" parent="." index="9" unique_id=2139691023]
+
+[node name="Mar" type="Polygon2D" parent="Vegetacion" index="0" unique_id=771281044]
+color = Color(0.17, 0.59, 0.78, 1)
+polygon = PackedVector2Array(0, 248, 32, 248, 64, 248, 96, 248, 128, 248, 160, 248, 192, 248, 224, 248, 256, 248, 288, 248, 320, 248, 352, 248, 384, 248, 416, 248, 448, 248, 480, 248, 512, 248, 544, 248, 576, 248, 608, 248, 640, 248, 672, 248, 704, 248, 736, 248, 768, 248, 800, 248, 832, 248, 864, 248, 896, 248, 928, 248, 960, 248, 992, 248, 1024, 248, 1056, 248, 1088, 248, 1120, 248, 1152, 248, 1184, 248, 1216, 248, 1248, 248, 1280, 248, 1312, 248, 1344, 248, 1376, 248, 1408, 248, 1440, 248, 1472, 248, 1504, 248, 1536, 248, 1568, 248, 1600, 248, 1632, 248, 1664, 248, 1696, 248, 1728, 248, 1760, 248, 1792, 248, 1824, 248, 1856, 248, 1888, 248, 1920, 248, 1952, 248, 1984, 248, 2016, 248, 2048, 248, 2080, 248, 2112, 248, 2144, 248, 2176, 248, 2208, 248, 2240, 248, 2272, 248, 2304, 248, 2336, 248, 2368, 248, 2400, 248, 2432, 248, 2464, 248, 2496, 248, 2528, 248, 2560, 248, 2592, 248, 2624, 248, 2656, 248, 2688, 248, 2720, 248, 2752, 248, 2784, 248, 2816, 248, 2848, 248, 2880, 248, 2912, 248, 2944, 248, 2976, 248, 3008, 248, 3040, 248, 3072, 248, 3104, 248, 3136, 248, 3168, 248, 3200, 248, 3232, 248, 3264, 248, 3296, 248, 3328, 248, 3360, 248, 3392, 248, 3424, 248, 3456, 248, 3488, 248, 3520, 248, 3552, 248, 3584, 248, 3616, 248, 3648, 248, 3680, 248, 3712, 248, 3744, 248, 3776, 248, 3808, 248, 3840, 248, 3840, 740, 0, 740)
+
+[node name="Bajio" type="Polygon2D" parent="Vegetacion" index="1" unique_id=1520639880]
+color = Color(0.29, 0.78, 0.81, 1)
+polygon = PackedVector2Array(0, 287, 32, 294, 64, 299, 96, 300, 128, 298, 160, 295, 192, 292, 224, 291, 256, 291, 288, 291, 320, 290, 352, 287, 384, 282, 416, 276, 448, 272, 480, 271, 512, 274, 544, 280, 576, 286, 608, 291, 640, 293, 672, 293, 704, 293, 736, 292, 768, 294, 800, 296, 832, 298, 864, 298, 896, 295, 928, 289, 960, 281, 992, 276, 1024, 273, 1056, 274, 1088, 277, 1120, 281, 1152, 284, 1184, 285, 1216, 285, 1248, 285, 1280, 287, 1312, 291, 1344, 296, 1376, 301, 1408, 303, 1440, 301, 1472, 296, 1504, 289, 1536, 283, 1568, 279, 1600, 278, 1632, 279, 1664, 281, 1696, 281, 1728, 280, 1760, 278, 1792, 277, 1824, 279, 1856, 284, 1888, 291, 1920, 298, 1952, 302, 1984, 302, 2016, 299, 2048, 294, 2080, 290, 2112, 287, 2144, 286, 2176, 286, 2208, 286, 2240, 283, 2272, 279, 2304, 275, 2336, 272, 2368, 273, 2400, 277, 2432, 284, 2464, 291, 2496, 296, 2528, 298, 2560, 297, 2592, 295, 2624, 293, 2656, 293, 2688, 294, 2720, 295, 2752, 294, 2784, 290, 2816, 284, 2848, 278, 2880, 273, 2912, 271, 2944, 273, 2976, 278, 3008, 283, 3040, 288, 3072, 290, 3104, 290, 3136, 290, 3168, 291, 3200, 293, 3232, 297, 3264, 300, 3296, 301, 3328, 298, 3360, 292, 3392, 285, 3424, 278, 3456, 275, 3488, 275, 3520, 277, 3552, 280, 3584, 282, 3616, 282, 3648, 282, 3680, 282, 3712, 284, 3744, 288, 3776, 294, 3808, 300, 3840, 303, 3840, 740, 0, 740)
+
+[node name="Espuma" type="Polygon2D" parent="Vegetacion" index="2" unique_id=1035676771]
+color = Color(0.97, 0.99, 0.91, 1)
+polygon = PackedVector2Array(0, 301, 32, 308, 64, 313, 96, 314, 128, 312, 160, 309, 192, 306, 224, 305, 256, 305, 288, 305, 320, 304, 352, 301, 384, 296, 416, 290, 448, 286, 480, 285, 512, 288, 544, 294, 576, 300, 608, 305, 640, 307, 672, 307, 704, 307, 736, 306, 768, 308, 800, 310, 832, 312, 864, 312, 896, 309, 928, 303, 960, 295, 992, 290, 1024, 287, 1056, 288, 1088, 291, 1120, 295, 1152, 298, 1184, 299, 1216, 299, 1248, 299, 1280, 301, 1312, 305, 1344, 310, 1376, 315, 1408, 317, 1440, 315, 1472, 310, 1504, 303, 1536, 297, 1568, 293, 1600, 292, 1632, 293, 1664, 295, 1696, 295, 1728, 294, 1760, 292, 1792, 291, 1824, 293, 1856, 298, 1888, 305, 1920, 312, 1952, 316, 1984, 316, 2016, 313, 2048, 308, 2080, 304, 2112, 301, 2144, 300, 2176, 300, 2208, 300, 2240, 297, 2272, 293, 2304, 289, 2336, 286, 2368, 287, 2400, 291, 2432, 298, 2464, 305, 2496, 310, 2528, 312, 2560, 311, 2592, 309, 2624, 307, 2656, 307, 2688, 308, 2720, 309, 2752, 308, 2784, 304, 2816, 298, 2848, 292, 2880, 287, 2912, 285, 2944, 287, 2976, 292, 3008, 297, 3040, 302, 3072, 304, 3104, 304, 3136, 304, 3168, 305, 3200, 307, 3232, 311, 3264, 314, 3296, 315, 3328, 312, 3360, 306, 3392, 299, 3424, 292, 3456, 289, 3488, 289, 3520, 291, 3552, 294, 3584, 296, 3616, 296, 3648, 296, 3680, 296, 3712, 298, 3744, 302, 3776, 308, 3808, 314, 3840, 317, 3840, 740, 0, 740)
+
+[node name="Duna" type="Polygon2D" parent="Vegetacion" index="3" unique_id=1583442874]
+color = Color(0.96, 0.85, 0.62, 1)
+polygon = PackedVector2Array(0, 306, 32, 313, 64, 318, 96, 319, 128, 317, 160, 314, 192, 311, 224, 310, 256, 310, 288, 310, 320, 309, 352, 306, 384, 301, 416, 295, 448, 291, 480, 290, 512, 293, 544, 299, 576, 305, 608, 310, 640, 312, 672, 312, 704, 312, 736, 311, 768, 313, 800, 315, 832, 317, 864, 317, 896, 314, 928, 308, 960, 300, 992, 295, 1024, 292, 1056, 293, 1088, 296, 1120, 300, 1152, 303, 1184, 304, 1216, 304, 1248, 304, 1280, 306, 1312, 310, 1344, 315, 1376, 320, 1408, 322, 1440, 320, 1472, 315, 1504, 308, 1536, 302, 1568, 298, 1600, 297, 1632, 298, 1664, 300, 1696, 300, 1728, 299, 1760, 297, 1792, 296, 1824, 298, 1856, 303, 1888, 310, 1920, 317, 1952, 321, 1984, 321, 2016, 318, 2048, 313, 2080, 309, 2112, 306, 2144, 305, 2176, 305, 2208, 305, 2240, 302, 2272, 298, 2304, 294, 2336, 291, 2368, 292, 2400, 296, 2432, 303, 2464, 310, 2496, 315, 2528, 317, 2560, 316, 2592, 314, 2624, 312, 2656, 312, 2688, 313, 2720, 314, 2752, 313, 2784, 309, 2816, 303, 2848, 297, 2880, 292, 2912, 290, 2944, 292, 2976, 297, 3008, 302, 3040, 307, 3072, 309, 3104, 309, 3136, 309, 3168, 310, 3200, 312, 3232, 316, 3264, 319, 3296, 320, 3328, 317, 3360, 311, 3392, 304, 3424, 297, 3456, 294, 3488, 294, 3520, 296, 3552, 299, 3584, 301, 3616, 301, 3648, 301, 3680, 301, 3712, 303, 3744, 307, 3776, 313, 3808, 319, 3840, 322, 3840, 740, 0, 740)
+
+[node name="Pasto" type="Polygon2D" parent="Vegetacion" index="4" unique_id=2083279394]
+color = Color(0.49, 0.71, 0.34, 1)
+polygon = PackedVector2Array(0, 649, 32, 628, 64, 607, 96, 586, 128, 564, 160, 540, 192, 516, 224, 490, 256, 464, 288, 437, 320, 410, 352, 383, 384, 357, 416, 332, 448, 313, 480, 313, 512, 315, 544, 317, 576, 320, 608, 323, 640, 326, 672, 329, 704, 331, 736, 333, 768, 333, 800, 332, 832, 330, 864, 328, 896, 325, 928, 322, 960, 318, 992, 316, 1024, 314, 1056, 313, 1088, 313, 1120, 314, 1152, 317, 1184, 319, 1216, 323, 1248, 326, 1280, 329, 1312, 331, 1344, 333, 1376, 333, 1408, 332, 1440, 331, 1472, 328, 1504, 325, 1536, 322, 1568, 319, 1600, 316, 1632, 314, 1664, 313, 1696, 313, 1728, 314, 1760, 317, 1792, 319, 1824, 323, 1856, 326, 1888, 329, 1920, 331, 1952, 333, 1984, 333, 2016, 332, 2048, 331, 2080, 328, 2112, 325, 2144, 322, 2176, 319, 2208, 316, 2240, 314, 2272, 313, 2304, 313, 2336, 314, 2368, 316, 2400, 319, 2432, 322, 2464, 326, 2496, 329, 2528, 331, 2560, 333, 2592, 333, 2624, 332, 2656, 331, 2688, 328, 2720, 325, 2752, 322, 2784, 319, 2816, 316, 2848, 314, 2880, 313, 2912, 313, 2944, 314, 2976, 316, 3008, 319, 3040, 322, 3072, 326, 3104, 329, 3136, 331, 3168, 332, 3200, 333, 3232, 332, 3264, 331, 3296, 328, 3328, 325, 3360, 322, 3392, 319, 3424, 316, 3456, 314, 3488, 313, 3520, 313, 3552, 314, 3584, 316, 3616, 319, 3648, 322, 3680, 325, 3712, 328, 3744, 331, 3776, 332, 3808, 333, 3840, 332, 3840, 840, 0, 840)
+
+[node name="Arena" type="Polygon2D" parent="Vegetacion" index="5" unique_id=1482371216]
+color = Color(0.96, 0.85, 0.64, 1)
+polygon = PackedVector2Array(0, 348, 32, 364, 64, 381, 96, 397, 128, 413, 160, 428, 192, 442, 224, 455, 256, 467, 288, 479, 320, 489, 352, 498, 384, 507, 416, 515, 448, 522, 480, 529, 512, 536, 544, 534, 576, 529, 608, 525, 640, 521, 672, 519, 704, 516, 736, 515, 768, 515, 800, 516, 832, 518, 864, 520, 896, 524, 928, 528, 960, 532, 992, 537, 1024, 542, 1056, 547, 1088, 551, 1120, 556, 1152, 559, 1184, 562, 1216, 564, 1248, 565, 1280, 565, 1312, 564, 1344, 562, 1376, 559, 1408, 556, 1440, 552, 1472, 547, 1504, 542, 1536, 537, 1568, 532, 1600, 528, 1632, 524, 1664, 520, 1696, 518, 1728, 516, 1760, 515, 1792, 515, 1824, 516, 1856, 518, 1888, 521, 1920, 525, 1952, 529, 1984, 534, 2016, 539, 2048, 544, 2080, 549, 2112, 553, 2144, 557, 2176, 560, 2208, 563, 2240, 564, 2272, 565, 2304, 565, 2336, 563, 2368, 561, 2400, 558, 2432, 554, 2464, 550, 2496, 545, 2528, 540, 2560, 535, 2592, 530, 2624, 526, 2656, 522, 2688, 519, 2720, 517, 2752, 515, 2784, 515, 2816, 516, 2848, 517, 2880, 520, 2912, 523, 2944, 527, 2976, 531, 3008, 536, 3040, 541, 3072, 546, 3104, 550, 3136, 555, 3168, 558, 3200, 561, 3232, 564, 3264, 565, 3296, 565, 3328, 564, 3360, 563, 3392, 560, 3424, 557, 3456, 553, 3488, 548, 3520, 543, 3552, 538, 3584, 533, 3616, 529, 3648, 525, 3680, 521, 3712, 518, 3744, 516, 3776, 515, 3808, 515, 3840, 516, 3840, 740, 0, 740)
+
+[node name="Orilla" type="Polygon2D" parent="Vegetacion" index="6" unique_id=1163286163]
+color = Color(0.88, 0.73, 0.52, 1)
+polygon = PackedVector2Array(0, 669, 32, 672, 64, 675, 96, 678, 128, 680, 160, 681, 192, 681, 224, 680, 256, 679, 288, 676, 320, 673, 352, 670, 384, 667, 416, 664, 448, 661, 480, 659, 512, 658, 544, 657, 576, 657, 608, 659, 640, 661, 672, 663, 704, 666, 736, 670, 768, 673, 800, 676, 832, 678, 864, 680, 896, 681, 928, 681, 960, 680, 992, 678, 1024, 676, 1056, 673, 1088, 670, 1120, 666, 1152, 663, 1184, 661, 1216, 665, 1248, 671, 1280, 678, 1312, 686, 1344, 694, 1376, 704, 1408, 714, 1440, 725, 1472, 735, 1504, 746, 1536, 756, 1568, 766, 1600, 775, 1600, 840, 0, 840)
+
+[node name="Oleaje" type="Polygon2D" parent="Vegetacion" index="7" unique_id=1057409097]
+color = Color(0.98, 1, 0.93, 1)
+polygon = PackedVector2Array(0, 680, 32, 683, 64, 686, 96, 689, 128, 691, 160, 692, 192, 692, 224, 691, 256, 690, 288, 687, 320, 684, 352, 681, 384, 678, 416, 675, 448, 672, 480, 670, 512, 669, 544, 668, 576, 668, 608, 670, 640, 672, 672, 674, 704, 677, 736, 681, 768, 684, 800, 687, 832, 689, 864, 691, 896, 692, 928, 692, 960, 691, 992, 689, 1024, 687, 1056, 684, 1088, 681, 1120, 677, 1152, 674, 1184, 672, 1216, 676, 1248, 682, 1280, 689, 1312, 697, 1344, 705, 1376, 715, 1408, 725, 1440, 736, 1472, 746, 1504, 757, 1536, 767, 1568, 777, 1600, 786, 1600, 840, 0, 840)
+
+[node name="Agua" type="Polygon2D" parent="Vegetacion" index="8" unique_id=675889848]
+color = Color(0.26, 0.77, 0.83, 1)
+polygon = PackedVector2Array(0, 687, 32, 690, 64, 693, 96, 696, 128, 698, 160, 699, 192, 699, 224, 698, 256, 697, 288, 694, 320, 691, 352, 688, 384, 685, 416, 682, 448, 679, 480, 677, 512, 676, 544, 675, 576, 675, 608, 677, 640, 679, 672, 681, 704, 684, 736, 688, 768, 691, 800, 694, 832, 696, 864, 698, 896, 699, 928, 699, 960, 698, 992, 696, 1024, 694, 1056, 691, 1088, 688, 1120, 684, 1152, 681, 1184, 679, 1216, 683, 1248, 689, 1280, 696, 1312, 704, 1344, 712, 1376, 722, 1408, 732, 1440, 743, 1472, 753, 1504, 764, 1536, 774, 1568, 784, 1600, 793, 1600, 840, 0, 840)
+
+[node name="PalmarBorde" type="Line2D" parent="Vegetacion" index="9" unique_id=616491624]
+z_index = 1
+points = PackedVector2Array(255, 542, 353, 477, 438, 444, 620, 389, 780, 376, 960, 387, 1115, 428, 1270, 505, 1470, 528)
+width = 137.0
+default_color = Color(0.79, 0.73, 0.42, 0.5)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Palmar" type="Line2D" parent="Vegetacion" index="10" unique_id=1163599025]
+z_index = 1
+points = PackedVector2Array(255, 542, 353, 477, 438, 444, 620, 389, 780, 376, 960, 387, 1115, 428, 1270, 505, 1470, 528)
+width = 112.0
+default_color = Color(0.96, 0.85, 0.64, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="ClaroBorde" type="Line2D" parent="Vegetacion" index="11" unique_id=1842540050]
+z_index = 1
+points = PackedVector2Array(1480, 528, 1780, 469, 2010, 402, 2240, 391, 2460, 436, 2700, 504, 3030, 490, 3360, 542)
+width = 137.0
+default_color = Color(0.79, 0.73, 0.42, 0.5)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Claro" type="Line2D" parent="Vegetacion" index="12" unique_id=1316681326]
+z_index = 1
+points = PackedVector2Array(1480, 528, 1780, 469, 2010, 402, 2240, 391, 2460, 436, 2700, 504, 3030, 490, 3360, 542)
+width = 112.0
+default_color = Color(0.96, 0.85, 0.64, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="palm42" type="Sprite2D" parent="Vegetacion" index="13" unique_id=2065121227]
+z_index = 407
+position = Vector2(42, 407)
+scale = Vector2(1.02, 1.02)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm569" type="Sprite2D" parent="Vegetacion" index="14" unique_id=506524342]
+z_index = 330
+position = Vector2(569, 349)
+scale = Vector2(0.77, 0.77)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm1040" type="Sprite2D" parent="Vegetacion" index="15" unique_id=200228612]
+z_index = 328
+position = Vector2(1040, 348)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm1220" type="Sprite2D" parent="Vegetacion" index="16" unique_id=1027933741]
+z_index = 350
+position = Vector2(1220, 350)
+scale = Vector2(0.69, 0.69)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm1650" type="Sprite2D" parent="Vegetacion" index="17" unique_id=920218376]
+z_index = 374
+position = Vector2(1650, 374)
+scale = Vector2(1.03, 1.03)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm3020" type="Sprite2D" parent="Vegetacion" index="18" unique_id=1163386730]
+z_index = 352
+position = Vector2(3020, 352)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="palm3760" type="Sprite2D" parent="Vegetacion" index="19" unique_id=1165357241]
+z_index = 411
+position = Vector2(3760, 411)
+scale = Vector2(1.12, 1.12)
+texture = ExtResource("palm")
+offset = Vector2(0, -160)
+
+[node name="shrub_03663" type="Sprite2D" parent="Vegetacion" index="20" unique_id=896642433]
+z_index = 527
+position = Vector2(663, 527)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_03")
+offset = Vector2(0, -60)
+
+[node name="bloom_01731" type="Sprite2D" parent="Vegetacion" index="21" unique_id=672311808]
+z_index = 545
+position = Vector2(731, 545)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("bloom_01")
+offset = Vector2(0, -50)
+
+[node name="grass_04973" type="Sprite2D" parent="Vegetacion" index="22" unique_id=141164099]
+z_index = 547
+position = Vector2(973, 547)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("grass_04")
+offset = Vector2(0, -51)
+
+[node name="limestone_031024" type="Sprite2D" parent="Vegetacion" index="23" unique_id=1042189225]
+z_index = 524
+position = Vector2(1024, 524)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("limestone_03")
+offset = Vector2(0, -47)
+
+[node name="grass_04596" type="Sprite2D" parent="Vegetacion" index="24" unique_id=902760867]
+z_index = 519
+position = Vector2(596, 519)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("grass_04")
+offset = Vector2(0, -51)
+
+[node name="shrub_051131" type="Sprite2D" parent="Vegetacion" index="25" unique_id=1015205763]
+z_index = 362
+position = Vector2(1131, 362)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_05")
+offset = Vector2(0, -60)
+
+[node name="bloom_081191" type="Sprite2D" parent="Vegetacion" index="26" unique_id=243784227]
+z_index = 375
+position = Vector2(1191, 375)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("bloom_08")
+offset = Vector2(0, -50)
+
+[node name="shrub_031405" type="Sprite2D" parent="Vegetacion" index="27" unique_id=1459373351]
+z_index = 357
+position = Vector2(1405, 357)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_03")
+offset = Vector2(0, -60)
+
+[node name="limestone_031515" type="Sprite2D" parent="Vegetacion" index="28" unique_id=2006766921]
+z_index = 357
+position = Vector2(1515, 357)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("limestone_03")
+offset = Vector2(0, -47)
+
+[node name="shrub_051510" type="Sprite2D" parent="Vegetacion" index="29" unique_id=1867640522]
+z_index = 696
+position = Vector2(1510, 696)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_05")
+offset = Vector2(0, -60)
+
+[node name="bloom_011592" type="Sprite2D" parent="Vegetacion" index="30" unique_id=290554915]
+z_index = 703
+position = Vector2(1592, 703)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("bloom_01")
+offset = Vector2(0, -50)
+
+[node name="shrub_032070" type="Sprite2D" parent="Vegetacion" index="31" unique_id=618880571]
+z_index = 519
+position = Vector2(2070, 519)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_03")
+offset = Vector2(0, -60)
+
+[node name="shrub_052290" type="Sprite2D" parent="Vegetacion" index="32" unique_id=1396135604]
+z_index = 539
+position = Vector2(2290, 539)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_05")
+offset = Vector2(0, -60)
+
+[node name="bloom_012340" type="Sprite2D" parent="Vegetacion" index="33" unique_id=1006009464]
+z_index = 545
+position = Vector2(2340, 545)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("bloom_01")
+offset = Vector2(0, -50)
+
+[node name="shrub_052910" type="Sprite2D" parent="Vegetacion" index="34" unique_id=1135711903]
+z_index = 389
+position = Vector2(2910, 389)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("shrub_05")
+offset = Vector2(0, -60)
+
+[node name="bloom_083220" type="Sprite2D" parent="Vegetacion" index="35" unique_id=209616842]
+z_index = 405
+position = Vector2(3220, 405)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("bloom_08")
+offset = Vector2(0, -50)
+
+[node name="grass_043710" type="Sprite2D" parent="Vegetacion" index="36" unique_id=430658778]
+z_index = 441
+position = Vector2(3710, 441)
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("grass_04")
+offset = Vector2(0, -51)
+
+[node name="Islote" type="Sprite2D" parent="Vegetacion" index="37" unique_id=1272755892]
+z_index = 518
+position = Vector2(2180, 518)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("jungle_fig")
+offset = Vector2(0, -160)
+
+[node name="golden_tree2720" type="Sprite2D" parent="Vegetacion" index="38" unique_id=374000009]
+z_index = 361
+position = Vector2(2720, 361)
+scale = Vector2(0.93, 0.93)
+texture = ExtResource("golden_tree")
+offset = Vector2(0, -160)
+
+[node name="casa_miis3560" type="Sprite2D" parent="Vegetacion" index="39" unique_id=862809459]
+z_index = 395
+position = Vector2(3560, 395)
+scale = Vector2(0.93, 0.93)
+texture = ExtResource("casa_miis")
+offset = Vector2(0, -170)
+
+[node name="casa_peek3200" type="Sprite2D" parent="Vegetacion" index="40" unique_id=552538382]
+z_index = 378
+position = Vector2(3200, 378)
+scale = Vector2(0.76, 0.76)
+texture = ExtResource("casa_peek")
+offset = Vector2(0, -170)
+
+[node name="huellas680" type="Sprite2D" parent="Vegetacion" index="41" unique_id=554848985]
+z_index = 5
+position = Vector2(680, 403)
+rotation = -0.14
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas940" type="Sprite2D" parent="Vegetacion" index="42" unique_id=2109777370]
+z_index = 5
+position = Vector2(940, 410)
+rotation = 0.15
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas606" type="Sprite2D" parent="Vegetacion" index="43" unique_id=467621122]
+z_index = 5
+position = Vector2(606, 629)
+rotation = 0.03
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas1250" type="Sprite2D" parent="Vegetacion" index="44" unique_id=950998108]
+z_index = 5
+position = Vector2(1250, 566)
+rotation = -0.12
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas1840" type="Sprite2D" parent="Vegetacion" index="45" unique_id=1033698965]
+z_index = 5
+position = Vector2(1840, 478)
+rotation = -0.22
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas2450" type="Sprite2D" parent="Vegetacion" index="46" unique_id=745897751]
+z_index = 5
+position = Vector2(2450, 449)
+rotation = 0.2
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas2730" type="Sprite2D" parent="Vegetacion" index="47" unique_id=523782918]
+z_index = 5
+position = Vector2(2730, 597)
+rotation = -0.1
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="huellas3035" type="Sprite2D" parent="Vegetacion" index="48" unique_id=230945227]
+z_index = 5
+position = Vector2(3035, 520)
+rotation = 0.05
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("huellas")
+offset = Vector2(0, -40)
+
+[node name="Life" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("life")
+
+[node name="Wind" type="AudioStreamPlayer2D" parent="Life"]
+position = Vector2(980, 340)
+stream = ExtResource("wind")
+max_distance = 1160.0
+bus = &"Ambiente"
+
+[node name="Birds" type="AudioStreamPlayer2D" parent="Life"]
+position = Vector2(2280, 410)
+stream = ExtResource("birds")
+max_distance = 950.0
+bus = &"Ambiente"
+
+[node name="Leaves" type="Node2D" parent="Life"]
+z_index = 800
+modulate = Color(0.78, 0.9, 0.78, 1)
+
+[node name="Fern0" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(28, 728)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern1" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(870, 741)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern2" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(1640, 754)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern3" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(1870, 728)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern4" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(2770, 741)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern5" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(3630, 754)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")
+
+[node name="Fern6" type="Sprite2D" parent="Life/Leaves"]
+position = Vector2(4050, 728)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("grass_04")

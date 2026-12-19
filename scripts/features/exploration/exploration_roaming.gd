@@ -1,5 +1,5 @@
-extends RefCounted
 class_name ExplorationRoaming
+extends RefCounted
 
 ## Entrada, marcha y destino de un suelo con profundidad. La escena aporta sus obstáculos.
 var walker: KalinWalker
@@ -27,6 +27,11 @@ func target(location: Vector2, obstacles: Array[Rect2]) -> void:
 		clampf(location.x, bounds.position.x + 1, bounds.end.x - 11),
 		clampf(location.y, bounds.position.y + 1, bounds.end.y - 11)
 	)
+	# Una celda centrada fuera del suelo deja inaccesibles los clics en el borde.
+	var cell: float = VillageGround.CELL
+	destination = destination.snapped(Vector2.ONE * cell).clamp(
+		(bounds.position / cell).ceil() * cell, ((bounds.end - Vector2.ONE) / cell).floor() * cell
+	)
 	route = VillageGround.route_with_obstacles(body.position, destination, bounds, obstacles)
 
 
@@ -53,12 +58,26 @@ func step(
 			direction = body.position.direction_to(route[0])
 	var velocity: Vector2 = direction.normalized() * speed
 	var next: Vector2 = body.position + velocity * delta
+	if not route.is_empty():
+		next = body.position.move_toward(route[0], speed * delta)
+	else:
+		next = next.clamp(bounds.position, bounds.end - Vector2.ONE)
+		if VillageGround.blocked_by_obstacles(next, bounds, obstacles):
+			var slide: Vector2 = Vector2(next.x, body.position.y)
+			next = (
+				Vector2(body.position.x, next.y)
+				if VillageGround.blocked_by_obstacles(slide, bounds, obstacles)
+				else slide
+			)
 	if VillageGround.blocked_by_obstacles(next, bounds, obstacles):
 		velocity = Vector2.ZERO
 	else:
 		body.position = next
 	body.z_index = int(body.position.y)
-	walker.step(velocity, delta, reduced)
+	var heading: Vector2 = Vector2.ZERO
+	if not route.is_empty():
+		heading = body.position.direction_to(route[mini(4, route.size() - 1)])
+	walker.step(velocity, delta, reduced, heading)
 	walker.apply_depth(body.position.y, Vector2(bounds.position.y, bounds.end.y))
 	return false
 
