@@ -123,6 +123,9 @@ var _practice_fallback: bool:
 
 const TRIAL = preload("res://scripts/features/exercises/spell_trial.gd")
 var trial: TRIAL
+const KITCHEN = preload("res://scripts/worlds/world4/walkable_kitchen.gd")
+var kitchen: KITCHEN
+var served_plate: Control
 
 
 func _ready() -> void:
@@ -136,6 +139,12 @@ func _ready() -> void:
 	trial = TRIAL.new()
 	trial.setup(feedback_label, _undo_quality)
 	trial.enable_kitchen()
+	kitchen = KITCHEN.new()
+	kitchen.locked = func() -> bool: return mission_break.visible or libro.visible or _resolving
+	$UI.add_child(kitchen)
+	$UI.move_child(kitchen, mission_break.get_index())
+	kitchen.delivery.connect(_deliver_order)
+	kitchen.changed.connect(func(): GameManager.checkpoint(self))
 	_setup_drop_slots()
 	header.menu_pressed.connect(_on_menu_pressed)
 	header.book_pressed.connect(_on_book_pressed)
@@ -158,8 +167,11 @@ func _ready() -> void:
 				recall.focus_answer()
 				guide.watch_action(recall)
 			else:
-				_refresh_step()
-				guide.watch_action(food_slot)
+				if kitchen.visible:
+					kitchen.help()
+				else:
+					_refresh_step()
+					guide.watch_action(food_slot)
 	)
 	var state: Dictionary = GameManager.get_scene_state(self)
 	_exercise.restore_attempt(state)
@@ -180,6 +192,9 @@ func _ready() -> void:
 	if not _resolving:
 		var food: String = str(state.get("food", ""))
 		var modifier: String = str(state.get("modifier", ""))
+		if kitchen.visible and not state.get("waiting", false):
+			kitchen.restore(state)
+			return
 		if food in food_buttons:
 			_select_food(food)
 		if state.has("modifier") and modifier in modifier_buttons:
@@ -193,6 +208,11 @@ func _ready() -> void:
 
 
 func _build_round_plan(state: Dictionary = {}) -> void:
+	# Las estaciones son parte de la campaña aunque ya se conozcan las palabras.
+	# Al reanudar respetamos los planes antiguos con menos turnos guiados.
+	if not state.has("plan"):
+		_exercise.build_plan(challenges.size(), state)
+		return
 	var presented: Array[bool] = []
 	for challenge: ExerciseEntry in challenges:
 		presented.append(
@@ -230,6 +250,7 @@ func _is_guided_phase() -> bool:
 
 
 func _show_round() -> void:
+	kitchen.hide()
 	guide.stop()
 	mission_break.hide()
 	trial.clear()
@@ -324,8 +345,13 @@ func _show_round() -> void:
 			_exercise.phase_size()
 		]
 	)
-	PHRASE_BUILDER.focus_first_visible(food_grid)
-	if round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
+	if guided and not _practice_fallback:
+		_open_kitchen(challenge)
+	else:
+		PHRASE_BUILDER.focus_first_visible(food_grid)
+	if kitchen.visible:
+		guide.stop()
+	elif round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
 		call_deferred("_show_help")
 	else:
 		guide.watch_action(food_slot)
@@ -342,6 +368,26 @@ func _show_round() -> void:
 			recent.animal
 		)
 	GameManager.checkpoint(self)
+
+
+func _open_kitchen(entry: ExerciseEntry) -> void:
+	var cut: bool = (
+		entry.food in ["janal", "K'úum"] or (entry.food == "ich" and entry.modifier != "mejen")
+	)
+	if entry.food == "ja'as":
+		cut = entry.modifier == "mejen"
+	kitchen.start(entry, round_index + 1, cut)
+	get_viewport().gui_release_focus()
+
+
+func _deliver_order(item: String, modifier: String) -> void:
+	if kitchen.plated:
+		served_plate = kitchen.gesture.board.serving_copy()
+		served_plate.position = kitchen.hero.position - Vector2(106, 115)
+	kitchen.hide()
+	selected_food = item
+	selected_modifier = modifier
+	_on_serve_pressed()
 
 
 func _refresh_step() -> void:
@@ -423,6 +469,7 @@ func _update_modifier_slot() -> void:
 
 
 func _select_food(value: String) -> void:
+	kitchen.hide()
 	if _resolving:
 		return
 	guide.stop()
@@ -460,6 +507,8 @@ func _undo_quality() -> void:
 
 
 func _celebrate_selection(slot: Control) -> void:
+	var keep_plate: bool = trial.plated and slot == modifier_slot
+	var keep_cut: bool = trial.board.prepared
 	trial.clear()
 	result_art.hide()
 	feedback_label.offset_left = _feedback_left
@@ -478,6 +527,8 @@ func _celebrate_selection(slot: Control) -> void:
 		trial.from_field(selected_food)
 	else:
 		trial.compare(selected_food, selected_modifier)
+		if keep_plate:
+			trial.replate(keep_cut)
 	GameManager.checkpoint(self)
 	if round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
 		_show_help()
@@ -608,6 +659,12 @@ func _on_replay_pressed() -> void:
 
 
 func _render_success(animate: bool) -> void:
+	kitchen.hide()
+	var plate: Control = served_plate
+	served_plate = null
+	if animate and trial.plated:
+		trial.board.progress = 1.0 if trial.board.prepared else 0.0
+		plate = trial.board.serving_copy()
 	trial.clear()
 	_exercise.resolve()
 	var result: ExerciseEntry = _current_challenge()
@@ -638,20 +695,29 @@ func _render_success(animate: bool) -> void:
 	feedback_label.offset_left = _feedback_left
 	if animate:
 		CharacterReaction.play(animal_sprite)
-		_deliver_food(challenge)
+		_deliver_food(challenge, plate)
 		guide.page_to_book(
 			recall.global_position, $UI/LevelHeader/Bar/BookButton.get_global_rect().get_center()
 		)
 	GameManager.checkpoint(self)
 
 
-func _deliver_food(challenge: ExerciseEntry) -> void:
-	var serving: MeaningIllustration = illustration_scene.instantiate() as MeaningIllustration
-	serving.size = Vector2(140, 110)
-	serving.position = food_slot.get_global_rect().get_center() - serving.size * 0.5
-	$UI.add_child(serving)
+func _deliver_food(challenge: ExerciseEntry, plate: Control) -> void:
+	var serving: Control = plate
+	if not serving:
+		var art: MeaningIllustration = illustration_scene.instantiate() as MeaningIllustration
+		art.size = Vector2(140, 110)
+		art.position = food_slot.get_global_rect().get_center() - art.size * 0.5
+		$UI.add_child(art)
+		art.show_meaning(challenge.food, challenge.modifier)
+		serving = art
+	else:
+		$UI.add_child(serving)
 	_serving = serving
-	serving.show_meaning(challenge.food, challenge.modifier)
+	if AccessibilityManager.reduced_motion:
+		serving.position = animal_sprite.get_global_rect().get_center() + Vector2(20, 15)
+		serving.create_tween().tween_interval(0.65).finished.connect(serving.queue_free)
+		return
 	var tween: Tween = serving.create_tween()
 	(
 		tween
@@ -669,6 +735,9 @@ func _deliver_food(challenge: ExerciseEntry) -> void:
 
 
 func _show_help() -> void:
+	if kitchen.visible and not mission_break.visible:
+		kitchen.show_steps()
+		return
 	if mission_break.visible:
 		guide.point_at(mission_break.continue_button)
 		return
@@ -714,6 +783,11 @@ func get_checkpoint_state() -> Dictionary:
 		else [selected_food, selected_modifier]
 	)
 	var state: Dictionary = _exercise.snapshot("food", "modifier", answers, recall.scaffold_state())
+	if kitchen.visible:
+		state["food"] = kitchen.food
+		state["modifier"] = kitchen.quality
+		state["kitchen_cut"] = kitchen.cooked
+		state["kitchen_plate"] = kitchen.plated
 	if not _combination_plan.is_empty():
 		state.merge(
 			{
@@ -736,6 +810,7 @@ func mark_learning_help() -> void:
 
 
 func _practice_with_cards() -> void:
+	kitchen.hide()
 	mark_learning_help()
 	_practice_fallback = true
 	ExerciseRecallFlow.expand_for_recall(choices_panel, spell_panel, recall, false)

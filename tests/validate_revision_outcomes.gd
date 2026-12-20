@@ -46,6 +46,107 @@ func _exercise_views() -> void:
 			scene.get_node("ScreenLayout").refresh()
 			await process_frame
 			await process_frame
+			if world == 4:
+				var room: Control = scene.kitchen
+				_check(room.visible, "Cocina al empezar")
+				await _capture("puesto_" + suffix)
+				scene._show_help()
+				_check(room.slides.visible, "Ayuda abre la guía")
+				for page: int in 6:
+					_check(room.slides.page == page, "Paso de cocina")
+					if page == 4:
+						await _capture("ayuda_plato_" + suffix)
+					room.slides.navigate(KEY_RIGHT)
+				_check(not room.slides.visible, "Volver a cocinar")
+				for item: String in room.FOODS:
+					var station: Rect2 = room.stations[item][0]
+					room.go(station.get_center())
+					room._process(3.0)
+					_check(
+						(
+							room.food == item
+							and absf(room.hero.position.y - 58 - station.get_center().y) < 10
+						),
+						"Alineación de " + item
+					)
+				room.go(Vector2(80, 62))
+				room._process(2.0)
+				_check(room.food == "ja'", "Caminar hasta el agua")
+				room._process(1.0)
+				_check(not room.key_tip.visible and not room.cue.visible, "Agua sin pista de plato")
+				room._process(1.1)
+				_check(room.key_tip.visible, "Recordatorio de E")
+				await _capture("despensa_" + suffix)
+				var sample: ExerciseEntry = ExerciseEntry.new()
+				sample.food = "ich"
+				sample.animal = room.expected.animal
+				sample.sprite = room.expected.sprite
+				sample.translation = "Fruta"
+				room.start(sample, 1, true)
+				room.use_station("plate")
+				var empty: Dictionary = scene.get_checkpoint_state()
+				room.start(sample, 1, true)
+				room.restore(empty)
+				_check(
+					room.plated and room.food.is_empty() and is_instance_valid(room.plate),
+					"Reanudar con plato vacío"
+				)
+				await _capture("plato_vacio_" + suffix)
+				room.use_station("ich")
+				_check(room.plated and room.food == "ich", "Plato primero")
+				room.use_station("give")
+				_check(
+					not scene._awaiting_continue and room.visible,
+					"No entregar fruta entera cuando piden trocitos"
+				)
+				room.go(room.stations["cut"][0].get_center())
+				room._process(2.0)
+				await _capture("corte_" + suffix)
+				for i: int in 4:
+					room.gesture.trace(room.gesture.target(i))
+				_check(room.cooked and room.plated, "Dos cortes conservan el plato")
+				var early: Dictionary = scene.get_checkpoint_state()
+				room.start(sample, 1, true)
+				room.use_station("ich")
+				room.use_station("cut")
+				for i: int in 4:
+					room.gesture.trace(room.gesture.target(i))
+					if i == 1:
+						await _capture("primer_corte_" + suffix)
+				_check(room.cooked and not room.plated, "Corte sin plato")
+				room._process(0.8)
+				_check(room.cue.visible, "Señalar el plato")
+				await _capture("emplatar_" + suffix)
+				room.use_station("plate")
+				room._process(0.1)
+				_check(not room.cue.visible, "Quitar pista al emplatar")
+				var saved: Dictionary = scene.get_checkpoint_state()
+				for field: String in ["food", "modifier", "kitchen_cut", "kitchen_plate"]:
+					_check(saved[field] == early[field], "Mismo resultado en ambos órdenes")
+				room.start(sample, 1, false)
+				room.restore(saved)
+				_check(room.food == "ich" and room.cooked and room.plated, "Reanudar plato cortado")
+				room.use_station("plate")
+				room.use_station("give")
+				_check(
+					not scene._awaiting_continue, "No entregar fruta cortada cuando la piden entera"
+				)
+				room.use_station("janal")
+				room.use_station("mix")
+				for i: int in 5:
+					room.gesture.trace(room.gesture.target(i))
+				_check(
+					not room.cooked and room.gesture.visible,
+					"Una vuelta todavía no completa la mezcla"
+				)
+				await _capture("segunda_vuelta_" + suffix)
+				for i: int in range(5, 9):
+					room.gesture.trace(room.gesture.target(i))
+				_check(room.cooked and room.plated, "Dos vueltas conservan el plato")
+				room.use_station("ja'")
+				_check(not room.plated, "El agua utiliza su vaso")
+				scene._open_kitchen(scene._current_challenge())
+				scene._select_food("ja'")
 			var slots: Array[Control] = []
 			slots.assign(
 				(
@@ -129,10 +230,26 @@ func _exercise_views() -> void:
 				scene._select_modifier("ki'")
 				scene.trial.prepare.pressed.emit()
 				_check(scene.trial.plated and not scene.trial.original.visible, "Emplatar fruta")
+				var board: Control = scene.trial.board
+				board.tool.pressed.emit()
+				_check(
+					board.prepared and scene.selected_modifier == "ki'", "Cortar conserva la frase"
+				)
+				scene._select_modifier("mejen")
+				var small: float = board.portion
+				scene._select_modifier("nojoch")
+				_check(
+					board.portion > small and board.prepared and scene.trial.plated,
+					"Ampliar la porción sin volver a cortar"
+				)
 				await _capture("cocina_" + suffix)
+				board.tool.pressed.emit()
+				_check(not board.prepared, "Deshacer corte")
+				board.tool.pressed.emit()
 				scene._select_food("ja'as")
 				_check(
-					not scene.trial.plated and scene.trial.original.visible, "Rectificar alimento"
+					not scene.trial.plated and not board.prepared and scene.trial.original.visible,
+					"Rectificar alimento"
 				)
 				scene.trial.prepare.pressed.emit()
 				scene.trial.prepare.pressed.emit()
@@ -167,6 +284,34 @@ func _exercise_views() -> void:
 					scene._select_modifier(quality)
 			scene._show_help()
 			await _capture("ayuda_tarjetas_%d_%s" % [world, suffix])
+			if world == 4 and not quality.is_empty():
+				scene.trial.prepare.pressed.emit()
+				scene.trial.board.tool.pressed.emit()
+				scene._on_serve_pressed()
+				_check(
+					scene._awaiting_continue and is_instance_valid(scene._serving),
+					"Entregar el plato preparado"
+				)
+				await process_frame
+			if world == 4:
+				scene = await _scene(key, {"layout_seed": 743})
+				scene.mission_break.hide()
+				var kitchen: Control = scene.kitchen
+				var task: ExerciseEntry = scene._current_challenge()
+				kitchen.use_station(task.food)
+				if not task.modifier.is_empty():
+					kitchen.use_station("q" + str(kitchen.QUALITIES.find(task.modifier)))
+				if kitchen.needs_prep:
+					kitchen.use_station("mix" if task.food == "janal" else "cut")
+					for step: int in 9 if task.food == "janal" else 4:
+						kitchen.gesture.trace(kitchen.gesture.target(step))
+				if task.food != "ja'":
+					kitchen.use_station("plate")
+				kitchen.use_station("give")
+				_check(
+					scene._awaiting_continue and not kitchen.visible, "Entrega desde la cocina real"
+				)
+				await process_frame
 			scene = await _scene(key, PhraseExerciseFixture.recall_state(743))
 			scene.mission_break.hide()
 			scene.guide.stop()

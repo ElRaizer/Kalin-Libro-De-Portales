@@ -126,10 +126,32 @@ Los pedidos nuevos incluyen ambos retos. Se respetan las listas ya guardadas.
 
 El plato pequeño recibe una naranja y el grande tres. Las flores acompañan
 la cualidad de belleza y el aroma aparece sobre la comida deliciosa.
-En el mercado, seleccionar un alimento de la milpa muestra su origen y la
+Los planes nuevos incluyen un turno en la cocina por cada pedido, incluso con
+vocabulario aprendido. Los planes guardados conservan su secuencia.
+En los turnos guiados de la cocina, Kalin camina con WASD o flechas y usa E
+en el puesto resaltado. Un clic en un puesto lo lleva hasta allí y lo activa.
+El pasillo de la despensa permite situarse frente a cada ingrediente.
+Tras dos segundos quieto junto a una estación aparece E. La flecha del plato
+indica cuándo emplatar. Ayuda pausa el recorrido y permite consultar seis
+pasos sin cambiar el pedido. Con movimiento reducido las pistas quedan fijas.
+El pedido distingue ingredientes enteros, cortados y mezclados. La tabla
+requiere dos trazos hacia abajo y el tazón dos vueltas siguiendo las flechas.
+Se puede tomar el plato antes del ingrediente o después. Se conserva al
+cortar, mezclar y cambiar de alimento sólido, incluso al reanudar el pedido.
+El agua se lleva en su vaso y deja el plato en el puesto.
+También se aceptan las teclas indicadas. La franja inferior cambia la cualidad.
+Salvo el agua, los alimentos se emplatan antes de entregarlos al vecino.
+El guardado conserva alimento, cualidad, preparación y emplatado. Un gesto
+a medias se reinicia. La escritura mantiene la práctica asistida con tarjetas.
+
+En la práctica con tarjetas del mercado, seleccionar un alimento de la milpa muestra su origen y la
 porción. Con una cualidad válida, «Emplatar» permite revisar la presentación.
-«Retirar» vuelve a la comparación. Cambiar el ingrediente descarta el montaje.
-El ensayo es temporal y solo «Servir» evalúa el pedido.
+La tabla permite cortar fruta, rebanar plátano, partir calabaza o mezclar
+la comida. La cualidad puede cambiarse sin repetir el corte. «Deshacer»
+restaura el ingrediente entero y «Retirar» vuelve a la comparación. Cambiar el ingrediente descarta el montaje.
+El ensayo es temporal y solo «Servir» evalúa el pedido. En los aciertos
+se entrega la presentación elegida. El agua, los pedidos sin cualidad
+y el recuerdo escrito conservan la entrega directa.
 
 Probar con validate_revision_outcomes en las dos dimensiones de pantalla.
 

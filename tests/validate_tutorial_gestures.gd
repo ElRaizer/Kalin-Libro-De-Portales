@@ -310,6 +310,8 @@ func _cards_and_buttons() -> void:
 	scene._show_help()
 	_control_click(scene.guide, scene.cast_button, "Crear objeto")
 	scene = await _scene("world4_level1")
+	scene._practice_with_cards()
+	scene._show_help()
 	wanted = scene._current_challenge()
 	_card_drag(scene, scene.food_buttons[wanted.food], scene.food_slot, "Alimento hacia su hueco")
 	scene._select_food(wanted.food)

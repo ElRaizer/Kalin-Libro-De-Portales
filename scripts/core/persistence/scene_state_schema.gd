@@ -20,6 +20,8 @@ const NUMBERS := [
 	"floor"
 ]
 const FLAGS := [
+	"kitchen_cut",
+	"kitchen_plate",
 	"waiting",
 	"complete",
 	"dialogue_open",
