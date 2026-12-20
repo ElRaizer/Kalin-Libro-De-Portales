@@ -13,7 +13,8 @@ const HARVEST: Dictionary = {
 	"K'úum": preload("res://Arte/exploracion/prop_calabaza_kuum.svg")
 }
 var prepare: Button
-var plating_motion: Tween
+const BOARD = preload("res://scripts/features/exercises/kitchen_board.gd")
+var board: BOARD
 var plated: bool = false
 var motion: Tween
 var pieces: Array[TextureRect] = []
@@ -58,6 +59,9 @@ func setup(message: Label, undo: Callable) -> void:
 
 
 func enable_kitchen() -> void:
+	board = BOARD.new()
+	comparison.add_child(board)
+	board.setup(feedback)
 	prepare = Button.new()
 	prepare.theme_type_variation = &"KalinPrimaryButton"
 	prepare.position = Vector2(230, 4)
@@ -90,7 +94,7 @@ func from_field(word: String) -> void:
 		trial.celebrate()
 
 
-func _plate_food() -> void:
+func _plate_food(keep_cut: bool = false) -> void:
 	if not prepare.is_visible_in_tree():
 		return
 	var word: String = trial.word
@@ -102,24 +106,13 @@ func _plate_food() -> void:
 	prepare.text = "Retirar"
 	original.hide()
 	arrow.hide()
-	trial.position.x = 122
-	trial.world_mat.hide()
-	var dish: TextureRect = TextureRect.new()
-	dish.texture = PLATE
-	dish.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dish.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dish.size = Vector2(200, 78)
-	dish.position = Vector2(111, 71)
-	comparison.add_child(dish)
-	comparison.move_child(dish, 0)
-	pieces.append(dish)
-	trial.position.y = 1
-	if not AccessibilityManager.reduced_motion:
-		plating_motion = create_tween()
-		plating_motion.tween_property(trial, "position:y", 1.0, 0.32).from(-36.0).set_trans(
-			Tween.TRANS_SINE
-		)
-	feedback.text = "¿Listo para servir?"
+	trial.hide()
+	board.place(trial, keep_cut)
+
+
+func replate(keep_cut: bool) -> void:
+	if prepare.visible and visible:
+		_plate_food(keep_cut)
 
 
 func _illustration(x: float) -> MeaningIllustration:
@@ -250,8 +243,8 @@ func clear() -> void:
 		motion.kill()
 		motion = null
 	if prepare:
-		if plating_motion:
-			plating_motion.kill()
+		board.reset()
+		trial.show()
 		reset.show()
 		prepare.hide()
 		plated = false
