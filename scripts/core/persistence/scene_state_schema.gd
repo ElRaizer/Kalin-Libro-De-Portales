@@ -20,6 +20,7 @@ const NUMBERS := [
 	"floor"
 ]
 const FLAGS := [
+	"in_patio",
 	"kitchen_cut",
 	"kitchen_plate",
 	"waiting",
@@ -47,6 +48,7 @@ const TEXT := [
 	"replay_run"
 ]
 const LISTS := [
+	"gardens",
 	"known",
 	"met",
 	"examined",

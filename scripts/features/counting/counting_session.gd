@@ -26,6 +26,8 @@ var units: int = 0
 var shell: bool = false
 var active_floor: MayaNumeral.Floor = MayaNumeral.Floor.UNITS
 var mistakes: int = 0
+enum Task { WRITE, READ, COMPLETE }
+var gardens: Array[int] = []
 var _targets: Array[int] = []
 var _plan_key: String = ""
 
@@ -41,6 +43,16 @@ func restore(state: Dictionary, content: CountingSet) -> void:
 		# Un checkpoint de semilla conserva sus cantidades; la siguiente captura guarda el plan.
 		_targets = _shuffled_targets(content).slice(0, content.round_count)
 	round_index = clampi(_int(state.get("round"), 0), 0, content.round_count)
+	gardens.clear()
+	var saved: Variant = state.get("gardens", [])
+	if content.round_count == 8:
+		for i: int in maxi(0, mini(3, round_index / 2)):
+			var id: int = _int(saved[i], -1) if saved is Array and i < saved.size() else -1
+			if id not in [0, 1, 2] or id in gardens:
+				id = 0
+				while id in gardens:
+					id += 1
+			gardens.append(id)
 	if round_index >= content.round_count:
 		return
 	twenties = clampi(_int(state.get("twenties"), 0), 0, MayaNumeral.MAX_TWENTIES)
@@ -52,6 +64,8 @@ func restore(state: Dictionary, content: CountingSet) -> void:
 		else MayaNumeral.Floor.UNITS
 	)
 	mistakes = clampi(_int(state.get("mistakes"), 0), 0, MAX_MISTAKES)
+	if task(content) == Task.COMPLETE and numeral_value() < initial_amount(content):
+		set_amount(initial_amount(content))
 	# El indicador de espera sólo vale si la tablilla guardada es correcta.
 	waiting = state.get("waiting") is bool and state.waiting and is_solved(target(content))
 
@@ -67,6 +81,7 @@ func snapshot() -> Dictionary:
 			"shell": shell,
 			"floor": int(active_floor),
 			"mistakes": mistakes,
+			"gardens": gardens.duplicate(),
 			"targets": _targets.duplicate()
 		}
 		. duplicate(true)
@@ -144,7 +159,13 @@ func target(content: CountingSet) -> int:
 
 
 ## Animal que pide el número de esta ronda.
+func gardener(content: CountingSet, plot: int) -> String:
+	return content.requesters[(seed_value + plot) % content.requesters.size()]
+
+
 func requester(content: CountingSet) -> String:
+	if not gardens.is_empty():
+		return gardener(content, gardens.back())
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = hash("%d:%d:requester" % [seed_value, round_index])
 	return content.requesters[random.randi_range(0, content.requesters.size() - 1)]
@@ -241,3 +262,38 @@ static func _int(value: Variant, fallback: int) -> int:
 	if (value is int or value is float) and is_finite(float(value)):
 		return int(clampf(float(value), -2000000000, 2000000000))
 	return fallback
+
+
+func task(content: CountingSet) -> Task:
+	if content.round_count != 8 or round_index < content.guided_rounds:
+		return Task.WRITE
+	if round_index in [3, 6]:
+		return Task.READ
+	if round_index in [4, 7] and target(content) > 1:
+		return Task.COMPLETE
+	return Task.WRITE
+
+
+func initial_amount(content: CountingSet) -> int:
+	if task(content) != Task.COMPLETE:
+		return 0
+	return maxi(1, target(content) - 3 - (seed_value + round_index) % 10)
+
+
+func set_amount(amount: int) -> void:
+	twenties = MayaNumeral.twenties_of(amount)
+	units = MayaNumeral.units_of(amount)
+	shell = MayaNumeral.needs_shell(amount)
+
+
+func adjust(content: CountingSet, delta: int) -> bool:
+	var amount: int = numeral_value() + delta
+	if (
+		waiting
+		or task(content) == Task.WRITE
+		or amount < initial_amount(content)
+		or amount > MayaNumeral.max_value()
+	):
+		return false
+	set_amount(amount)
+	return true
