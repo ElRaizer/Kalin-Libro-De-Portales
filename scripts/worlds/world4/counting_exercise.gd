@@ -13,6 +13,15 @@ const COUNT_NOTES: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 
 @export var content: CountingSet
 
+const BASKET = preload("res://scripts/features/counting/seed_basket.gd")
+const COURT = preload("res://scripts/features/counting/seed_courtyard.gd")
+const CARRY = preload("res://scripts/features/counting/seed_carry.gd")
+var carry: CARRY
+var crop: TextureRect
+var basket: BASKET
+var patio: COURT
+const SEED_HELP = preload("res://scripts/features/counting/seed_help.gd")
+var slides: SEED_HELP
 var guide: LearningGuide
 var _session: CountingSession = CountingSession.new()
 var _help_stage: int = 0
@@ -62,12 +71,39 @@ func _ready() -> void:
 	bar_button.pressed.connect(_on_bar_pressed)
 	shell_button.pressed.connect(_on_shell_pressed)
 	clear_button.pressed.connect(_on_clear_pressed)
-	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _show_help)
+	slides = SEED_HELP.new()
+	$UI.add_child(slides)
+	slides.hint_requested.connect(_show_help)
+	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _manual)
+	basket = BASKET.new()
+	$UI/StagePanel.add_child(basket)
+	basket.setup(provision, upper_numeral)
+	basket.change.connect(_adjust)
+	carry = CARRY.new()
+	$UI.add_child(carry)
+	carry.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	carry.hide()
+	crop = TextureRect.new()
+	crop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	animal_sprite.add_child(crop)
+	crop.size = Vector2(78, 91)
+	crop.position = Vector2(220, 29)
+	patio = COURT.new()
+	patio.blocked = func() -> bool: return libro.visible or _navigating
+	$UI.add_child(patio)
+	patio.chosen.connect(_choose)
 	var state: Dictionary = GameManager.get_scene_state(self)
 	if not state.has("layout_seed"):
 		state.layout_seed = randi_range(1, 2000000000)
 	_session.restore(state, content)
+	for plot: int in 3:
+		patio.set_gardener(plot, GameManager.get_visual_texture(_session.gardener(content, plot)))
+	patio.introduced = state.get("in_patio", false) == true or _session.round_index > 1
 	_show_round()
+	if state.get("in_patio", false) == true and _session.waiting and _visit_due():
+		_on_action_pressed()
 
 
 ## Número que se busca en la ronda actual.
@@ -83,6 +119,9 @@ func _show_round() -> void:
 		_finish_level()
 		return
 	var target: int = current_target()
+	crop.visible = not _session.gardens.is_empty()
+	if crop.visible:
+		crop.texture = COURT.SCENERY[_session.gardens.back()]
 	var requester: String = _session.requester(content)
 	round_label.text = "Reparto %d de %d" % [_session.round_index + 1, content.round_count]
 	animal_label.text = requester
@@ -101,11 +140,15 @@ func _show_round() -> void:
 	action_button.text = "Comprobar ✦"
 	action_button.disabled = false
 	_refresh_tablet()
+	_mode(_session.task(content) != CountingSession.Task.WRITE and not _session.waiting)
 	_update_progress()
 	if _session.waiting:
 		_render_success(false)
 	else:
-		dot_button.grab_focus()
+		if basket.visible:
+			basket.buttons[1].grab_focus()
+		else:
+			dot_button.grab_focus()
 		if _session.round_index == 0 and "numbers" not in GameManager.session.tutorials_seen:
 			call_deferred("_show_help")
 	GameManager.checkpoint(self)
@@ -204,6 +247,8 @@ func _place(action: Callable) -> void:
 			AudioManager.play_sfx("camino_bloqueado")
 			_set_feedback("La concha va en el piso de abajo cuando está vacío.", COLOR_ERROR)
 	_refresh_tablet()
+	if result == CountingSession.Placement.CARRIED:
+		carry.group(lower_numeral, upper_numeral)
 	GameManager.checkpoint(self)
 
 
@@ -219,9 +264,15 @@ func _on_clear_pressed() -> void:
 func _on_action_pressed() -> void:
 	if _navigating or _session.is_finished(content.round_count):
 		return
+	if patio.visible:
+		return
 	if _session.waiting:
-		_session.next_round()
-		_show_round()
+		if _visit_due():
+			guide.stop()
+			patio.enter(_session.gardens)
+			GameManager.checkpoint(self)
+			return
+		_advance_round()
 		return
 	var target: int = current_target()
 	if _session.is_solved(target):
@@ -230,7 +281,13 @@ func _on_action_pressed() -> void:
 	_session.miss()
 	AudioManager.play_sfx("error_suave")
 	CharacterReaction.play(animal_sprite, false)
-	_set_feedback(_mistake_hint(target), COLOR_ERROR)
+	if basket.visible:
+		_set_feedback(
+			"Faltan semillas." if _session.numeral_value() < target else "Retira algunas semillas.",
+			COLOR_ERROR
+		)
+	else:
+		_set_feedback(_mistake_hint(target), COLOR_ERROR)
 	if _session.mistakes >= 2:
 		_help_stage = 2
 		_show_help()
@@ -261,6 +318,7 @@ func _resolve() -> void:
 
 func _render_success(animate: bool) -> void:
 	_session.waiting = true
+	_mode(false)
 	guide.stop()
 	var target: int = current_target()
 	_set_feedback(
@@ -278,6 +336,8 @@ func _render_success(animate: bool) -> void:
 	_set_pieces_enabled(false)
 	_refresh_tablet()
 	action_button.text = "Continuar →"
+	if _visit_due():
+		action_button.text = "Al patio →"
 	action_button.disabled = false
 	action_button.grab_focus()
 	mission_progress.update_progress(
@@ -298,10 +358,7 @@ func _finish_level() -> void:
 	GameManager.complete_level(4, 2)
 	completion.show_completion(
 		"¡El reparto está listo!",
-		(
-			"Los vecinos trajeron semillas y tú anotaste las cantidades con numerales mayas."
-			+ " Ahora podemos compartirlas."
-		),
+		"Contaste las semillas y las repartiste con los vecinos." + " Ahora podemos compartirlas.",
 		"Al portal →"
 	)
 	GameManager.checkpoint(self)
@@ -309,6 +366,7 @@ func _finish_level() -> void:
 
 # ─── Presentación ────────────────────────────────────────────────────────────
 func _refresh_tablet() -> void:
+	carry.settle()
 	upper_numeral.show_value(_session.twenties)
 	lower_numeral.show_value(_session.units, _session.shell)
 	upper_floor.set_pressed_no_signal(_session.active_floor == MayaNumeral.Floor.TWENTIES)
@@ -324,8 +382,29 @@ func _set_pieces_enabled(enabled: bool) -> void:
 	clear_button.disabled = not enabled
 
 
+func _manual() -> void:
+	if slides.visible:
+		slides.dismiss()
+	elif patio.visible or _session.waiting or _session.is_finished(content.round_count):
+		_show_help()
+	else:
+		guide.stop()
+		slides.show_page(int(_session.task(content)))
+
+
 func _show_help() -> void:
 	if _session.is_finished(content.round_count) or _navigating:
+		return
+	if patio.visible:
+		patio.suggest()
+		return
+	if basket.visible:
+		var difference: int = current_target() - _session.numeral_value()
+		if difference == 0:
+			guide.point_at(action_button)
+		else:
+			var step: int = 20 if absi(difference) >= 20 else (5 if absi(difference) >= 5 else 1)
+			guide.click_at(basket.buttons[step * signi(difference)])
 		return
 	if _session.waiting:
 		guide.point_at(action_button)
@@ -382,6 +461,80 @@ func _set_feedback(text: String, color: Color) -> void:
 	feedback_label.add_theme_color_override("font_color", color)
 
 
+func _visit_due() -> bool:
+	return content.round_count == 8 and _session.round_index in [1, 3, 5, 7]
+
+
+func _choose(index: int) -> void:
+	if not patio.visible or not _session.waiting:
+		return
+	if index >= 0:
+		if index > 2 or index in _session.gardens:
+			return
+		_session.gardens.append(index)
+	elif _session.gardens.size() != 3:
+		return
+	patio.hide()
+	_advance_round()
+
+
+func _advance_round() -> void:
+	_session.next_round()
+	if not _session.is_finished(content.round_count):
+		_session.set_amount(_session.initial_amount(content))
+	_show_round()
+
+
+func _mode(use_basket: bool) -> void:
+	for part: Control in [
+		$UI/StagePanel/StageHint,
+		$UI/StagePanel/UpperLabel,
+		$UI/StagePanel/LowerLabel,
+		$UI/StagePanel/Legend,
+		$UI/StagePanel/Tablet,
+		$UI/StagePanel/Pieces
+	]:
+		part.visible = not use_basket
+	basket.visible = use_basket
+	target_label.visible = true
+	if not _session.gardens.is_empty():
+		round_label.text = (
+			"%s · %d / %d"
+			% [COURT.PLACES[_session.gardens.back()], _session.round_index + 1, content.round_count]
+		)
+	if not use_basket:
+		request_label.text = content.request_text
+		if _session.waiting:
+			hint_label.text = _breakdown(current_target())
+		return
+	basket.update_amount(_session, content, false)
+	var reading: bool = _session.task(content) == CountingSession.Task.READ
+	target_label.visible = false
+	request_label.text = (
+		"¿Cuántas semillas indica la tablilla?" if reading else "Completa el pedido de la tablilla"
+	)
+	hint_label.text = (
+		"Arriba cuenta veintenas. Abajo, unidades."
+		if reading
+		else "Agrega las semillas que faltan."
+	)
+	_set_feedback("Usa + para añadir o − para retirar semillas.", _feedback_color)
+
+
+func _adjust(delta: int) -> void:
+	var before: int = _session.numeral_value()
+	if not basket.visible or not _session.adjust(content, delta):
+		return
+	guide.stop()
+	basket.update_amount(_session, content, true)
+	carry.settle()
+	if MayaNumeral.twenties_of(before) < _session.twenties:
+		carry.group(basket.tray, basket.total)
+	AudioManager.play_sfx("palabra_tomar")
+	_set_feedback("Comprueba cuando esté lista tu canasta.", _feedback_color)
+	GameManager.checkpoint(self)
+
+
 func _update_progress() -> void:
 	mission_progress.update_progress(
 		_session.round_index,
@@ -410,7 +563,9 @@ func _on_replay_pressed() -> void:
 
 
 func get_checkpoint_state() -> Dictionary:
-	return _session.snapshot()
+	var state: Dictionary = _session.snapshot()
+	state["in_patio"] = patio.visible
+	return state
 
 
 func get_configuration_issues() -> PackedStringArray:

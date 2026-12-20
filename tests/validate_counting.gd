@@ -23,6 +23,8 @@ func _initialize() -> void:
 	await _wrong_answers_teach()
 	await _resume_keeps_progress()
 	await _provision_lifecycle()
+	await _carry_animation()
+	await _garden_tasks()
 	await _full_level()
 	finish("Validación de los números")
 
@@ -355,6 +357,8 @@ func _full_level() -> void:
 	var story: Node = load(GameContent.SCENE_PATHS.world4_story2).instantiate()
 	check(story.next_scene_key == "world4_level2", "El capítulo del tianguis abre el nivel")
 	story.free()
+	await _close(current_scene)
+	await process_frame
 
 
 func _open_level(state: Dictionary) -> Node:
@@ -370,3 +374,107 @@ func _close(level: Node) -> void:
 	level.queue_free()
 	current_scene = null
 	await process_frame
+
+
+func _carry_animation() -> void:
+	var preferences: Node = root.get_node("AccessibilityManager")
+	var previous: bool = preferences.reduced_motion
+	preferences.reduced_motion = false
+	var level: Node = await _open_level({"layout_seed": 322})
+	level._session.set_amount(19)
+	level._refresh_tablet()
+	level._on_dot_pressed()
+	check(level._session.numeral_value() == 20 and level._session.shell, "Veintena con cero")
+	check(level.carry.visible, "Animar al agrupar")
+	await create_timer(0.34).timeout
+	await _capture("agrupacion")
+	level._on_clear_pressed()
+	check(
+		not level.carry.visible and level.upper_numeral.self_modulate.a == 1.0, "Cancelar al borrar"
+	)
+	await _close(level)
+	preferences.reduced_motion = previous
+
+
+func _garden_tasks() -> void:
+	var level: Node = await _open_level({"layout_seed": 322})
+	for i: int in 8:
+		if i >= 2:
+			check(
+				(
+					level.animal_sprite.texture
+					== level.patio.neighbors[level._session.gardens.back()].texture
+				),
+				"El vecino cuida su parcela"
+			)
+		level._manual()
+		check(
+			level.slides.visible and level.slides.page == level._session.task(level.content),
+			"Ayuda según tarea"
+		)
+		if i == 3:
+			await _capture("guia_semillas")
+		level.slides.dismiss()
+		if i in [3, 4, 6, 7]:
+			check(level.basket.visible, "Canasta en la ronda %d" % i)
+			check(not level.target_label.visible, "Lectura sin adelantar la cifra")
+			var before: int = level._session.numeral_value()
+			level.basket.buttons[1].pressed.emit()
+			check(level._session.numeral_value() == before + 1, "Añadir una semilla")
+			level.basket.buttons[-1].pressed.emit()
+			check(level._session.numeral_value() == before, "Retirar una semilla")
+			await _capture("canasta_%d" % i)
+			if i == 4:
+				level._on_action_pressed()
+				var saved: Dictionary = level.get_checkpoint_state()
+				await _close(level)
+				level = await _open_level(JSON.parse_string(JSON.stringify(saved)))
+				check(
+					level._session.mistakes == 1 and level._session.numeral_value() == before,
+					"Conservar cesta y errores"
+				)
+		CountingSolver.solve_round(level)
+		level._on_action_pressed()
+		check(level._session.waiting, "Se valida la entrega")
+		level._on_action_pressed()
+		if i % 2 == 1:
+			check(level.patio.visible, "Visita al patio")
+			if i == 1:
+				check(level.patio.value == 19, "Antes de la veintena")
+				await create_timer(1.4).timeout
+				check(level.patio.value == 20, "Veintena y cero")
+				await create_timer(0.8).timeout
+				await _capture("veintena")
+				await create_timer(2.0).timeout
+				check(level.patio.value == 21, "Una unidad suelta")
+				level.patio._back()
+			if i > 1:
+				check(not level.patio.demo.visible, "Demostración solo al inicio")
+			if i == 5:
+				await create_timer(0.42).timeout
+				await _capture("siembra")
+			if i == 7:
+				await create_timer(1.6).timeout
+			if i == 1:
+				level.patio._process(0.8)
+				check(level.patio.hint.visible, "Pista de interacción junto al vecino")
+			else:
+				check(not level.patio.hint.visible, "Sin pista en parcela completada")
+			await _capture("patio_%d" % i)
+			if i == 7:
+				level.patio.close.pressed.emit()
+			else:
+				if i == 1:
+					var key: InputEventKey = InputEventKey.new()
+					key.keycode = KEY_E
+					key.pressed = true
+					level.patio._input(key)
+					check(
+						level.patio.destination.y < level.patio.walker.position.y,
+						"Acercamiento vertical"
+					)
+				else:
+					level.patio.approach([1, 2, 0][i / 2])
+				level.patio._process(3.0)
+	check(level._session.gardens == [1, 2, 0], "Tres espacios en orden elegido")
+	await _close(level)

@@ -7,6 +7,11 @@ class_name CountingSolver
 
 static func solve_round(level: Node) -> void:
 	var target: int = level.current_target()
+	if level.basket.visible:
+		for amount: int in [20, 5, 1]:
+			for step: int in maxi(0, (target - level._session.numeral_value()) / amount):
+				level.basket.buttons[amount].pressed.emit()
+		return
 	for floor_button: Button in [level.upper_floor, level.lower_floor]:
 		floor_button.pressed.emit()
 		while (
@@ -31,7 +36,17 @@ static func solve_round(level: Node) -> void:
 
 
 static func solve_level(level: Node) -> void:
-	while not level._session.is_finished(level.content.round_count):
+	for attempt: int in level.content.round_count:
+		if level._session.is_finished(level.content.round_count):
+			return
 		solve_round(level)
 		level._on_action_pressed()
 		level._on_action_pressed()
+		if level.patio.visible:
+			if level.patio.demo.visible:
+				level.patio._back()
+			if level.patio.finished:
+				level.patio.close.pressed.emit()
+			else:
+				level.patio.approach(2 - level._session.gardens.size())
+				level.patio._process(3.0)

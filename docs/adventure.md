@@ -187,6 +187,14 @@ al confirmar una cantidad, una bandeja muestra el resultado. No cambia los núme
 la tablilla ni la evidencia educativa. Reanudar muestra la cantidad confirmada sin
 volver a animar su llegada ni registrar otro reparto.
 
+Tras dos rondas guiadas, el patio muestra una vez el paso de 19 a 20 y 21. Elige
+el orden de la milpa, el jardín y la plaza. Cada espacio recibe dos repartos.
+En las rondas 4 y 7 se interpreta la tablilla, y en las rondas 5 y 8 se
+completa una canasta leyendo la meta solo en maya. Cada vecino siembra en su parcela. Las demás conservan la escritura. Camina con WASD y
+pulsa E frente al vecino cuando aparezca la pista. También puedes hacer clic en el animal, el cultivo o el letrero. El crecimiento de las plantas
+refleja los repartos completados. La integración física del patio y la cocina
+en la aldea del postjuego queda para la ampliación del mapa.
+
 El portal conserva la recuperación evaluada de vocabulario. Después, la despedida
 permite elegir qué expresión conocida comunicar, con traducción visible, sin una
 segunda respuesta obligatoria. Cuenta como práctica apoyada. Cada amigo sólo evoca

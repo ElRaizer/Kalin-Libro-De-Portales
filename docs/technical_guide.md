@@ -342,16 +342,26 @@ Va después de la comida: `world4_level1` → capítulo **El tianguis** (`world4
 | `NumeralView` | Dibuja un piso con las texturas de cacao, varita y concha elegidas en el Inspector. |
 | `counting_exercise.gd` (`scripts/worlds/world4/`) | Presenta la ronda, los dos pisos y las piezas; usa `LearningGuide`, `MissionProgress` y `CompletionOverlay`. |
 
-Sólo hay una actividad: formar el número pedido con clics. Se elige un piso de la
+El plan de ocho rondas combina escritura, lectura y cantidades incompletas.
+CountingSession.task selecciona la actividad y conserva las rondas guiadas de
+escritura. SeedBasket usa la misma cantidad de la sesión y permite añadir
+o retirar 1, 5 o 20 sin bajar de la aportación inicial. En la escritura
+se elige un piso de la
 tablilla y se ponen granos, varitas o la concha. Cinco granos se juntan en una
 varita y veinte unidades suben como un grano al piso de arriba, dejando la concha
 si abajo no sobra nada. Un numeral es correcto cuando vale el número y, si sólo
 tiene veintenas, lleva la concha. Los números no se repiten en una partida.
+SeedCarry representa la agrupación al cruzar cada veintena. La demostración inicial
+se muestra solo en la primera visita. El vecino se determina por parcela y semilla de partida.
 Los planes nuevos progresan por bandas
 de cantidades pequeñas a grandes y garantizan una concha inferior cuando el rango
 la admite. Se derivan de `layout_seed` y se guardan completos: continuar conserva
 el plan y la tablilla; **Repetir** prepara otro plan dentro de la misma curva.
 El nivel no registra vocabulario ni evidencia de aprendizaje.
+SeedCourtyard aparece tras cada par de rondas. El campo gardens guarda el orden
+de las zonas elegidas e in_patio permite reabrir el patio tras una entrega.
+Los planes de otras longitudes conservan la escritura. SeedHelp abre un ejemplo
+de la tarea actual y permite pedir una pista sobre la respuesta en curso.
 
 El arte se genera con `python tools/build_counting_art.py`: amate, líneas rojas de
 códice, contorno negro, azul maya y ocre, sin `rgba()`.
