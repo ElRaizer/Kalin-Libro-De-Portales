@@ -84,6 +84,9 @@ func _exercise_views() -> void:
 				sample.translation = "Fruta"
 				room.start(sample, 1, true)
 				room.use_station("plate")
+				room.show_steps()
+				_check(room.slides.page == 1, "Plato vacío dirige a la despensa")
+				room.show_steps()
 				var empty: Dictionary = scene.get_checkpoint_state()
 				room.start(sample, 1, true)
 				room.restore(empty)
@@ -94,6 +97,9 @@ func _exercise_views() -> void:
 				await _capture("plato_vacio_" + suffix)
 				room.use_station("ich")
 				_check(room.plated and room.food == "ich", "Plato primero")
+				room.show_steps()
+				_check(room.slides.page == 2, "La ayuda explica el corte pendiente")
+				room.show_steps()
 				room.use_station("give")
 				_check(
 					not scene._awaiting_continue and room.visible,

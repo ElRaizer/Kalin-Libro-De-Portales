@@ -307,6 +307,11 @@ func _cards_and_buttons() -> void:
 		"Cualidad hacia su hueco"
 	)
 	scene._select_adjective(wanted.adjective)
+	var correct_noun: String = scene.selected_noun
+	scene.selected_noun = "otro"
+	scene._show_help()
+	_check(scene.guide._point_target != scene.cast_button, "No lanzar una combinación equivocada")
+	scene.selected_noun = correct_noun
 	scene._show_help()
 	_control_click(scene.guide, scene.cast_button, "Crear objeto")
 	scene = await _scene("world4_level1")

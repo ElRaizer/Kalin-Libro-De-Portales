@@ -197,8 +197,10 @@ func help() -> void:
 				else "Ve a la tabla para cortar"
 			)
 		)
+	elif quality != expected.modifier:
+		hint.text = "Revisa la cualidad en los puestos de abajo."
 	elif not plated and food != "ja'":
-		hint.text = "Elige la cualidad abajo y lleva la comida al plato"
+		hint.text = "Lleva la comida al plato."
 	else:
 		hint.text = "Lleva el pedido al vecino"
 
@@ -445,7 +447,23 @@ func show_steps() -> void:
 	if slides.visible:
 		slides.hide()
 	else:
-		slides.open()
+		slides.open(_help_page())
+
+
+func _help_page() -> int:
+	if gesture.visible:
+		return 2
+	if food.is_empty():
+		return 1 if plated else 0
+	if food != expected.food or (cooked and not needs_prep):
+		return 1
+	if needs_prep and not cooked:
+		return 2
+	if quality != expected.modifier:
+		return 3
+	if food != "ja'" and not plated:
+		return 4
+	return 5
 
 
 func _reset_tip() -> void:

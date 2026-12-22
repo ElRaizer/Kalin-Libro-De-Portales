@@ -755,7 +755,7 @@ func _show_help() -> void:
 	mark_learning_help()
 	var challenge: ExerciseEntry = _current_challenge()
 	var needs_food: bool = selected_food != challenge.food
-	if not selected_food.is_empty() and selected_modifier == challenge.modifier and _mistakes == 0:
+	if not needs_food and selected_modifier == challenge.modifier:
 		guide.point_at(serve_button)
 		return
 	var grid: Control = food_grid if needs_food else modifier_grid

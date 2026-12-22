@@ -283,6 +283,8 @@ func explain_support() -> void:
 		)
 	)
 	caption.show()
+	if mode != Mode.BLOCKS:
+		focus_answer()
 
 
 static func split_word(word: String) -> PackedStringArray:

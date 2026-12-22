@@ -398,6 +398,9 @@ func _show_help() -> void:
 	if patio.visible:
 		patio.suggest()
 		return
+	if _session.waiting:
+		guide.point_at(action_button)
+		return
 	if basket.visible:
 		var difference: int = current_target() - _session.numeral_value()
 		if difference == 0:
@@ -405,9 +408,6 @@ func _show_help() -> void:
 		else:
 			var step: int = 20 if absi(difference) >= 20 else (5 if absi(difference) >= 5 else 1)
 			guide.click_at(basket.buttons[step * signi(difference)])
-		return
-	if _session.waiting:
-		guide.point_at(action_button)
 		return
 	guide.click_at(_help_target(current_target()))
 	_help_stage += 1

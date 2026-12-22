@@ -610,6 +610,7 @@ func _practice_name() -> void:
 	if not _naming_pending:
 		return
 	mark_learning_help()
+	recall.focus_answer()
 	var word: GridWordData = grid_board.words[_dialogue_word_index]
 	recall.caption.text = (
 		"%s significa %s. Escríbelo para practicar."

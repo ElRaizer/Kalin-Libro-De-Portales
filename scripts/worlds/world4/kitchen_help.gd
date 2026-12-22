@@ -40,9 +40,9 @@ func _button(title: String, pos: Vector2) -> Button:
 	return button
 
 
-func open() -> void:
+func open(start: int = 0) -> void:
 	show()
-	_page(0)
+	_page(start)
 
 
 func navigate(key: int) -> void:

@@ -638,11 +638,11 @@ func _show_help() -> void:
 	var needs_noun: bool = selected_noun != challenge.noun
 	var grid: Control = noun_grid if needs_noun else adjective_grid
 	var slot: Control = noun_slot if needs_noun else adjective_slot
-	if not selected_noun.is_empty() and not selected_adjective.is_empty() and _mistakes == 0:
+	if not needs_noun and selected_adjective == challenge.adjective:
 		guide.point_at(cast_button)
-	elif (
-		round_index == 0 and "phrases" not in GameManager.session.tutorials_seen or _help_stage >= 2
-	):
+		feedback_label.text = "Usa el hechizo para transformar el objeto."
+		return
+	if round_index == 0 and "phrases" not in GameManager.session.tutorials_seen or _help_stage >= 2:
 		var button: Control = (
 			noun_buttons[challenge.noun] if needs_noun else adjective_buttons[challenge.adjective]
 		)
