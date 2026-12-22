@@ -339,6 +339,8 @@ func _cards_and_buttons() -> void:
 	)
 	await _capture("05_arrastre_tamano")
 	scene = await _scene("world5_level1")
+	scene.sanctuary.approach()
+	scene.sanctuary._process(3.0)
 	scene._practice_with_cards()
 	scene._help_stage = 2
 	scene._show_help()

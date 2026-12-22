@@ -1,82 +1,70 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://byqdt18jfufm0"]
 
-[ext_resource type="Script" path="res://scripts/worlds/world5/portal_exercise.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_intro_portal.svg" id="2_bg"]
-[ext_resource type="Texture2D" path="res://Arte/sprites/kalin_normal.svg" id="3_kalin"]
+[ext_resource type="Script" uid="uid://bdmtu528dtveq" path="res://scripts/worlds/world5/portal_exercise.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dvgfmm8yj6j47" path="res://Arte/backgrounds/santuario_sakbeh.svg" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://btn3uf2wll66a" path="res://Arte/sprites/kalin_normal.svg" id="3_kalin"]
 [ext_resource type="PackedScene" path="res://scenes/features/spellbook/libro_hechizos.tscn" id="4_book"]
-[ext_resource type="Theme" path="res://themes/kalin_theme.tres" id="5_theme"]
+[ext_resource type="Theme" uid="uid://d3cw0ebb2x17v" path="res://themes/kalin_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/level_header.tscn" id="6_header"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shared/completion_overlay.tscn" id="7_complete"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shared/learning_guide.tscn" id="editor_9"]
-[ext_resource type="Resource" path="res://data/exercises/world5.tres" id="editor_10"]
+[ext_resource type="PackedScene" uid="uid://d2drg7vtn5ctw" path="res://scenes/ui/shared/completion_overlay.tscn" id="7_complete"]
+[ext_resource type="PackedScene" uid="uid://b7ia6v4dsjvv4" path="res://scenes/ui/shared/learning_guide.tscn" id="editor_9"]
+[ext_resource type="Resource" uid="uid://dua5e8m1gc6l2" path="res://data/exercises/world5.tres" id="editor_10"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/meaning_illustration.tscn" id="editor_11"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/portal_visual.tscn" id="editor_12"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/mission_progress.tscn" id="editor_13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shared/portal_choice.tscn" id="editor_14"]
-[ext_resource type="PackedScene" path="res://scenes/features/exercises/recall_panel.tscn" id="recall_panel"]
-[ext_resource type="PackedScene" path="res://scenes/ui/shared/screen_layout.tscn" id="responsive"]
 [ext_resource type="Resource" path="res://data/layouts/portal.tres" id="layout_profile"]
+[ext_resource type="PackedScene" uid="uid://7qq7tpptcsub" path="res://scenes/features/exercises/recall_panel.tscn" id="recall_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shared/screen_layout.tscn" id="responsive"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/world5/sanctuary.tscn" id="sanctuary"]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-[node name="Level5" type="Node2D"]
+[node name="Level5" type="Node2D" unique_id=657062565]
 script = ExtResource("1_script")
 content = ExtResource("editor_10")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=128154726]
 offset_right = 1280.0
 offset_bottom = 720.0
 texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="NightTint" type="ColorRect" parent="."]
+[node name="NightTint" type="ColorRect" parent="." unique_id=610602406]
 offset_right = 1280.0
 offset_bottom = 720.0
 color = Color(0.04, 0.025, 0.13, 0.48)
 
-[node name="PortalGlow" type="ColorRect" parent="."]
+[node name="PortalGlow" type="ColorRect" parent="." unique_id=1270052411]
 offset_left = 36.0
 offset_top = 102.0
 offset_right = 340.0
 offset_bottom = 610.0
-color = Color(0.27, 0.93, 0.89, 0.16)
 mouse_filter = 2
+color = Color(0.27, 0.93, 0.89, 0.16)
 
-[node name="PortalVisual" parent="." instance=ExtResource("editor_12")]
-offset_left = 28
-offset_top = 92
-offset_right = 332
-offset_bottom = 442
+[node name="PortalVisual" parent="." unique_id=681969343 instance=ExtResource("editor_12")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 28.0
+offset_top = 92.0
+offset_right = 332.0
+offset_bottom = 442.0
 
-[node name="Kalin" type="TextureRect" parent="."]
+[node name="Kalin" type="TextureRect" parent="." unique_id=1692868550]
+offset_left = 84.0
+offset_top = 330.0
+offset_right = 276.0
+offset_bottom = 610.0
 texture = ExtResource("3_kalin")
 expand_mode = 1
 stretch_mode = 5
-offset_left = 84
-offset_top = 330
-offset_right = 276
-offset_bottom = 610
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=727732298]
 
-[node name="LevelHeader" parent="UI" instance=ExtResource("6_header")]
+[node name="LevelHeader" parent="UI" unique_id=651474290 instance=ExtResource("6_header")]
 title = "Mundo 5 · El Portal de Regreso"
 
-[node name="ChallengePanel" type="Panel" parent="UI"]
+[node name="ChallengePanel" type="Panel" parent="UI" unique_id=1288638211]
 offset_left = 365.0
 offset_top = 90.0
 offset_right = 1248.0
@@ -84,7 +72,7 @@ offset_bottom = 332.0
 theme = ExtResource("5_theme")
 theme_type_variation = &"KalinRequestPanel"
 
-[node name="Content" type="VBoxContainer" parent="UI/ChallengePanel"]
+[node name="Content" type="VBoxContainer" parent="UI/ChallengePanel" unique_id=2023356342]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 18.0
@@ -92,14 +80,14 @@ offset_right = 859.0
 offset_bottom = 224.0
 theme_override_constants/separation = 8
 
-[node name="SectionLabel" type="Label" parent="UI/ChallengePanel/Content"]
+[node name="SectionLabel" type="Label" parent="UI/ChallengePanel/Content" unique_id=1472574483]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.45, 0.08, 1)
 theme_override_font_sizes/font_size = 16
 text = "FRAGMENTO 1 · IDENTIDAD"
 horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="UI/ChallengePanel/Content"]
+[node name="PromptLabel" type="Label" parent="UI/ChallengePanel/Content" unique_id=1746548877]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.12, 0.06, 1)
@@ -109,26 +97,26 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ChallengeArt" parent="UI/ChallengePanel/Content" instance=ExtResource("editor_11")]
+[node name="ChallengeArt" parent="UI/ChallengePanel/Content" unique_id=1393992604 instance=ExtResource("editor_11")]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
-[node name="ClueLabel" type="Label" parent="UI/ChallengePanel/Content"]
+[node name="ClueLabel" type="Label" parent="UI/ChallengePanel/Content" unique_id=1249603801]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.38, 0.36, 1)
 theme_override_font_sizes/font_size = 23
 text = "🐶  Me llamo Perro"
 horizontal_alignment = 1
 
-[node name="OptionsPanel" type="Panel" parent="UI"]
+[node name="OptionsPanel" type="Panel" parent="UI" unique_id=517650722]
+offset_left = 365.0
+offset_top = 342.0
+offset_right = 1248.0
+offset_bottom = 574.0
 theme = ExtResource("5_theme")
 theme_type_variation = &"KalinChoicesPanel"
-offset_left = 365
-offset_top = 342
-offset_right = 1248
-offset_bottom = 574
 
-[node name="Content" type="VBoxContainer" parent="UI/OptionsPanel"]
+[node name="Content" type="VBoxContainer" parent="UI/OptionsPanel" unique_id=617203517]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 12.0
@@ -136,51 +124,78 @@ offset_right = 865.0
 offset_bottom = 210.0
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="UI/OptionsPanel/Content"]
+[node name="Heading" type="Label" parent="UI/OptionsPanel/Content" unique_id=1802564880]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.22, 0.12, 1)
 theme_override_font_sizes/font_size = 15
 text = "Elige la frase correcta"
 horizontal_alignment = 1
-visible = false
 
-[node name="Options" type="GridContainer" parent="UI/OptionsPanel/Content"]
+[node name="Options" type="GridContainer" parent="UI/OptionsPanel/Content" unique_id=435674507]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 columns = 2
 
-[node name="FeedbackPanel" type="Panel" parent="UI"]
+[node name="Choice1" parent="UI/OptionsPanel/Content/Options" unique_id=127306172 instance=ExtResource("editor_14")]
+layout_mode = 2
+theme_type_variation = &"KalinSecondaryButton"
+text = "Hechizo 1"
+
+[node name="Choice2" parent="UI/OptionsPanel/Content/Options" unique_id=957181737 instance=ExtResource("editor_14")]
+layout_mode = 2
+theme_type_variation = &"KalinSecondaryButton"
+text = "Hechizo 2"
+
+[node name="Choice3" parent="UI/OptionsPanel/Content/Options" unique_id=2063525582 instance=ExtResource("editor_14")]
+layout_mode = 2
+theme_type_variation = &"KalinSecondaryButton"
+text = "Hechizo 3"
+
+[node name="Choice4" parent="UI/OptionsPanel/Content/Options" unique_id=57488026 instance=ExtResource("editor_14")]
+layout_mode = 2
+theme_type_variation = &"KalinSecondaryButton"
+text = "Hechizo 4"
+
+[node name="FeedbackPanel" type="Panel" parent="UI" unique_id=1258791417]
+offset_left = 365.0
+offset_top = 582.0
+offset_right = 1248.0
+offset_bottom = 634.0
 theme = ExtResource("5_theme")
 theme_type_variation = &"KalinFeedbackPanel"
-offset_left = 365
-offset_top = 582
-offset_right = 1248
-offset_bottom = 634
 
-[node name="FeedbackLabel" type="Label" parent="UI/FeedbackPanel"]
-theme_override_colors/font_color = Color(0.356863, 0.27451, 0.188235, 1)
+[node name="FeedbackLabel" type="Label" parent="UI/FeedbackPanel" unique_id=1721182183]
 layout_mode = 0
 offset_left = 14.0
+offset_top = 3.0
+offset_right = 860.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.356863, 0.27451, 0.188235, 1)
 theme_override_font_sizes/font_size = 16
 text = "Elige la frase que completa esta página del libro."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-offset_right = 860.0
-offset_top = 3.0
-offset_bottom = 50.0
 
-[node name="PortalStatus" type="Panel" parent="UI"]
+[node name="FeedbackArt" parent="UI/FeedbackPanel" unique_id=2015417904 instance=ExtResource("editor_11")]
+layout_mode = 0
+offset_left = 12.0
+offset_top = -7.0
+offset_right = 124.0
+offset_bottom = 69.0
+
+[node name="PortalStatus" type="Panel" parent="UI" unique_id=1085642954]
+visible = false
 offset_left = 24.0
 offset_top = 624.0
 offset_right = 340.0
 offset_bottom = 696.0
 theme = ExtResource("5_theme")
 theme_type_variation = &"KalinDarkStatusPanel"
-visible = false
 
-[node name="Status" type="VBoxContainer" parent="UI/PortalStatus"]
+[node name="Status" type="VBoxContainer" parent="UI/PortalStatus" unique_id=702833205]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 8.0
@@ -188,74 +203,59 @@ offset_right = 302.0
 offset_bottom = 64.0
 theme_override_constants/separation = 3
 
-[node name="ProgressLabel" type="Label" parent="UI/PortalStatus/Status"]
+[node name="ProgressLabel" type="Label" parent="UI/PortalStatus/Status" unique_id=1324410711]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.87, 0.38, 1)
 theme_override_font_sizes/font_size = 14
 text = "0 / 8 fragmentos"
 
-[node name="PortalEnergy" type="ProgressBar" parent="UI/PortalStatus/Status"]
+[node name="PortalEnergy" type="ProgressBar" parent="UI/PortalStatus/Status" unique_id=1685877741]
 custom_minimum_size = Vector2(0, 13)
 layout_mode = 2
 show_percentage = false
 
-[node name="PortalLabel" type="Label" parent="UI/PortalStatus/Status"]
+[node name="PortalLabel" type="Label" parent="UI/PortalStatus/Status" unique_id=236762509]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 1, 0.95, 1)
 theme_override_font_sizes/font_size = 13
 text = "Energía del portal: 0%"
 
-[node name="CompletionOverlay" parent="UI" instance=ExtResource("7_complete")]
+[node name="CompletionOverlay" parent="UI" unique_id=946764631 instance=ExtResource("7_complete")]
 
-[node name="LibroHechizos" parent="." instance=ExtResource("4_book")]
+[node name="MissionProgress" parent="UI" unique_id=1544982334 instance=ExtResource("editor_13")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 28.0
+offset_top = 647.0
+offset_right = 998.0
+offset_bottom = 705.0
+
+[node name="NextButton" type="Button" parent="UI" unique_id=1825199902]
 visible = false
-
-[node name="LearningGuide" parent="." instance=ExtResource("editor_9")]
-
-[node name="MissionProgress" parent="UI" instance=ExtResource("editor_13")]
-offset_left = 28
-offset_top = 647
-offset_right = 998
-offset_bottom = 705
-
-[node name="FeedbackArt" parent="UI/FeedbackPanel" instance=ExtResource("editor_11")]
-offset_left = 12
-offset_top = -7
-offset_right = 124
-offset_bottom = 69
-
-[node name="NextButton" type="Button" parent="UI"]
-offset_left = 1024
-offset_top = 646
-offset_right = 1256
-offset_bottom = 704
+offset_left = 1024.0
+offset_top = 646.0
+offset_right = 1256.0
+offset_bottom = 704.0
 theme = ExtResource("5_theme")
 theme_type_variation = &"KalinPrimaryButton"
 text = "Continuar →"
-visible = false
 
-[node name="Choice1" parent="UI/OptionsPanel/Content/Options" instance=ExtResource("editor_14")]
-layout_mode = 2
-text = "Hechizo 1"
-
-[node name="Choice2" parent="UI/OptionsPanel/Content/Options" instance=ExtResource("editor_14")]
-layout_mode = 2
-text = "Hechizo 2"
-
-[node name="Choice3" parent="UI/OptionsPanel/Content/Options" instance=ExtResource("editor_14")]
-layout_mode = 2
-text = "Hechizo 3"
-
-[node name="Choice4" parent="UI/OptionsPanel/Content/Options" instance=ExtResource("editor_14")]
-layout_mode = 2
-text = "Hechizo 4"
-
-[node name="RecallPanel" parent="UI" instance=ExtResource("recall_panel")]
-preferred_size = Vector2(864, 312)
+[node name="RecallPanel" parent="UI" unique_id=839807196 instance=ExtResource("recall_panel")]
 offset_left = 374.0
 offset_top = 344.0
 offset_right = 1238.0
 offset_bottom = 574.0
+preferred_size = Vector2(864, 312)
 
-[node name="ScreenLayout" parent="." instance=ExtResource("responsive")]
+[node name="Santuario" parent="UI" unique_id=1506421805 instance=ExtResource("sanctuary")]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+
+[node name="LibroHechizos" parent="." unique_id=2100370455 instance=ExtResource("4_book")]
+visible = false
+
+[node name="LearningGuide" parent="." unique_id=1429750354 instance=ExtResource("editor_9")]
+
+[node name="ScreenLayout" parent="." unique_id=131448715 instance=ExtResource("responsive")]
 profile = ExtResource("layout_profile")

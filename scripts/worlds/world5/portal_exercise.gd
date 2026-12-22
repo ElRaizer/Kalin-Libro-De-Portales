@@ -3,6 +3,12 @@
 ## Recapitulación de las estructuras aprendidas y cierre narrativo.
 extends Node2D
 
+const BookView = preload("res://scripts/worlds/world5/sanctuary_book.gd")
+var page_view: BookView
+var arriving: bool = false
+const Sanctuary = preload("res://scripts/worlds/world5/sanctuary.gd")
+@onready var sanctuary: Sanctuary = $UI/Santuario
+
 @export var content: ExerciseSet
 @export var vary_challenges: bool = true
 var _session_challenges: Array[ExerciseEntry] = []
@@ -58,6 +64,13 @@ func _ready() -> void:
 	if not issues.is_empty():
 		push_error("Configuración incompleta: " + "; ".join(issues))
 		return
+	page_view = BookView.new()
+	$UI.add_child(page_view)
+	$UI.move_child(page_view, $UI/ChallengePanel.get_index())
+	sanctuary.arrived.connect(_arrive_at_station)
+	sanctuary.suggest.connect(_show_help)
+	sanctuary.opened.connect(_finish_world)
+	$UI.move_child(sanctuary, completion.get_index())
 	header.menu_pressed.connect(_on_menu_pressed)
 	header.book_pressed.connect(_on_book_pressed)
 	completion.next_pressed.connect(_on_epilogue_pressed)
@@ -97,14 +110,68 @@ func _ready() -> void:
 	portal_energy.value = challenge_index
 	portal_visual.energy = challenge_index
 	portal_glow.color.a = minf(0.16 + 0.06 * challenge_index, 0.62)
+	if (
+		state.get("in_sanctuary", not state.has("challenge")) == true
+		and not state.get("waiting", false)
+	):
+		_enter_sanctuary(state)
+		return
+	sanctuary.restore_position(state)
 	_show_challenge()
 	if recall.visible:
 		recall.first.text = str(state.get("recall_text", ""))
+		GameManager.checkpoint(self)
 	if challenge_index < challenges.size() and bool(state.get("waiting", false)):
 		_render_success(false)
 
 
+func _enter_sanctuary(state: Dictionary) -> void:
+	page_view.hide()
+	guide.stop()
+	_awaiting_continue = false
+	_resolving = true
+	recall.hide()
+	next_button.hide()
+	$UI/ChallengePanel.hide()
+	$UI/OptionsPanel.hide()
+	$UI/FeedbackPanel.hide()
+	mission_progress.hide()
+	sanctuary.enter(challenges, challenge_index, state)
+	GameManager.checkpoint(self)
+
+
+func _arrive_at_station() -> void:
+	if sanctuary.carrying:
+		sanctuary.deposit(challenges, challenge_index)
+		GameManager.checkpoint(self)
+		return
+	if challenge_index >= challenges.size():
+		guide.stop()
+		sanctuary.awaken()
+		return
+	arriving = true
+	_show_challenge()
+	arriving = false
+	if AccessibilityManager.reduced_motion or challenge_index >= challenges.size():
+		return
+	var fade: Tween = create_tween().set_parallel()
+	for panel: Control in [
+		$UI/ChallengePanel, $UI/OptionsPanel, recall, $UI/FeedbackPanel, mission_progress
+	]:
+		if panel.visible:
+			fade.tween_property(panel, "modulate:a", 1.0, 0.32).from(0.0).set_trans(
+				Tween.TRANS_SINE
+			)
+
+
 func _show_challenge() -> void:
+	sanctuary.hide()
+	$Kalin.hide()
+	portal_visual.hide()
+	portal_glow.hide()
+	$UI/ChallengePanel.show()
+	$UI/FeedbackPanel.show()
+	mission_progress.show()
 	guide.stop()
 	next_button.hide()
 	if challenge_index >= challenges.size():
@@ -133,8 +200,16 @@ func _show_challenge() -> void:
 	if not challenge.learn.is_empty() and challenge_index >= 4:
 		GameManager.learn_word(challenge.learn)
 	section_label.text = "Página %d / %d" % [challenge_index + 1, challenges.size()]
+	page_view.present(challenge, challenge_index, arriving)
 	prompt_label.text = challenge.prompt
 	clue_label.text = challenge.clue
+	if page_view.indirect and _mistakes == 0 and not _attempt.supported:
+		prompt_label.text = (
+			"¿Qué hechizo necesitas?"
+			if challenge.section == "CUALIDADES"
+			else "¿Qué le pedirías a Kaax?"
+		)
+		clue_label.text = page_view.situation(challenge)
 	var word: String = "Peek'"
 	var quality: String = ""
 	match challenge.section:
@@ -151,7 +226,7 @@ func _show_challenge() -> void:
 		word = challenge.noun
 		quality = challenge.adjective
 	challenge_art.show_meaning(word, quality)
-	feedback_label.text = "Elige el hechizo."
+	feedback_label.text = "Elige tu respuesta." if challenge_index >= 4 else "Elige el hechizo."
 	feedback_label.add_theme_color_override("font_color", _feedback_color)
 	progress_label.text = "%d / %d pasos hacia casa" % [challenge_index, challenges.size()]
 	portal_label.text = "El libro traza el camino a casa"
@@ -215,6 +290,7 @@ func _on_option_pressed(phrase: String) -> void:
 			_attempt.supported = _attempt.supported or match_result.supported
 			spelling_correction = match_result.supported
 	if phrase != challenge.correct:
+		_reveal_context()
 		_attempt.miss()
 		_mistakes += 1
 		AudioManager.play_sfx("error_suave")
@@ -261,7 +337,7 @@ func _on_option_pressed(phrase: String) -> void:
 		GameManager.checkpoint(self)
 		return
 	AudioManager.play_sfx("acierto")
-	AudioManager.play_sfx("portal_energia")
+	AudioManager.play_sfx("portal_energia", 0.9 + challenge_index * 0.045)
 	if str(challenge.learn) != "":
 		GameManager.learn_word(challenge.learn)
 	var evidence_words: Array[String] = []
@@ -296,12 +372,11 @@ func _finish_world() -> void:
 	guide.stop()
 	next_button.hide()
 	GameManager.complete_level(5, 1)
-	AudioManager.play_sfx("portal_abrir")
+	if not sanctuary.visible:
+		AudioManager.play_sfx("portal_abrir")
 	portal_glow.color.a = 0.72
 	completion.show_completion(
-		"¡El portal está abierto!",
-		"Tus palabras ayudaron a toda la aldea.",
-		"Preparar mi despedida →"
+		"¡El portal está abierto!", "Tus palabras ayudaron a toda la aldea.", "Elegir mi recuerdo →"
 	)
 	GameManager.checkpoint(self)
 
@@ -326,6 +401,7 @@ func _on_replay_pressed() -> void:
 
 
 func _render_success(animate: bool) -> void:
+	_reveal_context()
 	feedback_art.hide()
 	feedback_label.offset_left = _feedback_left
 	_resolving = true
@@ -370,13 +446,25 @@ func _advance_challenge() -> void:
 	if not _awaiting_continue:
 		return
 	challenge_index += 1
-	_show_challenge()
+	_enter_sanctuary({})
+
+
+func _reveal_context() -> void:
+	if page_view.indirect:
+		prompt_label.text = challenges[challenge_index].prompt
+		clue_label.text = challenges[challenge_index].clue
 
 
 func _show_help() -> void:
-	if _awaiting_continue:
+	if sanctuary.visible and sanctuary.opening_time < 0:
+		if sanctuary._near():
+			sanctuary.idle = 1.0
+			sanctuary._update_prompt()
+		guide.point_at(sanctuary.action)
+	elif _awaiting_continue:
 		guide.point_at(next_button)
 	elif not _resolving:
+		_reveal_context()
 		if recall.visible:
 			_attempt.guidance = true
 			GameManager.checkpoint(self)
@@ -396,6 +484,10 @@ func _show_help() -> void:
 
 func get_checkpoint_state() -> Dictionary:
 	var state: Dictionary = {
+		"in_sanctuary": sanctuary.visible and not completion.visible,
+		"carrying_offering": sanctuary.carrying,
+		"x": sanctuary.walker.position.x,
+		"y": sanctuary.walker.position.y,
 		"challenge": challenge_index,
 		"waiting": _awaiting_continue,
 		"attempt": _attempt.snapshot(),

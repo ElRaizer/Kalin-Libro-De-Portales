@@ -69,6 +69,11 @@ func _run() -> void:
 	await _shot("14_tamano")
 	await _scene("world5_level1", "15_portal")
 	for index: int in range(4):
+		if current_scene.sanctuary.carrying:
+			current_scene.sanctuary.approach()
+			current_scene.sanctuary._process(3.0)
+		current_scene.sanctuary.approach()
+		current_scene.sanctuary._process(3.0)
 		current_scene._on_option_pressed(current_scene.challenges[index].correct)
 		current_scene._advance_challenge()
 	await create_timer(0.7).timeout

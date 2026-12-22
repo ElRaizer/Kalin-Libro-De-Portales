@@ -398,6 +398,8 @@ func _requests() -> void:
 
 func _portal() -> void:
 	await _scene("world5_level1")
+	current_scene.sanctuary.approach()
+	current_scene.sanctuary._process(3.0)
 	current_scene._on_option_pressed(current_scene.challenges[0].correct)
 	await create_timer(1.3).timeout
 	_check(

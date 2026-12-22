@@ -354,6 +354,8 @@ func _rounds() -> void:
 			key + " debe conservar el margen y color del mensaje inicial"
 		)
 		if world == 5:
+			level.sanctuary.approach()
+			level.sanctuary._process(3.0)
 			_check(
 				level.clue_label.text == level.content.challenges[0].clue,
 				"El portal debe mostrar el texto completo de la pista editada"

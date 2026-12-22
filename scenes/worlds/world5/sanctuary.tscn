@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/worlds/world5/sanctuary.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Arte/backgrounds/santuario_sakbeh.svg" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shared/portal_visual.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Arte/ilustraciones/libro_cubierta.svg" id="4"]
+[ext_resource type="Texture2D" path="res://Arte/sprites/animal_peek.svg" id="5"]
+[ext_resource type="Texture2D" path="res://Arte/sprites/animal_kaax.svg" id="6"]
+
+[ext_resource type="Theme" path="res://themes/kalin_theme.tres" id="7"]
+
+[node name="Santuario" type="Control"]
+offset_top = 76.0
+offset_right = 1280.0
+offset_bottom = 720.0
+theme = ExtResource("7")
+clip_contents = true
+script = ExtResource("1")
+
+[node name="Plaza" type="Control" parent="."]
+offset_right = 1280.0
+offset_bottom = 760.0
+mouse_filter = 2
+
+[node name="Suelo" type="ColorRect" parent="Plaza"]
+offset_top = 640.0
+offset_right = 1280.0
+offset_bottom = 760.0
+color = Color(0.373, 0.412, 0.596, 1)
+mouse_filter = 2
+
+[node name="Patio" type="TextureRect" parent="Plaza"]
+offset_right = 1280.0
+offset_bottom = 644.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Umbral" parent="Plaza" instance=ExtResource("3")]
+offset_left = 512.0
+offset_top = 1.0
+offset_right = 812.0
+offset_bottom = 341.0
+scale = Vector2(0.85, 0.85)
+
+[node name="Peek" type="TextureRect" parent="Plaza"]
+offset_left = 162.0
+offset_top = 202.0
+offset_right = 294.0
+offset_bottom = 348.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Kaax" type="TextureRect" parent="Plaza"]
+offset_left = 990.0
+offset_top = 202.0
+offset_right = 1122.0
+offset_bottom = 348.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Libro" type="TextureRect" parent="Plaza"]
+offset_left = 594.0
+offset_top = 253.0
+offset_right = 686.0
+offset_bottom = 338.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Accion" type="Button" parent="Plaza"]
+offset_right = 166.0
+offset_bottom = 168.0
+flat = true
+mouse_default_cursor_shape = 2
+
+[node name="Guia" type="Label" parent="Plaza"]
+offset_right = 46.0
+offset_bottom = 43.0
+mouse_filter = 2
+text = "E"
+theme_override_colors/font_color = Color(1, 0.96, 0.8, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1

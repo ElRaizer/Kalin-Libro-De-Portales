@@ -315,6 +315,8 @@ func _validate_reused_choices() -> void:
 				"Las respuestas de la casa deben leer el contenido de la ronda actual"
 			)
 		elif key == "world5_level1":
+			instance.sanctuary.approach()
+			instance.sanctuary._process(3.0)
 			instance._build_options(instance.challenges[0].options)
 			for button: Button in instance.option_buttons:
 				if str(button.get_meta("phrase")) == instance.challenges[0].correct:

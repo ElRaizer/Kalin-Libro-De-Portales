@@ -408,6 +408,9 @@ func _validate_world5_runtime() -> void:
 	var level: Node = packed.instantiate()
 	root.add_child(level)
 	await process_frame
+	if level.sanctuary.visible:
+		level.sanctuary.approach()
+		level.sanctuary._process(3.0)
 	if level.option_buttons.size() != 4:
 		failures.append("Mundo 5 debe mostrar cuatro respuestas por fragmento")
 	if int(level.portal_energy.max_value) != level.challenges.size():

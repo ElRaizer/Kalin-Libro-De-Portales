@@ -47,10 +47,18 @@ func _run() -> void:
 				current_scene._on_serve_pressed()
 		else:
 			for attempt: int in range(current_scene.challenges.size()):
+				if current_scene.sanctuary.carrying:
+					current_scene.sanctuary.approach()
+					current_scene.sanctuary._process(3.0)
+				current_scene.sanctuary.approach()
+				current_scene.sanctuary._process(3.0)
 				current_scene._on_option_pressed(
 					current_scene.challenges[current_scene.challenge_index].correct
 				)
 				current_scene._advance_challenge()
+			current_scene.sanctuary.approach()
+			current_scene.sanctuary._process(3.0)
+			current_scene.sanctuary._process(9.0)
 		if not manager.is_level_completed(info.world, info.level):
 			failures.append("No se completó " + info.scene_key)
 			break
