@@ -195,14 +195,32 @@ pulsa E frente al vecino cuando aparezca la pista. También puedes hacer clic en
 refleja los repartos completados. La integración física del patio y la cocina
 en la aldea del postjuego queda para la ampliación del mapa.
 
-El portal conserva la recuperación evaluada de vocabulario. Después, la despedida
-permite elegir qué expresión conocida comunicar, con traducción visible, sin una
-segunda respuesta obligatoria. Cuenta como práctica apoyada. Cada amigo sólo evoca
-una entrega concreta si su destinatario y objeto constan en las misiones guardadas;
-si no hay una entrega suya, utiliza el texto narrativo de autor. El recuerdo personal
-elegido vuelve a aparecer al llegar al cuarto. Después, Kalin añade al dibujo de
-casa un camino hacia la aldea y deja el único libro sobre el escritorio. La imagen
-se reconstruye al reanudar sin repetir su llegada ni añadir evidencia educativa.
+En el Sak Beh, Kalin puede caminar en dos ejes y apartar las zarzas para
+seguir hasta el portal. Cada expresión de cortesía descubierta enciende una
+luz del arco. Las cuatro son necesarias para entrar. «Buscar luz» conduce a Kalin
+hacia un elemento pendiente. El sol desciende detrás de las colinas. La noche avanza según el punto más lejano alcanzado y se
+conserva al volver atrás o reanudar la partida.
+
+El santuario reparte las ocho páginas entre los amigos y el altar del libro.
+La cámara sigue a Kalin. Las partículas y el halo dorado indican la estación
+activa. Acércate con WASD o flechas y pulsa E, o toca el halo para
+caminar hasta ella. Cada respuesta recupera una página del anillo. Los objetos
+creados se exhiben en pedestales. Con ocho páginas, vuelve al centro para abrir
+el portal. En el libro, deduce qué cualidad aplicar y qué pedir usando la imagen
+y la situación. Ayuda o un primer error muestran el encargo explícito. Lleva
+la petición al libro antes de continuar. En las cuatro conversaciones finales,
+elige la expresión de cortesía en maya. Al abrir el umbral, las páginas
+encienden el camino de vuelta en 8,4 segundos. La cámara se acerca al umbral. El movimiento reducido acorta la secuencia.
+La partida recuerda si estabas caminando o resolviendo un reto.
+
+Al abrir el portal se elige a uno de los doce amigos en el propio santuario.
+El libro muestra la última entrega confirmada para ese animal o su retrato si no
+hay una entrega registrada. La preferencia se puede cambiar antes de cruzar,
+se guarda sin añadir evidencia educativa y reaparece en el cuarto y el álbum.
+Los doce amigos se reúnen en el último plano nocturno mientras Kalin se aleja. En el cuarto, arrastra
+desde la casa hasta el amigo del recuerdo o usa **Trazar** para completar el camino.
+Si ya terminaste el trazo, se conserva al volver a la escena.
+
 El regreso reconoce algo vivido; el cierre no presenta la aventura como un sueño.
 
 Las cinemáticas esperan **Continuar** de manera predeterminada. **A tu ritmo**
@@ -211,7 +229,7 @@ actual. La preferencia vive con los ajustes de comodidad, fuera de la partida.
 Las poses de proteger el libro, pensar en casa y despedirse mantienen el estilo de
 recortes. Kalin intenta retener la hoja que arranca el viento; sostiene el libro
 con la mirada baja al extrañar casa; vacila durante la frase de despedida y saluda
-después. Antes del cruce da pasos y mira atrás. La mesa se ensancha sobre el mismo
+después. Kalin cruza una sola vez, en el santuario. El epílogo empieza en el cuarto. La mesa se ensancha sobre el mismo
 suelo y Áak baja el segundo plato desde su mano al nuevo espacio. Al restaurar,
 la transformación ya presentada queda resuelta; el movimiento reducido conserva
 el resultado y la pausa detiene el trabajo de presentación.
@@ -238,11 +256,8 @@ pendientes hasta que el equipo pueda realizar esas sesiones.
   seis necesidades para preparar lugares de descanso, vigilancia y merienda.
 - Taller → paseo → **Una fiesta a la medida** → historia 7. Tres entregas con
   combinaciones de objeto y cualidad que ya existen en los ejercicios.
-- Comida → historia 8 → encargos de la aldea → repaso del portal → **Los recuerdos
-  que llevamos** → despedida narrativa → regreso a casa.
-- En la despedida se camina hasta tres amigos, se utilizan expresiones conocidas,
-  se elige un recuerdo personal y se confirma el cruce del portal. Su imagen vuelve
-  a verse al llegar a casa. No es un cuestionario ni acredita aprendizaje.
+- Comida → historia 8 → encargos de la aldea → repaso del portal → **Recuerdo del santuario** → despedida narrativa → regreso a casa.
+- Tras contar en el tianguis, Kalin ve el sendero en el libro. La flecha de la aldea conduce al Sak Beh. Elige un retrato en el santuario y confirma el cruce. El último trazo conduce al amigo elegido.
 - **Mis encargos** permite consultar las peticiones conocidas y seleccionar cuál
   preparar. No revela palabras mayas. Las entregas conservan una pose de uso:
   descansar en la hamaca, sentarse, utilizar una mesa o compartir comida.
@@ -314,7 +329,7 @@ Las teclas adicionales de acentos y cierre glotal conservan la decisión del aut
   casa SVG. La selección se guarda y se conserva al reanudar; los encargos ya iniciados
   mantienen sus dueños. El vocabulario futuro queda fuera del reparto.
 - Los fondos nuevos conservan el paisaje y retiran las casas incrustadas de los
-  destinatarios. Paseos, misiones, visita libre y despedida comparten la instalación
+  destinatarios. Paseos, misiones y visita libre comparten la instalación
   de viviendas mediante `VillageResidents`. Los encargos se duplican antes de cambiar
   de destinatario para respetar los recursos de autor.
 - Los muebles entregados usan una composición física independiente de los ejemplos

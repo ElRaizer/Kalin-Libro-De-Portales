@@ -60,7 +60,7 @@ Reglas automáticas:
 | `musica_tianguis` | Tianguis alegre; el motivo sube de uno en uno, como quien cuenta (Sol mayor, 104 bpm) | El tianguis, Las piedras que cuentan |
 | `musica_camino_portal` | Asombro y amanecer (Mi lidio, 80 bpm) | Capítulo 8, exploración del camino al portal |
 | `musica_portal_regreso` | Magia con determinación (Re menor, 96 bpm) | Mundo 5 |
-| `musica_despedida` | Tema de Kalin, tierno (Sol mayor, 72 bpm) | Los recuerdos que llevamos, Capítulo 9 |
+| `musica_despedida` | Tema de Kalin, tierno (Sol mayor, 72 bpm) | Recuerdo del santuario, Capítulo 9 |
 | `musica_regreso_casa` | El tema de Kalin como canción de cuna (Re mayor, 66 bpm) | Cinemática final |
 
 ## Ambientes
