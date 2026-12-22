@@ -217,6 +217,11 @@ func _correction() -> void:
 
 func _correction_validation() -> void:
 	var model: SpellingCorrection = SpellingCorrection.new()
+	model.prepare("lak", "lak · Jats'uts")
+	_check(
+		model.value() == "lak · ________" and model.locked.count(false) == 8,
+		"Solo faltan letras de Jats'uts"
+	)
 	model.prepare("Peck'", "Peek'")
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(model.snapshot()))
 	var restored: SpellingCorrection = SpellingCorrection.new()

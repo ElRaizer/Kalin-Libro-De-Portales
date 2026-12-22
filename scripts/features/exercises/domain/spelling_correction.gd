@@ -64,6 +64,9 @@ func prepare(typed: String, target: String) -> void:
 
 
 func _append(position: int, letter: String, fixed: bool) -> void:
+	if position >= 0 and expected[position] in [" ", "·"]:
+		letter = expected[position]
+		fixed = true
 	positions.append(position)
 	letters.append(letter)
 	locked.append(fixed)
@@ -178,4 +181,8 @@ func restore(saved: Dictionary, target: String) -> bool:
 	positions.assign(saved.positions)
 	letters.assign(saved.letters)
 	locked.assign(saved.locked)
+	for index: int in count:
+		if positions[index] >= 0 and expected[positions[index]] in [" ", "·"]:
+			letters[index] = expected[positions[index]]
+			locked[index] = true
 	return true

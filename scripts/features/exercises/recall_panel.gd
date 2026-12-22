@@ -738,7 +738,12 @@ func _fill_locked_pieces() -> void:
 					if _fragments[fragment] == parts[slot_index] and _find_piece(fragment).x < 0:
 						_slots[field_index][slot_index] = fragment
 						break
-			offset += parts[slot_index].length() + (1 if expected[field_index].contains(" ") else 0)
+			offset += parts[slot_index].length()
+			while (
+				offset < expected[field_index].length()
+				and expected[field_index][offset] in [" ", "·"]
+			):
+				offset += 1
 
 
 func is_preparing() -> bool:
