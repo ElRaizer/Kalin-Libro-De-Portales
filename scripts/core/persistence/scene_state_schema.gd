@@ -17,9 +17,13 @@ const NUMBERS := [
 	"farewell_choice",
 	"twenties",
 	"units",
+	"dusk",
 	"floor"
 ]
 const FLAGS := [
+	"traced",
+	"carrying_offering",
+	"in_sanctuary",
 	"in_patio",
 	"kitchen_cut",
 	"kitchen_plate",
