@@ -1,16 +1,22 @@
 extends Node
 
 ## Sólo la cinemática de regreso compone este recuerdo sobre el cuarto de Kalin.
-@export var first_beat: int = 3
-@export var last_beat: int = 4
-@export var drawing_beat: int = 5
+@export var first_beat: int = 0
+@export var last_beat: int = 1
+@export var drawing_beat: int = 2
 @export var completed_drawing: TextureRect
 @onready var moment: MemoryMoment = $UI/MemoryMoment
+const Stroke = preload("res://scripts/features/village/last_stroke.gd")
+var stroke: Stroke
+var traced: bool = false
 var _drawing_tween: Tween
 var _drawing_alpha: float = 1.0
 
 
 func _ready() -> void:
+	stroke = Stroke.new()
+	$UI.add_child(stroke)
+	stroke.finished.connect(_on_traced)
 	moment.hide()
 	if completed_drawing != null:
 		_drawing_alpha = completed_drawing.modulate.a
@@ -42,6 +48,13 @@ func _present(index: int, immediate: bool) -> void:
 			completed_drawing.modulate.a = 0.0
 			_drawing_tween = create_tween()
 			_drawing_tween.tween_property(completed_drawing, "modulate:a", _drawing_alpha, 0.9)
+	if index == drawing_beat and not traced:
+		stroke.begin(
+			VillageMemory.from_checkpoint(GameManager.saved_scene_state("world5_farewell"))
+		)
+		var story: StoryScene = get_parent() as StoryScene
+		story.guide.stop()
+		story.continue_button.text = "Trazar"
 	if index < first_beat or index > last_beat:
 		moment.hide()
 		return
@@ -54,3 +67,11 @@ func apply_comfort_settings() -> void:
 		if _drawing_tween:
 			_drawing_tween.kill()
 		completed_drawing.modulate.a = _drawing_alpha
+
+
+func _on_traced() -> void:
+	traced = true
+	var story: StoryScene = get_parent() as StoryScene
+	story.continue_button.text = "Continuar"
+	AudioManager.play_sfx("acierto")
+	GameManager.checkpoint(story)

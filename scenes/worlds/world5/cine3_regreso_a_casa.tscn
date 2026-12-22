@@ -2,51 +2,17 @@
 
 [ext_resource type="PackedScene" path="res://scenes/features/story/story_scene.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/features/story/story_beat.gd" id="2_beat"]
-[ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_portal_isla.svg" id="3_bg_portal_isla"]
-[ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_intro_portal.svg" id="4_bg_portal"]
 [ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_intro_room.svg" id="5_bg_cuarto"]
 [ext_resource type="Script" path="res://scripts/features/village/homecoming_memory.gd" id="memory_script"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/memory_moment.tscn" id="memory_moment"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/kalin_hold_book.svg" id="hold_book"]
 [ext_resource type="Texture2D" path="res://Arte/efectos/home_drawing_path.svg" id="drawing_path"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/kalin_home_rest.svg" id="home_rest"]
-[ext_resource type="Texture2D" path="res://Arte/sprites/kalin_farewell_hesitate.svg" id="hesitate"]
-
-[sub_resource type="Resource" id="Beat_1"]
-script = ExtResource("2_beat")
-speaker = "Narrador"
-text = "Kalin sostuvo el libro contra el pecho. Miró una vez más a sus amigos antes de dar el primer paso."
-background = ExtResource("3_bg_portal_isla")
-kalin_motion = 8
-gesture_texture = ExtResource("hesitate")
-actors = Array[String](["Peek'", "Miis", "Kaax", "Áak"])
-effects = 0
-auto_advance = 1.8
-
-[sub_resource type="Resource" id="Beat_2"]
-script = ExtResource("2_beat")
-speaker = "Narrador"
-text = "Dio unos pasos, volvió la mirada hacia sus amigos y cruzó. El portal lo envolvió en una luz dorada."
-actors = Array[String](["Peek'", "Miis", "Kaax", "Áak"])
-effects = 0
-kalin_motion = 5
-auto_advance = 2.8
-
-[sub_resource type="Resource" id="Beat_3"]
-script = ExtResource("2_beat")
-speaker = "Narrador"
-text = "Las páginas recuperadas conservaron su luz. El libro sostuvo el camino de vuelta durante el cruce."
-background = ExtResource("4_bg_portal")
-kalin_pose = 2
-effects = 0
-screen_shake = false
-flash = false
-auto_advance = 1.8
 
 [sub_resource type="Resource" id="Beat_4"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
-text = "El portal dejó a Kalin en su cuarto. Al abrir el libro, encontró el recuerdo que había elegido en la aldea."
+text = "Kalin abrió los ojos. Allí estaban su escritorio, sus lápices y el dibujo de su casa. Entre sus manos, el libro aún brillaba."
 background = ExtResource("5_bg_cuarto")
 effects = 0
 kalin_motion = 0
@@ -55,7 +21,7 @@ auto_advance = 2.2
 [sub_resource type="Resource" id="Beat_5"]
 script = ExtResource("2_beat")
 speaker = "Kalin"
-text = "¡Nuestro recuerdo sigue aquí! Cada palabra me lleva a algo que vivimos juntos. Tak ti' uláak' k'iin, amigos."
+text = "¡Nuestro recuerdo sigue aquí! Cada palabra me lleva a algo que vivimos juntos."
 kalin_pose = 1
 kalin_motion = 6
 gesture_texture = ExtResource("hold_book")
@@ -71,8 +37,9 @@ gesture_texture = ExtResource("home_rest")
 
 [node name="Cine3" instance=ExtResource("1_base")]
 chapter_title = "Epílogo — Regreso a casa"
+checkpoint_offset = 3
 next_scene_key = "main_menu"
-beats = Array[ExtResource("2_beat")]([SubResource("Beat_1"), SubResource("Beat_2"), SubResource("Beat_3"), SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6")])
+beats = Array[ExtResource("2_beat")]([SubResource("Beat_4"), SubResource("Beat_5"), SubResource("Beat_6")])
 
 [node name="SkipButton" parent="UI" index="1"]
 text = "Saltar cinemática ▶▶"

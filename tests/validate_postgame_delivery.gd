@@ -72,6 +72,9 @@ func _from_ending() -> void:
 	if recording != null:
 		await create_timer(1.0).timeout
 	for _beat: int in range(finale.beats.size()):
+		if finale.get_node("HomecomingMemory").stroke.visible:
+			finale.continue_button.pressed.emit()
+			await create_timer(1.25).timeout
 		finale.continue_button.pressed.emit()
 		await process_frame
 	await process_frame

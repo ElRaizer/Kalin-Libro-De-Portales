@@ -339,16 +339,20 @@ func _validate_cinematic_runtime() -> void:
 	await process_frame
 	preferences.manual_cinematics = true
 
-	# Cinemática final: Kalin cruza el portal y desaparece.
-	packed = load("res://scenes/worlds/world5/cine3_regreso_a_casa.tscn") as PackedScene
+	# El único cruce ocurre ante los doce amigos en el santuario.
+	packed = load("res://scenes/worlds/world5/historia9_despedida.tscn") as PackedScene
 	var ending: Node = packed.instantiate()
 	root.add_child(ending)
 	await process_frame
-	ending._next_beat()
-	if ending.kalin.z_index != 1:
+	while ending.beat_index < ending.beats.size() - 1:
+		ending._next_beat()
+	var group: Node = ending.get_node("Despedida")
+	var traveler: Sprite2D = group.traveler
+	var initial: float = traveler.scale.x
+	if traveler.z_index <= 0 or traveler.modulate.a < 0.95:
 		failures.append("Kalin debe pasar por delante de los animales al cruzar el portal")
-	await create_timer(StoryAnimator.CROSS_SECONDS + 0.2).timeout
-	if ending.kalin.modulate.a > 0.05 or ending.kalin.scale.x > StoryAnimator.CROSS_SCALE + 0.05:
+	group._process(5.7)
+	if traveler.modulate.a > 0.05 or traveler.scale.x > initial * 0.5:
 		failures.append("Kalin no se hizo pequeño ni desapareció dentro del portal")
 	ending.queue_free()
 	await process_frame

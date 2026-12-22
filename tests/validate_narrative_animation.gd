@@ -136,38 +136,37 @@ func _emotional_sequence() -> void:
 
 
 func _portal_crossing() -> void:
-	var story: Node = await _scene("world5_cine1", {"beat": 1})
-	var animator: StoryAnimator = story._animator
-	_check(
-		story.current_beat().auto_advance >= StoryAnimator.CROSS_SECONDS,
-		"El avance automático espera el cruce completo incluso con texto instantáneo"
-	)
-	animator.play_kalin_motion(StoryBeat.KalinMotion.CRUZA)
-	animator._kalin_motion_tween.custom_step(1.2)
-	_check(
-		story.kalin.texture.resource_path.ends_with("kalin_portal_look_back.svg"),
-		"Kalin se detiene a mirar atrás antes de cruzar"
-	)
-	_check(
-		story.kalin.modulate.a == 1.0 and story.kalin.scale.x > animator.kalin_base_scale.x * 0.7,
-		"El recorrido conserva una figura legible antes de tocar el plano del portal"
-	)
-	root.get_tree().paused = true
-	var paused_position: Vector2 = story.kalin.position
+	var story: Node = await _scene("world5_story1", {"beat": 6})
+	var group: Node = story.get_node("Despedida")
+	_check(group.visible and group.friends.size() == 12, "Los doce acompañan el único cruce")
+	paused = true
+	var instant: float = group.elapsed
 	await create_timer(0.12, true).timeout
-	_check(story.kalin.position == paused_position, "La pausa detiene también el cruce del portal")
-	root.get_tree().paused = false
+	_check(instant == group.elapsed, "La pausa detiene el cruce")
+	paused = false
+	story._next_beat()
+	_check(group.leaving, "Continuar completa el cruce en el santuario")
+	await scene_changed
+	await process_frame
+	_check(manager.scene_key_for(current_scene) == "world5_cine1", "Se llega al cuarto")
+	for old: int in [0, 1, 2, 3]:
+		story = await _scene("world5_cine1", {"beat": old})
+		_check(
+			(
+				story.beat_index == 0
+				and story.current_beat().background.resource_path.ends_with("bg_intro_room.svg")
+			),
+			"El epílogo comienza en casa"
+		)
+		for beat: StoryBeat in story.beats:
+			_check(
+				beat.kalin_motion != StoryBeat.KalinMotion.CRUZA and beat.actors.is_empty(),
+				"Sin otra despedida"
+			)
 	var preferences: Node = root.get_node("AccessibilityManager")
 	preferences.set_preference("reduced_motion", true)
-	_check(
-		story.kalin.modulate.a == 0.0,
-		"Reducir movimiento durante el cruce conserva su desenlace sin devolver a Kalin al origen"
-	)
-	story._next_beat()
-	_check(
-		story.kalin.modulate.a == 1.0 and story.kalin.scale == animator.kalin_base_scale,
-		"El siguiente momento restaura opacidad y escala después del cruce"
-	)
+	story = await _scene("world5_story1", {"beat": 6})
+	_check(story.get_node("Despedida").ready_to_leave(), "Cruce inmediato con movimiento reducido")
 	preferences.set_preference("reduced_motion", false)
 
 
@@ -220,7 +219,7 @@ func _reading_layouts() -> void:
 		{"key": "world1_cine1", "beat": 1, "name": "pagina_en_el_viento"},
 		{"key": "world2_story1", "beat": 1, "name": "extranar_casa"},
 		{"key": "world5_story1", "beat": 1, "name": "despedirse"},
-		{"key": "world5_cine1", "beat": 1, "name": "mirar_atras"},
+		{"key": "world5_cine1", "beat": 1, "name": "llegada"},
 		{"key": "world5_cine1", "beat": 4, "name": "regresar_a_casa"}
 	]
 	for window_size: Vector2i in [Vector2i(1280, 720), Vector2i(640, 360)]:
@@ -230,9 +229,6 @@ func _reading_layouts() -> void:
 			story.get_node("ScreenLayout").preview_compact = window_size.x < 1024
 			story.get_node("ScreenLayout").refresh()
 			story._complete_text()
-			if sample.name == "mirar_atras":
-				story._animator._kalin_motion_tween.pause()
-				story._animator._kalin_motion_tween.custom_step(1.2)
 			await process_frame
 			_check(
 				story.dialogue_text.get_content_height() <= story.dialogue_text.size.y + 1,

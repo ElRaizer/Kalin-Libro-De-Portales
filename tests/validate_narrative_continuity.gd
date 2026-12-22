@@ -81,73 +81,39 @@ func _expressive_farewell() -> void:
 	for index: int in range(visits.size()):
 		manager.session.scene_states["world%d_mission1" % (index + 2)] = visits[index]
 	var farewell: Node = await _scene("world5_farewell", {"intro_done": true})
-	_check(
-		(
-			farewell._friend_memories[1].contains("Silla")
-			and not farewell._friend_memories[1].to_lower().contains("hamaca")
-		),
-		"La despedida de Miis describe la entrega de esta partida"
+	var options: Array[Dictionary] = farewell.memory_choice._options
+	var seen: Dictionary = {}
+	await _capture("santuario_amigos")
+	for index: int in options.size():
+		farewell.memory_choice.choose(index)
+		var chosen: Dictionary = farewell.memory
+		_check(chosen.animal in VillageResidents.HOMES, "Amigo del santuario")
+		seen[chosen.animal] = true
+		var portrait: Node = farewell.memory_choice.get_node("Moment").landscape
+		_check(portrait.visible == chosen.item.is_empty(), "El paisaje respeta las entregas")
+		if portrait.visible:
+			_check(portrait.animal == chosen.animal, "Paisaje del amigo elegido")
+		if chosen.animal in ["Ma'ax", "Báalam", "T'u'ul"]:
+			await _capture("retrato_%d" % index)
+		if chosen.animal == "Miis":
+			_check(
+				chosen.item == visits[0].combination_tasks[1].split("|")[0], "Entrega real a Miis"
+			)
+		elif chosen.animal == "Kaax":
+			_check(chosen.item == "lak" and chosen.quality == "Jats'uts", "Plato de Kaax")
+		else:
+			_check(chosen.item.is_empty(), "No inventar una entrega")
+	_check(seen.size() == 12 and options.size() == 12, "Los doce amigos sin duplicados")
+	farewell.memory_choice.choose(
+		options.find_custom(func(option: Dictionary) -> bool: return option.animal == "Kay")
 	)
-	var authored: Node = load(GameContent.SCENE_PATHS.world5_farewell).instantiate()
-	_check(
-		farewell.gifts[1].translation == authored.gifts[1].translation,
-		"El recuerdo no modifica el recurso de autor"
-	)
-	authored.free()
-	_approach_spot(farewell, farewell.get_node("Spots/Friend1"))
-	farewell._show_choices(1)
-	var different: int = 0
-	if farewell._choices[different] == farewell.gifts[1].correct:
-		different = 1
-	var phrase: String = farewell._choices[different]
-	_check(
-		(
-			(farewell.get_node("UI/FarewellChoices/Options").get_child(different) as Button)
-			. text
-			. contains(str(VocabularyCatalog.entry(phrase).spanish))
-		),
-		"La expresión elegida muestra su significado antes de despedirse"
-	)
-	farewell._choose(different)
-	_check(
-		farewell._dialogue.lines[1] == farewell.gifts[1].translation,
-		"El recuerdo de una entrega conserva también el deseo de buen viaje del amigo"
-	)
-	_check(
-		1 in farewell.collected and not farewell.choices_panel.visible,
-		"Una expresión distinta también permite compartir la despedida, sin otro examen"
-	)
-	var record: Dictionary = manager.learning_record(phrase)
-	_check(
-		record.practice == 1 and record.recalls.is_empty() and record.errors == 0,
-		"La elección cuenta sólo como práctica apoyada, sin errores ni recuerdo acreditado"
-	)
-	farewell.advance_dialogue()
-	if farewell._dialogue.line_index == 0:
-		farewell.advance_dialogue()
-	var line: int = farewell._dialogue.line_index
-	var dialogue_lines: Array[String] = farewell._dialogue.lines.duplicate()
-	var before: Dictionary = manager.session.learning_progress.duplicate(true)
 	farewell = await _resume("world5_farewell")
-	_check(
-		farewell.is_dialogue_open() and farewell._dialogue.line_index == line,
-		"Reanudar conserva el momento abierto de la despedida"
-	)
-	_check(
-		farewell._dialogue.lines == dialogue_lines,
-		"Reanudar conserva el recuerdo vivido y las líneas de la conversación"
-	)
-	_check(
-		manager.session.learning_progress == before,
-		"Reanudar no acredita de nuevo la expresión elegida"
-	)
-	_close_lines(farewell)
+	_check(farewell.memory.animal == "Kay", "Recordar a Kay al reanudar")
 	await _capture("despedida_vivida")
-	manager.session.scene_states["world2_mission1"] = {}
-	farewell = await _scene("world5_farewell", {"intro_done": true})
+	var home: Node = await _scene("world5_cine1", {"beat": 5})
 	_check(
-		farewell._friend_memories[1] == farewell.gifts[1].translation,
-		"Sin una entrega a Miis se conserva el texto de autor sin inventar un objeto"
+		home.get_node("HomecomingMemory").stroke.friend == manager.get_visual_texture("Kay"),
+		"Dibujar el camino a Kay"
 	)
 
 
@@ -301,7 +267,7 @@ func _homecoming_drawing() -> void:
 		homecoming = story.get_node("HomecomingMemory")
 		drawing = homecoming.completed_drawing
 		_check(
-			story.beat_index == 5 and drawing.visible and is_equal_approx(drawing.modulate.a, 1.0),
+			story.beat_index == 2 and drawing.visible and is_equal_approx(drawing.modulate.a, 1.0),
 			"Reanudar el final conserva el camino dibujado sin repetir su aparición"
 		)
 		_check(homecoming._drawing_tween == null, "La imagen restaurada no programa otra llegada")

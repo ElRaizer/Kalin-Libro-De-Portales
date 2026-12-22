@@ -31,6 +31,8 @@ const COLOR_HINT := Color("f5e6b8")
 @export_category("Capítulo")
 @export var chapter_title: String = "Mundo 1 · Capítulo 1"
 @export var next_scene_key: String = "world1_level1"
+## Conserva los índices de guardado si se retiraron momentos al inicio de la escena.
+@export var checkpoint_offset: int = 0
 @export var beats: Array[StoryBeat] = []
 
 # ─── Estado ──────────────────────────────────────────────────────────────────
@@ -112,6 +114,8 @@ func _ready() -> void:
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)
 	_start_kalin_idle()
 	var state: Dictionary = GameManager.get_scene_state(self)
+	if has_node("HomecomingMemory"):
+		$HomecomingMemory.traced = state.get("traced", false) == true
 	_completed = state.get("complete", false) == true
 	skip_button.visible = ReplayVariation.can_skip(state)
 	interaction.setup(actors_root, choices_box, word_bubble, guide, continue_button)
@@ -124,7 +128,9 @@ func _ready() -> void:
 	interaction.restore_session(state)
 	_layout_seed = int(state.get("layout_seed", randi_range(1, 2000000000)))
 	_prepare_questions(state)
-	var saved_beat: int = clampi(int(state.get("beat", 0)), 0, maxi(beats.size() - 1, 0))
+	var saved_beat: int = clampi(
+		int(state.get("beat", 0)) - checkpoint_offset, 0, maxi(beats.size() - 1, 0)
+	)
 	for index: int in range(saved_beat):
 		if beats[index].background != null:
 			background.texture = beats[index].background
@@ -170,6 +176,11 @@ func _prepare_questions(state: Dictionary) -> void:
 
 
 func _next_beat() -> void:
+	if has_node("HomecomingMemory") and $HomecomingMemory.stroke.visible:
+		$HomecomingMemory.stroke.complete()
+		return
+	if has_node("Despedida") and $Despedida.visible and not $Despedida.ready_to_leave():
+		return
 	beat_index += 1
 	if beat_index >= beats.size():
 		_finish_story()
@@ -454,10 +465,12 @@ func debug_answer() -> void:
 
 func get_checkpoint_state() -> Dictionary:
 	var saved: Dictionary = interaction.snapshot() if interaction != null else {}
+	if has_node("HomecomingMemory"):
+		saved.traced = $HomecomingMemory.traced
 	saved.merge(
 		{
 			"complete": _completed,
-			"beat": maxi(beat_index, 0),
+			"beat": maxi(beat_index, 0) + checkpoint_offset,
 			"layout_seed": _layout_seed,
 			"guess_targets": _guess_targets.duplicate(),
 			"resolved": can_continue()
