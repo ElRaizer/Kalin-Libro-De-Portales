@@ -2,14 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://scenes/features/story/story_scene.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://bmw6321e7uwe6" path="res://scripts/features/story/story_beat.gd" id="2_beat"]
-[ext_resource type="Texture2D" uid="uid://4vovwcutaqlv" path="res://Arte/backgrounds/bg_milpa.svg" id="5_bg_milpa"]
-[ext_resource type="Texture2D" uid="uid://bw2btkwclfkdf" path="res://Arte/backgrounds/bg_portal_isla.svg" id="6_bg_portal_isla"]
+[ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_codice_tianguis.svg" id="5_tianguis"]
 
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("2_beat")
 speaker = "Kalin"
-text = "Al usar las palabras para escucharnos, volvió su tinta. ¡El libro guarda lo que aprendimos juntos!"
-background = ExtResource("5_bg_milpa")
+text = "Al repartir las semillas, los números volvieron a brillar en el libro. ¡El libro guarda lo que aprendimos juntos!"
+background = ExtResource("5_tianguis")
 actors = Array[String](["Peek'", "Miis", "Kaax", "Áak"])
 celebrate_page = true
 page_motion = 2
@@ -21,14 +20,13 @@ effects = 16
 [sub_resource type="Resource" id="Beat_5"]
 script = ExtResource("2_beat")
 kind = 4
-text = "Las páginas iluminaron el camino al portal. Era una señal: todavía faltaba abrir el paso a casa."
-background = ExtResource("6_bg_portal_isla")
+text = "En una página apareció un sendero de luz. Era el Sak Beh, el camino al santuario."
 kalin_pose = 1
 actors = Array[String](["Kaax", "Kéej", "Peek'", "Miis"])
 visual_scene = "portal"
 effects = 24
-screen_shake = true
-flash = true
+screen_shake = false
+flash = false
 
 [sub_resource type="Resource" id="Beat_6"]
 script = ExtResource("2_beat")

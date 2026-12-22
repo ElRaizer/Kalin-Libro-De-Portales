@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_scene.tscn" id="base"]
 [ext_resource type="Texture2D" uid="uid://bd7cj6ydmp5fh" path="res://Arte/ilustraciones/objeto_mayak.svg" id="bench"]
 [ext_resource type="PackedScene" path="res://scenes/features/spellbook/libro_hechizos.tscn" id="book"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/portal_aldea.svg" id="exit"]
+[ext_resource type="Texture2D" path="res://Arte/exploracion/ui_flecha_camino.svg" id="exit"]
 [ext_resource type="PackedScene" path="res://scenes/features/exercises/recall_panel.tscn" id="recall"]
 [ext_resource type="Script" uid="uid://bhklp1npw61mm" path="res://scripts/features/village/village_mission.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_spot.tscn" id="spot"]
@@ -120,12 +120,12 @@ sprite_scale = Vector2(1.05, 1.05)
 
 [node name="Salida" parent="Spots" index="4" unique_id=306559844 instance=ExtResource("spot")]
 position = Vector2(2300, 580)
-prompt = "Ir al portal"
+prompt = "Seguir el Sak Beh"
 lines = Array[String](["Nuestro lugar queda listo para las próximas visitas. Ahora reuniremos las palabras del viaje para abrir el portal."])
 reach_radius = 175.0
 is_goal = true
 spot_texture = ExtResource("exit")
-sprite_offset = Vector2(0, -180)
+sprite_offset = Vector2(0, -86)
 
 [node name="Carried" parent="Kalin" index="3" unique_id=680233735 instance=ExtResource("art")]
 visible = false

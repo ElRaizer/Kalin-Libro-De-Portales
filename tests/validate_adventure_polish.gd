@@ -417,10 +417,25 @@ func _landscape_edges() -> void:
 			"La cámara termina dentro del SVG: " + key
 		)
 		for end: float in [scene._min_x, scene._max_x]:
+			if key == "world4_explore1" and end == scene._max_x:
+				scene._close_spot(scene.get_node("Spots/Zarzas"))
+				_check(scene._roaming.bounds.end.x == end, "Paso libre tras quitar las zarzas")
 			scene._place_kalin(end)
 			scene.camera.reset_smoothing()
 			await process_frame
 			await process_frame
+			if key == "world4_explore1":
+				var night: bool = end == scene._max_x
+				_check(
+					scene.free_roam and scene.get_node("Crepusculo").markers.size() == 4,
+					"Cuatro luces de cortesía"
+				)
+				_check(
+					scene.get_checkpoint_state().dusk == (1.0 if night else 0.0), "Luz del camino"
+				)
+				var sun: Sprite2D = scene.get_node("Cielo/Sol")
+				_check(sun.position.y == (467.0 if night else 238.0), "Puesta de sol")
+				await _capture("santuario_noche" if night else "santuario_tarde")
 			var center: Vector2 = scene.camera.get_screen_center_position()
 			var half_width: float = scene.get_viewport_rect().size.x / scene.camera.zoom.x * 0.5
 			_check(
@@ -436,10 +451,13 @@ func _landscape_edges() -> void:
 				"El paseo final utiliza su propio claro del portal"
 			)
 			_check(
-				scene.get_node("Spots/Salida").spot_texture.resource_path.ends_with(
-					"portal_aldea.svg"
+				(
+					scene.next_scene_key == "world4_explore1"
+					and scene.get_node("Spots/Salida").spot_texture.resource_path.ends_with(
+						"ui_flecha_camino.svg"
+					)
 				),
-				"La salida final es un portal visible, no una casa"
+				"La salida indica el sendero al santuario sin adelantar el portal"
 			)
 			await _capture("09_portal_extremo")
 		elif key == "world2_explore1":
@@ -447,3 +465,44 @@ func _landscape_edges() -> void:
 				bounds.size.x >= 5120, "La aldea conserva margen de paisaje más allá del sendero"
 			)
 			await _capture("08_aldea_extremo")
+		elif key == "world4_explore1":
+			while scene._resolving:
+				await process_frame
+			var gate: ExplorationSpot = scene.get_node("Spots/Portal")
+			scene._place_kalin(gate.position.x)
+			scene._check_auto_trigger()
+			_check(not scene.is_dialogue_open(), "El portal espera las cuatro luces")
+			for count: int in 4:
+				scene._place_kalin(gate.position.x)
+				scene._update_nearby_spot()
+				if count == 3:
+					scene.camera.reset_smoothing()
+					await _capture("falta_una_luz")
+				scene._on_prompt_pressed()
+				_check(
+					not scene.is_dialogue_open() and scene._pending_spot != null,
+					"Pista de luz pendiente"
+				)
+				for step: int in 600:
+					scene.walk(0.0, 0.04)
+					if scene.is_dialogue_open():
+						break
+				_check(
+					scene.is_dialogue_open() and not gate.examined, "Llegada a la palabra pendiente"
+				)
+				await _close_dialogue(scene)
+				_check(scene.words_found == count + 1, "La visita enciende una luz")
+			_check(scene._missing_word() == null, "Cuatro luces abren el portal")
+			scene._place_kalin(scene._min_x)
+			await process_frame
+			manager.session.scene_states[key] = scene.get_checkpoint_state()
+			await _scene(key, false)
+			_check(
+				current_scene.get_checkpoint_state().dusk == 1.0,
+				"La noche se conserva al regresar y reanudar"
+			)
+			current_scene._place_kalin(current_scene.get_node("Spots/Portal").position.x)
+			current_scene._check_auto_trigger()
+			_check(
+				current_scene.is_dialogue_open(), "El portal se abre tras reanudar con cuatro luces"
+			)

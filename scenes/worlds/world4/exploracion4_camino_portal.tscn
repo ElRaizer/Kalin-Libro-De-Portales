@@ -24,9 +24,17 @@
 
 [ext_resource type="Texture2D" path="res://Arte/exploracion/prop_portal_regreso.svg" id="12_r"]
 
+[ext_resource type="Script" path="res://scripts/worlds/world4/sanctuary_twilight.gd" id="13_dusk"]
+
+[ext_resource type="Texture2D" path="res://Arte/backgrounds/sakbeh_sol.svg" id="14_sol"]
+[ext_resource type="Texture2D" path="res://Arte/backgrounds/sakbeh_horizonte.svg" id="15_horizonte"]
+
 [node name="Exploracion4" instance=ExtResource("1_r")]
 chapter_title = "Mundo 5 · Exploración — El camino al portal"
 next_scene_key = "world5_level1"
+free_roam = true
+require_words = true
+roaming_floor = Vector2(530, 661)
 footstep_surface = "piedra"
 objective_text = "Sigue el Sak Beh hasta el portal →"
 intro_speaker = "Narrador"
@@ -34,6 +42,14 @@ intro_lines = Array[String](["Los amigos acompañan a Kalin. El libro reconoce e
 
 [node name="Imagen" parent="Cielo" index="0"]
 texture = ExtResource("3_r")
+
+[node name="Sol" type="Sprite2D" parent="Cielo" index="1"]
+texture = ExtResource("14_sol")
+position = Vector2(1150, 238)
+
+[node name="Horizonte" type="Sprite2D" parent="Cielo" index="2"]
+texture = ExtResource("15_horizonte")
+centered = false
 
 [node name="Terreno" parent="." index="1"]
 texture = ExtResource("4_r")
@@ -111,3 +127,10 @@ spot_texture = ExtResource("12_r")
 sprite_offset = Vector2(0, -192)
 glow_position = Vector2(0, -180)
 glow_extents = Vector2(120, 120)
+
+[node name="ControlsLabel" parent="UI" index="3"]
+text = "WASD o flechas   ·   Toca para caminar"
+
+[node name="Crepusculo" type="Node2D" parent="."]
+script = ExtResource("13_dusk")
+z_index = 680

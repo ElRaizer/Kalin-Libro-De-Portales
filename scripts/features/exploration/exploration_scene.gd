@@ -37,6 +37,7 @@ const COLOR_NOTICE := Color("ffd27a")
 ## Meta que se muestra en el panel inferior izquierdo.
 @export var objective_text: String = "Sigue el sendero."
 @export_range(80.0, 600.0, 10.0) var walk_speed: float = 300.0
+@export var require_words: bool = false
 @export var free_roam: bool = false
 @export var roaming_floor: Vector2 = Vector2(420, 640)
 var _roaming: ExplorationRoaming
@@ -147,7 +148,7 @@ func _ready() -> void:
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)
 	var state: Dictionary = GameManager.get_scene_state(self)
 	_completed = state.get("complete", false) == true
-	skip_button.visible = ReplayVariation.can_skip(state)
+	skip_button.visible = not require_words and ReplayVariation.can_skip(state)
 	var examined: Variant = state.get("examined", [])
 	for spot: ExplorationSpot in spots:
 		if examined is Array and str(spot.name) in examined:
@@ -482,7 +483,17 @@ func _update_nearby_spot() -> void:
 	)
 
 
+func _missing_word() -> ExplorationSpot:
+	if require_words:
+		for i: int in range(spots.size() - 1, -1, -1):
+			if not spots[i].examined and spots[i].teaches_word():
+				return spots[i]
+	return null
+
+
 func interaction_prompt(spot: ExplorationSpot) -> String:
+	if spot.is_goal and _missing_word():
+		return "← Buscar luz"
 	return spot.prompt
 
 
@@ -495,6 +506,8 @@ func _kalin_top() -> float:
 func _check_auto_trigger() -> void:
 	for spot: ExplorationSpot in spots:
 		if spot.auto_trigger and not spot.examined and _is_within_reach(spot):
+			if spot.is_goal and _missing_word():
+				return
 			open_spot(spot)
 			return
 
@@ -507,6 +520,14 @@ func _on_prompt_pressed() -> void:
 func open_spot(spot: ExplorationSpot) -> void:
 	if not _can_walk():
 		return
+	if spot.is_goal:
+		var missing: ExplorationSpot = _missing_word()
+		if missing:
+			_show_notice("Enciende las cuatro luces del portal", true)
+			if _roaming != null:
+				_pending_spot = missing
+				_roaming.target(missing.position, navigation_obstacles())
+			return
 	var village_dialogue: VillageDialogue = get_node_or_null("VillageDialogue") as VillageDialogue
 	if village_dialogue:
 		village_dialogue.prepare(spot)
@@ -524,6 +545,8 @@ func open_spot(spot: ExplorationSpot) -> void:
 func _close_spot(spot: ExplorationSpot) -> void:
 	var first_time: bool = not spot.examined
 	spot.mark_examined()
+	if _roaming != null and spot.blocks_path:
+		_roaming.bounds.size.x = walk_limit() - _min_x
 	if spot.is_goal:
 		AudioManager.play_sfx("meta_alcanzada")
 		_finish()
