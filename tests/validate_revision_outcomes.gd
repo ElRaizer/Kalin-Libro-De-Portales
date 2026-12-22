@@ -470,14 +470,13 @@ func _personal_memory() -> void:
 	var invalid_visits: Array[Dictionary] = [
 		{"delivered": [0], "combination_tasks": ["mayak|"], "residents": ["inexistente"]}, {}, {}
 	]
-	for option: Dictionary in VillageMemory.options(invalid_visits, farewell.gifts):
+	for option: Dictionary in VillageMemory.options(invalid_visits):
 		_check(not option.is_empty(), "Una visita inválida conserva la cortesía vivida como opción")
 	await _complete_farewell()
 	var learning: Dictionary = manager.session.learning_progress.duplicate(true)
 	for index: int in [0, 2]:
 		if index == 2:
 			farewell = await _scene("world5_farewell", manager.saved_scene_state("world5_farewell"))
-			farewell._open_memory_choice()
 		farewell.memory_choice.choose(index)
 		var memory: Dictionary = farewell.memory.duplicate(true)
 		_check(not memory.is_empty(), "La preferencia tiene una imagen de algo vivido")

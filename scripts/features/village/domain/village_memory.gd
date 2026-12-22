@@ -6,25 +6,35 @@ const KEYS: Array[String] = ["home", "party", "meal"]
 const TITLES: Array[String] = ["Nuestro rincón", "Preparar la fiesta", "Compartir la comida"]
 const FAREWELL_TITLES: Array[String] = ["Dar las gracias", "Desear buen viaje", "Hasta otro día"]
 
+const PORTRAITS := {
+	"Peek'": "Los senderos de Peek’",
+	"Miis": "El rincón de Miis",
+	"Kaax": "La merienda de Kaax",
+	"Áak": "La calma de Áak",
+	"Kéej": "Huellas entre las hojas",
+	"K'éek'en": "Un paseo por el monte",
+	"Ma'ax": "Entre las ramas",
+	"Kuuts": "Plumas de colores",
+	"Báalam": "Pasos bajo la luna",
+	"T'u'ul": "Saltos en el claro",
+	"Kay": "El río de Kay",
+	"Ch'íich'": "Un vuelo al amanecer",
+}
 
-static func options(visits: Array[Dictionary], gifts: Array[ExerciseEntry]) -> Array[Dictionary]:
+
+static func options(visits: Array[Dictionary]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for index: int in range(3):
-		var memory: Dictionary = {
-			"kind": KEYS[index],
-			"title": FAREWELL_TITLES[index],
-			"animal": gifts[index].animal,
-			"item": "",
-			"quality": ""
-		}
-		var fallback: Dictionary = memory.duplicate(true)
-		var delivered: Array[Dictionary] = (
-			delivered_moments(visits[index], index) if index < visits.size() else []
-		)
-		if not delivered.is_empty():
-			memory = delivered[0]
-		var normalized: Dictionary = normalize(memory)
-		result.append(normalize(fallback) if normalized.is_empty() else normalized)
+	for animal: String in PORTRAITS:
+		var moment: Dictionary = for_animal(visits, animal)
+		if moment.is_empty():
+			moment = {
+				"kind": "portrait",
+				"title": PORTRAITS[animal],
+				"animal": animal,
+				"item": "",
+				"quality": ""
+			}
+		result.append(moment)
 	return result
 
 
@@ -73,6 +83,20 @@ static func normalize(value: Variant) -> Dictionary:
 	for key: String in ["kind", "title", "animal", "item", "quality"]:
 		if value.get(key) is not String:
 			return {}
+	if value.kind == "portrait":
+		if (
+			PORTRAITS.get(value.animal) != value.title
+			or not value.item.is_empty()
+			or not value.quality.is_empty()
+		):
+			return {}
+		return {
+			"kind": "portrait",
+			"title": value.title,
+			"animal": value.animal,
+			"item": "",
+			"quality": ""
+		}
 	if value.kind not in KEYS:
 		return {}
 	var index: int = KEYS.find(value.kind)
@@ -98,6 +122,4 @@ static func normalize(value: Variant) -> Dictionary:
 
 
 static func from_checkpoint(state: Dictionary) -> Dictionary:
-	if ExerciseProgress.restore_markers(state.get("gifts"), 3).size() != 3:
-		return {}
 	return normalize(state.get("memory"))

@@ -413,7 +413,7 @@ func _conversation_layout() -> void:
 
 
 func _saved_conversations() -> void:
-	for key: String in ["world2_explore1", "world4_mission1", "world5_farewell"]:
+	for key: String in ["world2_explore1", "world4_mission1"]:
 		var scene: Node = await _scene(key, {"intro_done": true, "layout_seed": 303})
 		for visit: int in range(2):
 			var spot: ExplorationSpot = scene.get_node("Spots/Neighbour0") as ExplorationSpot

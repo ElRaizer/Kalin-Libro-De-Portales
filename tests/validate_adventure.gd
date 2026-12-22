@@ -201,18 +201,6 @@ func _complete_delivery() -> void:
 
 
 func _complete_farewell() -> void:
-	var farewell: Node = current_scene
-	_close_lines(farewell)
-	for index: int in range(3):
-		var friend: ExplorationSpot = farewell.get_node("Spots/Friend%d" % index)
-		farewell._place_kalin(friend.position.x)
-		farewell.open_spot(friend)
-		_close_lines(farewell)
-		farewell._choose(farewell._choices.find(farewell.gifts[index].correct))
-		_close_lines(farewell)
-	var portal: ExplorationSpot = farewell.get_node("Spots/Salida")
-	farewell._place_kalin(portal.position.x)
-	farewell.open_spot(portal)
-	farewell.memory_choice.choose(0)
-	if farewell.memory.is_empty():
-		failures.append("El cierre permite elegir un recuerdo personal tras la despedida")
+	current_scene.memory_choice.choose(0)
+	if current_scene.memory.is_empty():
+		failures.append("El santuario permite elegir un recuerdo")

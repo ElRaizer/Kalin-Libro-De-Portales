@@ -1,170 +1,28 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_scene.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/features/village/portal_farewell.gd" id="script"]
-[ext_resource type="Script" path="res://scripts/features/exercises/exercise_entry.gd" id="entry"]
-[ext_resource type="PackedScene" path="res://scenes/features/exploration/exploration_spot.tscn" id="spot"]
-[ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_aldea_habitada_portal.svg" id="background"]
-[ext_resource type="Texture2D" path="res://Arte/exploracion/portal_aldea.svg" id="exit"]
-[ext_resource type="PackedScene" path="res://scenes/features/spellbook/libro_hechizos.tscn" id="book"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/world5/sanctuary.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/memory_choice.tscn" id="memory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shared/screen_layout.tscn" id="layout"]
 [ext_resource type="Theme" path="res://themes/kalin_theme.tres" id="theme"]
 
-[ext_resource type="PackedScene" path="res://scenes/features/village/memory_choice.tscn" id="memory"]
-
-[sub_resource type="Resource" id="gift0"]
-script = ExtResource("entry")
-animal = "Peek'"
-request = "Peek' seguirá cuidando los senderos. ¿Qué quieres decirle antes de partir?"
-correct = "Yuum bo'otik"
-translation = "¡Yuum bo'otik, Kalin! Cuidaré los caminos que recuperamos para que podamos volver a encontrarnos."
-options = Array[String](["Bix a beel", "Yuum bo'otik", "Ka xi'ik tech jats'uts", "Tak ti' uláak' k'iin"])
-
-[sub_resource type="Resource" id="gift1"]
-script = ExtResource("entry")
-animal = "Miis"
-request = "Miis te ha hecho un sitio en la aldea. ¿Qué quieres compartir al despedirte?"
-correct = "Ka xi'ik tech jats'uts"
-translation = "Buen viaje, Kalin. Me alegró hacerte un sitio. Aquí podrás volver."
-options = Array[String](["Bix a beel", "Yuum bo'otik", "Ka xi'ik tech jats'uts", "Tak ti' uláak' k'iin"])
-
-[sub_resource type="Resource" id="gift2"]
-script = ExtResource("entry")
-animal = "Kaax"
-request = "Kaax espera volver a verte para otra merienda. ¿Cómo quieres despedirte?"
-correct = "Tak ti' uláak' k'iin"
-translation = "Nos veremos otro día. La próxima merienda la prepararemos juntos. ¡Vuelve a visitarnos!"
-options = Array[String](["Bix a beel", "Yuum bo'otik", "Ka xi'ik tech jats'uts", "Tak ti' uláak' k'iin"])
-
-[node name="DespedidaJugable" instance=ExtResource("base")]
+[node name="RecuerdoDelSantuario" type="Node2D"]
 script = ExtResource("script")
-free_roam = true
-chapter_title = "Los recuerdos que llevamos"
-next_scene_key = "world5_story1"
-objective_text = "Despídete de tus amigos y elige tu recuerdo."
-intro_lines = Array[String](["El portal está listo. Quiero volver a casa... y también me cuesta dejar a mis amigos. Me despediré y elegiré un recuerdo para llevar."])
-gifts = Array[ExtResource("entry")]([SubResource("gift0"), SubResource("gift1"), SubResource("gift2")])
 
-[node name="Terreno" parent="."]
-texture = ExtResource("background")
+[node name="Santuario" parent="." instance=ExtResource("room")]
+offset_top = 0.0
 
-[node name="Friend0" parent="Spots" instance=ExtResource("spot")]
-position = Vector2(1120, 600)
-prompt = "Compartir un recuerdo"
-lines = Array[String](["Gracias por ayudar a nuestra aldea."])
-reach_radius = 175.0
-sprite_offset = Vector2(0, -65)
-sprite_scale = Vector2(1.35, 1.35)
-
-[node name="Friend1" parent="Spots" instance=ExtResource("spot")]
-position = Vector2(1980, 600)
-prompt = "Compartir un recuerdo"
-lines = Array[String](["Gracias por ayudar a nuestra aldea."])
-reach_radius = 175.0
-sprite_offset = Vector2(0, -65)
-sprite_scale = Vector2(1.35, 1.35)
-
-[node name="Friend2" parent="Spots" instance=ExtResource("spot")]
-position = Vector2(2800, 600)
-prompt = "Compartir un recuerdo"
-lines = Array[String](["Gracias por ayudar a nuestra aldea."])
-reach_radius = 175.0
-sprite_offset = Vector2(0, -65)
-sprite_scale = Vector2(1.35, 1.35)
-
-[node name="Salida" parent="Spots" instance=ExtResource("spot")]
-position = Vector2(3500, 590)
-prompt = "Elegir mi recuerdo"
-lines = Array[String](["Aquí elegiré qué recuerdo llevar a casa."])
-reach_radius = 175.0
-is_goal = true
-spot_texture = ExtResource("exit")
-sprite_offset = Vector2(0, -180)
-
-[node name="BookButton" type="Button" parent="UI"]
-offset_left = 1040.0
-offset_top = 12.0
-offset_right = 1264.0
-offset_bottom = 58.0
-theme = ExtResource("theme")
-text = "Libro"
-
-theme_type_variation = &"KalinSecondaryButton"
-
-[node name="FarewellChoices" type="Panel" parent="UI"]
-offset_left = 310.0
-offset_top = 110.0
-offset_right = 1240.0
-offset_bottom = 582.0
-visible = false
-theme = ExtResource("theme")
-theme_type_variation = &"KalinCreamPanel"
-
-[node name="Request" type="Label" parent="UI/FarewellChoices"]
-offset_left = 24.0
-offset_top = 20.0
-offset_right = 906.0
-offset_bottom = 124.0
-theme_override_font_sizes/font_size = 28
-autowrap_mode = 3
-
-theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
-
-[node name="Options" type="VBoxContainer" parent="UI/FarewellChoices"]
-offset_left = 24.0
-offset_top = 136.0
-offset_right = 906.0
-offset_bottom = 416.0
-theme_override_constants/separation = 10
-
-[node name="Option0" type="Button" parent="UI/FarewellChoices/Options"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 58)
-theme_override_font_sizes/font_size = 26
-
-theme_type_variation = &"KalinSecondaryButton"
-
-[node name="Option1" type="Button" parent="UI/FarewellChoices/Options"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 58)
-theme_override_font_sizes/font_size = 26
-
-theme_type_variation = &"KalinSecondaryButton"
-
-[node name="Option2" type="Button" parent="UI/FarewellChoices/Options"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 58)
-theme_override_font_sizes/font_size = 26
-
-theme_type_variation = &"KalinSecondaryButton"
-
-[node name="Option3" type="Button" parent="UI/FarewellChoices/Options"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 58)
-theme_override_font_sizes/font_size = 26
-
-theme_type_variation = &"KalinSecondaryButton"
-
-[node name="Feedback" type="Label" parent="UI/FarewellChoices"]
-offset_left = 24.0
-offset_top = 420.0
-offset_right = 594.0
-offset_bottom = 462.0
-text = "Elige lo que quieres expresar."
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
-
-theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
-
-[node name="Close" type="Button" parent="UI/FarewellChoices"]
-offset_left = 624.0
-offset_top = 420.0
-offset_right = 906.0
-offset_bottom = 462.0
-text = "Seguir caminando"
-
-theme_type_variation = &"KalinSecondaryButton"
-
+[node name="UI" type="CanvasLayer" parent="."]
 
 [node name="MemoryChoice" parent="UI" instance=ExtResource("memory")]
 
-[node name="LibroHechizos" instance=ExtResource("book") parent="."]
+[node name="MenuButton" type="Button" parent="UI"]
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 152.0
+offset_bottom = 70.0
+theme = ExtResource("theme")
+theme_type_variation = &"KalinSecondaryButton"
+text = "Menú"
+
+[node name="ScreenLayout" parent="." instance=ExtResource("layout")]

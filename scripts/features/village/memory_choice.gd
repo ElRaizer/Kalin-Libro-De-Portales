@@ -3,48 +3,48 @@ class_name MemoryChoice
 
 signal selected(memory: Dictionary)
 signal confirmed
-signal closed
 var _options: Array[Dictionary] = []
-const SHORT_LABELS: Dictionary[String, String] = {
-	"Preparar la fiesta": "La fiesta",
-	"Compartir la comida": "La comida",
-	"Desear buen viaje": "Buen viaje"
-}
 
 
 func _ready() -> void:
-	hide()
-	for index: int in range(3):
-		($Panel/Options.get_child(index) as Button).pressed.connect(choose.bind(index))
 	$Panel/Confirm.pressed.connect(func(): confirmed.emit())
-	$Panel/Close.pressed.connect(close_choice)
 
 
 func open_choice(options: Array[Dictionary], current: Dictionary) -> void:
-	_options = options.duplicate(true)
-	for index: int in range(3):
-		var button: Button = $Panel/Options.get_child(index) as Button
-		button.text = SHORT_LABELS.get(options[index].title, options[index].title)
-		button.tooltip_text = options[index].title
-		button.set_pressed_no_signal(current.get("kind", "") == options[index].kind)
+	_options = options
+	var initial: int = 0
+	for index: int in options.size():
+		var animal: String = options[index].animal
+		var button: Button = Button.new()
+		button.theme_type_variation = &"KalinSecondaryButton"
+		button.toggle_mode = true
+		button.icon = GameManager.get_visual_texture(animal)
+		button.expand_icon = true
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.text = animal
+		button.add_theme_font_size_override("font_size", 23)
+		button.position = Vector2(
+			(30 if index < 6 else 872) + 195 * (index % 2), 98 + 183 * floori((index % 6) / 2.0)
+		)
+		button.size = Vector2(178, 165)
+		$Panel/Options.add_child(button)
+		button.pressed.connect(choose.bind(index))
+		if current.get("animal", "") == animal:
+			initial = index
+			button.button_pressed = true
 	$Moment.show_memory(current)
+	$Panel/Hint.visible = current.is_empty()
 	$Panel/Confirm.disabled = current.is_empty()
-	$Panel/Hint.text = "Elige lo que quieres llevar en tu libro. Todos son recuerdos tuyos."
-	show()
-	($Panel/Options.get_child(0) as Button).grab_focus()
+	$Panel/Options.get_child(initial).grab_focus()
 
 
 func choose(index: int) -> void:
-	if not visible or index not in range(_options.size()):
+	if index not in range(_options.size()):
 		return
-	for cursor: int in range(3):
-		($Panel/Options.get_child(cursor) as Button).set_pressed_no_signal(cursor == index)
+	for cursor: int in _options.size():
+		$Panel/Options.get_child(cursor).set_pressed_no_signal(cursor == index)
 	$Moment.show_memory(_options[index])
 	$Panel/Confirm.disabled = false
-	$Panel/Hint.text = "Me llevaré este momento. También lo veré al llegar a casa."
-	selected.emit(_options[index].duplicate(true))
-
-
-func close_choice() -> void:
-	hide()
-	closed.emit()
+	$Panel/Hint.hide()
+	selected.emit(_options[index])

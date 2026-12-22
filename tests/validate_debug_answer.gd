@@ -207,16 +207,6 @@ func _stories() -> void:
 
 func _farewell_answers() -> void:
 	var farewell: Node = await _scene("world5_farewell")
-	_close_lines(farewell)
-	for index: int in range(3):
-		farewell._show_choices(index)
-		debug_tool.answer_current()
-		_check(
-			index in farewell.collected,
-			"Debug encuentra la cortesía correcta aunque se barajen opciones"
-		)
-		_close_lines(farewell)
-	farewell._open_memory_choice()
 	debug_tool.answer_current()
 	_check(farewell.memory.is_empty(), "Debug no decide la preferencia personal del niño")
 	_check(not debug_tool.can_answer(), "La elección de un recuerdo no tiene respuesta correcta")

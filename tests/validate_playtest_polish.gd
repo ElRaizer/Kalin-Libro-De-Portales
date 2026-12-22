@@ -339,20 +339,20 @@ func _native_word_drop() -> void:
 
 
 func _guide_lifecycle() -> void:
-	var scene: Node = await _scene("world5_farewell", {"intro_done": true})
+	var scene: Node = await _scene("world2_explore1", {"intro_done": true})
 	scene.guide.click_world(scene.kalin)
-	scene._show_choices(0)
+	scene._start_dialogue("Kalin", ["Hola"], false)
 	_check(
 		scene.guide.gesture_mode == LearningGuide.Gesture.NONE,
 		"Un menú de respuestas retira la mano del mundo"
 	)
-	scene.guide.click_at(scene.get_node("UI/FarewellChoices/Close"))
+	scene.guide.click_at(scene.get_node("UI/ContinueButton"))
 	var click: InputEventMouseButton = InputEventMouseButton.new()
 	click.pressed = true
 	click.button_index = MOUSE_BUTTON_LEFT
 	scene.guide._input(click)
 	_check(not scene.guide.hand.visible, "Seguir una indicación retira su señalamiento")
-	scene.guide.click_at(scene.get_node("UI/FarewellChoices/Close"))
+	scene.guide.click_at(scene.get_node("UI/ContinueButton"))
 	paused = true
 	await process_frame
 	_check(not scene.guide.hand.visible, "La pausa del libro retira la orientación anterior")

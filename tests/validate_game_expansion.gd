@@ -233,14 +233,26 @@ func _deliveries() -> void:
 
 func _farewell() -> void:
 	var farewell: Node = await _scene("world5_farewell")
-	_close_lines(farewell)
-	farewell._place_kalin(3500)
-	farewell.open_spot(farewell.get_node("Spots/Salida"))
-	_check(not farewell.memory_choice.visible, "El portal espera a la despedida")
-	_close_lines(farewell)
+	_check(
+		farewell.memory_choice.visible and not farewell.has_node("Spots"),
+		"Cruzar sin conversaciones"
+	)
+	farewell.memory_choice.choose(0)
+	_check(
+		not VillageMemory.from_checkpoint(farewell.get_checkpoint_state()).is_empty(),
+		"Recuerdo sin conversaciones"
+	)
+	farewell = await _resume("world5_farewell")
+	_check(
+		farewell.memory_choice.visible and not farewell.memory.is_empty(), "Reanudar sin charlas"
+	)
+	farewell.memory_choice.get_node("Panel/Confirm").pressed.emit()
+	await scene_changed
+	_check(current_scene.scene_file_path == GameContent.SCENE_PATHS.world5_story1, "Cruce directo")
+	farewell = await _scene("world5_farewell")
 	await _complete_farewell()
 	_check(
-		farewell.collected.size() == 3 and not farewell.memory.is_empty(),
+		farewell.memory_choice._options.size() == 12 and not farewell.memory.is_empty(),
 		"La despedida permite una preferencia personal"
 	)
 	await _capture("05_portal_recuerdos")
@@ -252,7 +264,9 @@ func _farewell() -> void:
 		"Continuar conserva el recuerdo y el portal abierto"
 	)
 	farewell.memory_choice.choose(2)
-	_check(farewell.memory.kind != chosen.kind, "La preferencia puede cambiarse antes de confirmar")
+	_check(
+		farewell.memory.animal != chosen.animal, "La preferencia puede cambiarse antes de confirmar"
+	)
 	_check(
 		manager.session.learning_progress == before,
 		"Elegir o restaurar un recuerdo no acredita resultados educativos"
