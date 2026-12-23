@@ -151,10 +151,6 @@ func _ready() -> void:
 		)
 	mission_panel.hide()
 	_build_task_cards()
-	$UI/VillageButton.text = "Mi aldea"
-	$UI/VillageButton.pressed.connect(
-		func() -> void: GameManager.visit_home(GameManager.scene_key_for(self))
-	)
 	_restore_deliveries()
 	_update_carried()
 	_update_counter()
@@ -647,7 +643,6 @@ func _process(delta: float) -> void:
 		carried_art.position = anchor - Vector2(horizontal, 81) + Vector2(0, lift)
 	var world_ui: bool = not gathering.visible and not mission_panel.visible
 	$UI/ObjectivePanel.visible = world_ui
-	$UI/VillageButton.visible = world_ui and not is_dialogue_open()
 	controls_label.hide()
 	$UI/CarriedLabel.visible = (
 		not carried.is_empty()

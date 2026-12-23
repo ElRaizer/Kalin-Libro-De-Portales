@@ -151,6 +151,10 @@ func _check_activities() -> void:
 		"world5_level1"
 	]:
 		var level: Node = await _scene(key)
+		if key == "world2_mission1":
+			_check(
+				not level.has_node("UI/VillageButton"), "Los encargos no abren la aldea anterior"
+			)
 		var points: int = manager.session.magic_points
 		var button: Button = (
 			level.get_node("UI/HelpButton") if key == "world2_mission1" else level.guide.help_button

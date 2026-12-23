@@ -50,4 +50,4 @@ El inventario incluye archivos de Git y nuevos sin ignorar. Las referencias indi
 ## Pendientes de recorrido
 
 - C9.5. Mantener la pausa y el movimiento reducido al abrir y cerrar las ayudas de cada actividad. La ambientación de C9.4B se describe en la guía técnica.
-- C9.9. Retirar la salida «Mi aldea» de Rincones para compartir que abre la aldea anterior. Revisar VillageButton en VillageMission, el foco de teclado y los retornos antes de retirar la ruta. Conservar el acceso a la aldea libre desde el menú.
+- C9.9. Se retiró «Mi aldea» de las escenas de encargos. El acceso al jardín del menú principal se conserva.
