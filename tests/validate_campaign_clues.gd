@@ -9,6 +9,7 @@ func _run() -> void:
 	manager._save_repository = SaveRepository.new("user://campaign_clues.json")
 	manager.reset_save()
 	var walk: Node = await _scene("world1_explore1")
+	_check(not walk.controls_label.visible, "El recorrido no superpone instrucciones fijas")
 	var position_before: Vector2 = walk.kalin.position
 	walk.get_node("UI/HelpButton").pressed.emit()
 	_check(paused and walk.manual.visible, "Manual de exploración")
@@ -47,12 +48,39 @@ func _run() -> void:
 			"Página contextual"
 		)
 		await _capture("manual%d" % number)
+		var previous_title: String = manual._title.text
 		manual.turn(1)
+		if manual._leaf.visible:
+			_check(
+				manual._title.text == previous_title and not manual.is_processing(),
+				"El giro conserva el ejemplo anterior"
+			)
+			await manual._leaf.finished
+		_check(
+			manual._title.text == manual.pages[manual.page].title and manual.elapsed < 0.25,
+			"La página nueva empieza al terminar el giro"
+		)
 		manual.turn(-1)
+		if manual._leaf.visible:
+			await manual._leaf.finished
+		_check(manual._title.text == previous_title, "El giro inverso recupera la página")
 		if number == 1:
 			manual.turn(manual.pages.size() - 2 - manual.page)
 			_check(manual.pages[manual.page].id == "restart", "Rehacer un camino terminado")
 			await _capture("manual_restart")
+			manual.turn(1)
+			_check(
+				(
+					manual._next.text.is_empty()
+					and manual._next.accessibility_name == "Terminar y volver"
+				),
+				"Confirmación accesible al terminar"
+			)
+			manual.turn(-1)
+			_check(
+				manual._next.accessibility_name == "Página siguiente",
+				"Retroceder restaura la acción de avance"
+			)
 		manual.close()
 		_check(not paused and hinted == level.used_route_hint, "Manual sin pista")
 		if number == 4:
@@ -62,6 +90,7 @@ func _run() -> void:
 			bar.get_node("HelpButton").pressed.emit()
 			manual.turn(1)
 			_check(not manual.is_processing(), "Ejemplo quieto con movimiento reducido")
+			_check(not manual._leaf.visible, "Sin hoja animada con movimiento reducido")
 			await _capture("manual_bridge")
 			manual.close()
 			preferences.reduced_motion = previous
@@ -83,6 +112,23 @@ func _run() -> void:
 			initial == board.get_path_state() and manager.session.magic_points == points,
 			"Consulta sin avance"
 		)
+		if number == 1:
+			var overlay: Node = level.completion_overlay
+			overlay.show_completion(
+				"¡Todos en casa!", "Ayudaste a tus amigos a volver.", "Al bosque →"
+			)
+			await _capture("victoria")
+			for key: String in ["ReplayButton", "MenuButton"]:
+				var control: Button = overlay.get_node("Shade/Panel/Content/" + key)
+				_check(
+					(
+						control.text.is_empty()
+						and not control.accessibility_name.is_empty()
+						and control.size.y >= 48
+					),
+					"Acción de victoria " + key
+				)
+			overlay.hide_overlay()
 		board._handle_press(board.words[0].start_cell)
 		_check(board.drawing, "El trazo comienza en el animal")
 	await _check_activities()
@@ -121,6 +167,8 @@ func _check_activities() -> void:
 		if book.visible:
 			book.turn(-book.page)
 			for i: int in book.pages.size():
+				if book._leaf.visible:
+					await book._leaf.finished
 				await _capture(key + "_" + str(i))
 				book.turn(1)
 		_check(

@@ -63,10 +63,10 @@ func _icon(tex: Texture2D, center: Vector2, width: float) -> void:
 	draw_texture_rect(tex, Rect2(center - extent / 2, extent), false)
 
 
-func draw_example(_id: String, t: float) -> void:
+func draw_example(id: String, t: float) -> void:
 	draw_set_transform(Vector2(-37, 142), 0, Vector2.ONE * 0.64)
 	var lift: float = sin(t * PI)
-	match page:
+	match int(id):
 		0:
 			_icon(HERO, Vector2(402 + 240 * t, 278 - absf(sin(t * TAU * 2)) * 10), 109)
 			_icon(FRUIT, Vector2(845, 290), 160)

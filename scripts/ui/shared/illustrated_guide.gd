@@ -4,10 +4,12 @@ extends Control
 const INK = Color("#164e4a")
 const GOLD = Color("#dc9b3b")
 
-var _leaf: Polygon2D
-var _flip: Tween
+const PaperTurn = preload("res://scripts/ui/shared/paper_turn.gd")
+@onready var _leaf: PaperTurn = PaperTurn.new()
+var _next_icon: NavigationIcon = NavigationIcon.new()
 var pages: Array[Dictionary] = []
 var page: int = 0
+var _shown: int = 0
 var elapsed: float = 0.0
 var _previous: Button
 var _next: Button
@@ -38,12 +40,16 @@ func install(host: Node) -> void:
 	_previous = _button("Anterior", 690, 503, 160, turn.bind(-1))
 	_next = _button("Siguiente", 875, 503, 190, turn.bind(1))
 	_next.theme_type_variation = &"KalinPrimaryButton"
-	_button("Cerrar", 970, 122, 118, close)
+	var back: NavigationIcon = NavigationIcon.new()
+	back.attach(_previous, NavigationIcon.Action.BACK)
+	back.set_action(_previous, NavigationIcon.Action.BACK, "Página anterior")
+	_next_icon.attach(_next, NavigationIcon.Action.NEXT)
+	NavigationIcon.new().attach(
+		_button("Cerrar", 1008, 118, 74, close), NavigationIcon.Action.CLOSE
+	)
 	_hint = _button("Pista", 240, 504, 245, _request_hint)
-	_leaf = Polygon2D.new()
-	_leaf.z_index = 2
-	_leaf.hide()
 	add_child(_leaf)
+	_leaf.finished.connect(_reveal)
 
 
 func _label(y: int, h: int, font_size: int) -> Label:
@@ -98,36 +104,30 @@ func turn(step: int) -> void:
 		return
 	if page + step < 0:
 		return
-	if _flip:
-		_flip.kill()
-	_leaf.hide()
-	if step != 0 and not AccessibilityManager.reduced_motion:
-		_leaf.show()
-		_flip = create_tween()
-		_flip.tween_method(_fold.bind(signi(step)), 0.0, 1.0, 0.36)
-		_flip.tween_callback(_leaf.hide)
 	page += step
-	elapsed = 0.0
-	_title.text = pages[page].title
-	_body.text = pages[page].body
-	_keys.text = pages[page].keys
+	set_process(false)
+	_leaf.play(Rect2(128, 99, 1016, 504), signi(step), 0.36)
+	if not _leaf.visible:
+		_reveal()
 	if page == 0 and _previous.has_focus():
 		_next.grab_focus()
 	_previous.disabled = page == 0
-	_next.text = "Listo" if page == pages.size() - 1 else "Siguiente"
+	var last: bool = page == pages.size() - 1
+	_next_icon.set_action(
+		_next,
+		NavigationIcon.Action.CHECK if last else NavigationIcon.Action.NEXT,
+		"Terminar y volver" if last else "Página siguiente"
+	)
+
+
+func _reveal() -> void:
+	_shown = page
+	elapsed = 0.0
+	_title.text = pages[_shown].title
+	_body.text = pages[_shown].body
+	_keys.text = pages[_shown].keys
 	set_process(not AccessibilityManager.reduced_motion)
 	queue_redraw()
-
-
-func _fold(t: float, direction: int) -> void:
-	var bend: float = sin(PI * t)
-	var edge: float = 636.0 + 508.0 * direction * cos(PI * t)
-	var lift: float = 32.0 * bend
-	_leaf.color = Color("#fff3cc").lerp(Color("#dbb477"), 0.45 * bend)
-	_leaf.color.a = bend * 0.92
-	_leaf.polygon = PackedVector2Array(
-		[Vector2(636, 99), Vector2(edge, 101 - lift), Vector2(edge, 600 - lift), Vector2(636, 603)]
-	)
 
 
 func _request_hint() -> void:
@@ -138,6 +138,7 @@ func _request_hint() -> void:
 func close() -> void:
 	if not visible:
 		return
+	_leaf.cancel()
 	hide()
 	set_process(false)
 	set_process_input(false)
@@ -193,7 +194,7 @@ func _draw() -> void:
 	draw_string(
 		ThemeDB.fallback_font,
 		Vector2(686, 153),
-		"•   %d / %d" % [page + 1, pages.size()],
+		"•   %d / %d" % [_shown + 1, pages.size()],
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		21,
@@ -202,12 +203,12 @@ func _draw() -> void:
 	for i: int in pages.size():
 		draw_circle(
 			Vector2(880 + (i - (pages.size() - 1) * 0.5) * 23, 581),
-			7 if i == page else 4,
-			INK if i == page else GOLD
+			7 if i == _shown else 4,
+			INK if i == _shown else GOLD
 		)
 	_panel(Rect2(154, 169, 438, 307), Color("#b4dfd1"), 26)
 	draw_example(
-		pages[page].id,
+		pages[_shown].id,
 		1.0 if AccessibilityManager.reduced_motion else smoothstep(0.25, 3.2, elapsed)
 	)
 

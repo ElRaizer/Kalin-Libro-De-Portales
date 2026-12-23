@@ -39,10 +39,16 @@ var _highlight_tween: Tween
 var _turning: bool = false
 var _highlight_word: String = ""
 
+const PaperTurn = preload("res://scripts/ui/shared/paper_turn.gd")
+@onready var _leaf: PaperTurn = PaperTurn.new()
+
 
 func _ready() -> void:
+	$BG/Book.add_child(_leaf)
+	NavigationIcon.new().attach($BG/Book/Project/Close, NavigationIcon.Action.BACK)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	NavigationIcon.new().attach(close_button, NavigationIcon.Action.CLOSE)
 	close_button.pressed.connect(hide_book)
 	previous_button.pressed.connect(_previous_spread)
 	next_button.pressed.connect(_next_spread)
@@ -331,6 +337,11 @@ func _turn_pages(render: Callable, direction: int) -> void:
 	_clear_effects()
 	audio_player.stop()
 	SoundCue.play(self, "pagina_pasar")
+	if get_node("/root/AccessibilityManager").reduced_motion:
+		render.call()
+		return
+	if not _compact:
+		_leaf.play(pages.get_rect(), direction, 0.25)
 	_turning = true
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	_set_page_input(false)
@@ -338,8 +349,11 @@ func _turn_pages(render: Callable, direction: int) -> void:
 	_turn_tween.set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_turn_tween.tween_property(pages, "modulate:a", 0.0, 0.10)
 	_turn_tween.tween_property(pages, "position:x", _pages_position.x - 12.0 * direction, 0.10)
+	if not _compact:
+		_turn_tween.chain().tween_interval(0.15)
 	_turn_tween.chain().tween_callback(
 		func():
+			_leaf.cancel()
 			render.call()
 			_set_page_input(false)
 			pages.position.x = _pages_position.x + 12.0 * direction
@@ -359,6 +373,7 @@ func _turn_pages(render: Callable, direction: int) -> void:
 
 
 func _cancel_turn() -> void:
+	_leaf.cancel()
 	if _turn_tween:
 		_turn_tween.kill()
 	_turning = false

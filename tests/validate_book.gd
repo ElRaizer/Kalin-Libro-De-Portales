@@ -101,6 +101,11 @@ func _run() -> void:
 	await _capture("04_abierto")
 	var start: int = book._spread_index
 	await _key(KEY_RIGHT)
+	while book._leaf.visible:
+		_check(
+			book._spread_index == start, "El pliego anterior se conserva hasta completar el giro"
+		)
+		await process_frame
 	await _settle(book)
 	_check(
 		book._spread_index == start + 1,

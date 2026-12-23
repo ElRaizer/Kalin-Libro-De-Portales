@@ -32,20 +32,20 @@ func show_page(index: int) -> void:
 	present(str(index), hint_requested.emit, "Dame una pista")
 
 
-func draw_example(_id: String, t: float) -> void:
-	if page == 3:
+func draw_example(id: String, t: float) -> void:
+	if int(id) == 3:
 		draw_texture_rect(FRIEND, Rect2(206, 298, 130, 130), false)
 		draw_texture_rect(PLANT, Rect2(367, 338 - 130 * t, 160, 90 + 130 * t), false)
 		return
 	var ink: Color = INK
 	var font: Font = get_theme_default_font()
 	draw_set_transform(Vector2(0, 164), 0, Vector2.ONE * 0.59)
-	if page == 0:
+	if int(id) == 0:
 		draw_string(font, Vector2(356, 320), "7", HORIZONTAL_ALIGNMENT_CENTER, 130, 116, ink)
 		draw_texture_rect(BAR, Rect2(625, 292, 247, 42), false)
 		for i: int in 2:
 			draw_texture_rect(SEED, Rect2(672 + i * 83, 154 + 72 * t, 70, 56), false)
-	elif page == 1:
+	elif int(id) == 1:
 		draw_line(Vector2(325, 270), Vector2(602, 270), ink, 4)
 		draw_texture_rect(SEED, Rect2(430, 190, 70, 56), false)
 		draw_texture_rect(SHELL, Rect2(402, 288, 126, 85), false)
