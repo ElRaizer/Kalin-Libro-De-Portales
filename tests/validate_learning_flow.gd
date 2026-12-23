@@ -329,12 +329,17 @@ func _validate_cinematic_runtime() -> void:
 		cine._next_beat()
 	if not cine._animator.sleeping or absf(cine.kalin.rotation + StoryAnimator.SLEEP_ANGLE) > 0.01:
 		failures.append("Kalin debe estar acostado al amanecer")
+	if not cine.kalin.texture.resource_path.ends_with("kalin_protect_book.svg"):
+		failures.append("Kalin sigue abrazando el libro tras la tormenta")
 	if rain.emitting:
 		failures.append("La lluvia debe detenerse al amanecer")
 	cine._next_beat()
 	await create_timer(StoryAnimator.STAND_UP_SECONDS + 0.2).timeout
 	if cine._animator.sleeping or absf(cine.kalin.rotation) > 0.01:
 		failures.append("Kalin no se levantó al despertar")
+	cine._on_vignette_mood("normal")
+	if not cine.kalin.texture.resource_path.ends_with("kalin_think_home.svg"):
+		failures.append("El amanecer conserva la preocupación de Kalin")
 	cine.queue_free()
 	await process_frame
 	preferences.manual_cinematics = true

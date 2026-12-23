@@ -57,6 +57,12 @@ func _gesture_lifecycle() -> void:
 	story._next_beat()
 	story._next_beat()
 	story._next_beat()
+	_check(story._animator.has_gesture(), "El despertar mantiene la pose de preocupación")
+	_check(story.kalin.texture == story.current_beat().gesture_texture, "Pose del amanecer")
+	await process_frame
+	await _capture("despertar")
+	story = await _scene("world1_story1")
+	story._next_beat()
 	_check(not story._animator.has_gesture(), "Un momento normal retira el gesto anterior")
 	_check(
 		story.kalin.texture == story.surprised_texture, "La pose normal recupera su arte de autor"

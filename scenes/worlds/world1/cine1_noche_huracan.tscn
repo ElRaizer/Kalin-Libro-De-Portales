@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_noche_huracan.svg" id="3_bg_huracan"]
 [ext_resource type="Texture2D" path="res://Arte/backgrounds/bg_aldea.svg" id="4_bg_isla"]
 
+[ext_resource type="Texture2D" path="res://Arte/sprites/kalin_protect_book.svg" id="shelter"]
+[ext_resource type="Texture2D" path="res://Arte/sprites/kalin_think_home.svg" id="wake"]
+
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
@@ -45,13 +48,15 @@ background = ExtResource("4_bg_isla")
 mood = 5
 effects = 16
 kalin_motion = 4
+gesture_texture = ExtResource("shelter")
 auto_advance = 2.2
 
 [sub_resource type="Resource" id="Beat_5"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
-text = "Unas huellas llegaban hasta las casas. Quizá allí alguien pudiera ayudarlo a volver."
+text = "Kalin despertó y miró el libro sin páginas. Unas huellas llevaban a las casas. ¿Quién podría ayudarlo a volver?"
 kalin_pose = 1
+gesture_texture = ExtResource("wake")
 mood = 1
 effects = 16
 auto_advance = 1.6

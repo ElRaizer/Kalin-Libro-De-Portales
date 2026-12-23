@@ -317,8 +317,10 @@ func play_kalin_motion(motion: StoryBeat.KalinMotion) -> void:
 	var stand_up: bool = sleeping and motion == StoryBeat.KalinMotion.QUIETO
 	_reset_kalin(stand_up)
 	_motion = motion
-	_gesture_active = GESTURE_TEXTURES.has(motion)
-	if _gesture_active:
+	_gesture_active = _gesture_texture != null or GESTURE_TEXTURES.has(motion)
+	if _gesture_texture != null:
+		_kalin.texture = _gesture_texture
+	elif _gesture_active:
 		_set_gesture_texture(GESTURE_TEXTURES[motion])
 	match motion:
 		StoryBeat.KalinMotion.ENTRA:
