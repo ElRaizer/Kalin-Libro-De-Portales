@@ -370,12 +370,26 @@ de la tarea actual y permite pedir una pista sobre la respuesta en curso.
 El arte se genera con `python tools/build_counting_art.py`: amate, líneas rojas de
 códice, contorno negro, azul maya y ocre, sin `rgba()`.
 
+## Manual ilustrado de la campaña
+
+IllustratedGuide pausa el árbol durante la consulta, conserva el foco previo y permite
+pasar páginas con las flechas o los botones. Escape cierra el manual. Con movimiento
+reducido muestra una imagen fija. TravelGuide construye las páginas de exploración
+y caminos con ejemplos independientes del tablero. Solo el botón de pista llama a
+la ayuda del ejercicio. La consulta del manual no consume bonificaciones.
+ActivityGuide prepara ejemplos para la casa, los encargos, el taller, el repaso
+de comida y el santuario. La cocina y el tianguis conservan sus dibujos propios
+y comparten la navegación de IllustratedGuide. La hoja cambia de dirección al
+retroceder y se omite con movimiento reducido. Los ejemplos de caminos incluyen
+el reinicio de un recorrido terminado desde el animal.
+La suite validate_campaign_clues comprueba pausa, regreso y estado del recorrido.
+
 ## Capítulos de historia
 
 Los capítulos heredan `res://scenes/features/story/story_scene.tscn` y no necesitan
 script propio. En el Inspector se configuran:
 
-- `chapter_title`: título visible del capítulo.
+- `chapter_title`: contexto accesible del botón de menú. Las tarjetas narrativas se muestran solo en los momentos que tienen título.
 - `next_scene_key`: escena que se abre al terminar o al pulsar **Saltar historia**.
 - `beats`: lista de recursos `StoryBeat`, uno por momento.
 
@@ -664,7 +678,7 @@ registradas en el vocabulario.
 El selector del santuario se abre con [despedida_los_recuerdos.tscn](../scenes/worlds/world5/despedida_los_recuerdos.tscn).
 Conserva la clave de navegación `world5_farewell`. Los doce retratos se definen
 en [VillageMemory](../scripts/features/village/domain/village_memory.gd).
-Una entrega confirmada tiene prioridad sobre el paisaje del animal. La elección
+El paisaje del animal siempre acompaña al retrato. Una entrega confirmada añade el objeto y su animación. La elección
 es personal y no acredita aprendizaje. Comprueba que el amigo elegido reaparece
 en el cuarto y en el último trazo.
 
