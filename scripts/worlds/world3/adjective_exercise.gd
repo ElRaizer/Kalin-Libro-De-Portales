@@ -142,8 +142,12 @@ var experiment: WORKSHOP_TEST
 const TRIAL = preload("res://scripts/features/exercises/spell_trial.gd")
 var trial: TRIAL
 
+const ActivityGuide = preload("res://scripts/ui/shared/activity_guide.gd")
+@onready var activity: ActivityGuide = ActivityGuide.new()
+
 
 func _ready() -> void:
+	activity.install(self)
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
 		return
@@ -153,6 +157,10 @@ func _ready() -> void:
 		return
 	trial = TRIAL.new()
 	SceneryMotion.new().attach($Background)
+	$UI/TopBar/Bar/TitleLabel.text = ""
+	NavigationIcon.new().attach($UI/TopBar/Bar/BackButton, NavigationIcon.Action.MENU)
+	NavigationIcon.new().attach($UI/TopBar/Bar/HelpButton, NavigationIcon.Action.HELP)
+	NavigationIcon.new().attach($UI/TopBar/Bar/BookButton, NavigationIcon.Action.BOOK)
 	trial.setup(feedback_label, _undo_quality)
 	experiment = WORKSHOP_TEST.new()
 	experiment.setup(trial.comparison, feedback_label)
@@ -172,7 +180,7 @@ func _ready() -> void:
 	completion.next_pressed.connect(_on_next_level_pressed)
 	completion.replay_pressed.connect(_on_replay_pressed)
 	completion.menu_pressed.connect(_on_menu_pressed)
-	guide = LearningGuide.install(self, $UI/TopBar/Bar, _show_help)
+	guide = LearningGuide.install(self, $UI/TopBar/Bar, _open_manual)
 	mission_break.continued.connect(
 		func():
 			if recall.visible:
@@ -617,6 +625,15 @@ func _render_success(animate: bool) -> void:
 			result_art.global_position, $UI/TopBar/Bar/BookButton.get_global_rect().get_center()
 		)
 	GameManager.checkpoint(self)
+
+
+func _open_manual() -> void:
+	activity.alternate = not _awaiting_continue and _current_challenge().noun == "lak"
+	activity.spells(
+		"write" if recall.visible else ("choose" if selected_noun.is_empty() else "quality"),
+		false,
+		_show_help
+	)
 
 
 func _show_help() -> void:

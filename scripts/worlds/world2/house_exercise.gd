@@ -79,8 +79,12 @@ var _practice_fallback: bool = false
 @onready var magic_lbl: Label = $UI/TopBar/MagicLabel
 @onready var libro: CanvasLayer = $LibroHechizos
 
+const ActivityGuide = preload("res://scripts/ui/shared/activity_guide.gd")
+@onready var activity: ActivityGuide = ActivityGuide.new()
+
 
 func _ready() -> void:
+	activity.install(self)
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
 		return
@@ -116,14 +120,19 @@ func _ready() -> void:
 	completion.replay_pressed.connect(_on_replay_pressed)
 	completion.menu_pressed.connect(_on_menu_pressed)
 	if free_practice:
-		$UI/TopBar/TitleLabel.text = "Aldea · La casa maya"
-		$UI/TopBar/BackBtn.text = "Volver"
 		magic_lbl.hide()
 		$UI/TopBar/BookBtn.hide()
 	else:
 		GameManager.magic_points_changed.connect(_on_magic_points_changed)
 		_on_magic_points_changed(GameManager.session.magic_points)
-	guide = LearningGuide.install(self, $UI/TopBar, _show_help)
+	$UI/TopBar/TitleLabel.text = ""
+	NavigationIcon.new().attach(
+		$UI/TopBar/BackBtn,
+		NavigationIcon.Action.BACK if free_practice else NavigationIcon.Action.MENU
+	)
+	NavigationIcon.new().attach($UI/TopBar/HelpButton, NavigationIcon.Action.HELP)
+	NavigationIcon.new().attach($UI/TopBar/BookBtn, NavigationIcon.Action.BOOK)
+	guide = LearningGuide.install(self, $UI/TopBar, _open_manual)
 	for button: Button in choices_grid.get_children():
 		button.pressed.connect(func(): _on_choice_pressed(str(button.get_meta("word"))))
 	next_button.pressed.connect(_advance_round)
@@ -440,6 +449,13 @@ func _advance_round() -> void:
 		_on_level_complete()
 	else:
 		_show_round()
+
+
+func _open_manual() -> void:
+	activity.alternate = _current_object().maya == "lak"
+	activity.house(
+		"room" if mission_break.visible else ("write" if recall.visible else "choose"), _show_help
+	)
 
 
 func _show_help() -> void:
