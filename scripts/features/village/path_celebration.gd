@@ -89,20 +89,30 @@ static func garden_results(
 	_present(overlay, cards, 0, bonus, points, saved, "Tianguis", "¡El jardín floreció!")
 
 
-static func meal_results(
+static func order_results(
+	activity: String,
 	overlay: CompletionOverlay,
-	dishes: Array[ExerciseEntry],
+	orders: Array[ExerciseEntry],
 	earned: int,
 	bonus: int,
 	points: int,
 	saved: bool
 ) -> void:
 	var cards: Array[Dictionary] = []
-	for dish: ExerciseEntry in dishes:
-		cards.append(
-			{"maya": dish.food, "spanish": Shelf.translation(dish.food), "sprite": dish.sprite}
-		)
-	_present(overlay, cards, earned, bonus, points, saved, "Cocina", "¡La mesa está servida!")
+	var kitchen: bool = activity == "kitchen"
+	for order: ExerciseEntry in orders:
+		var word: String = order.food if kitchen else order.noun
+		cards.append({"maya": word, "spanish": Shelf.translation(word), "sprite": order.sprite})
+	_present(
+		overlay,
+		cards,
+		earned,
+		bonus,
+		points,
+		saved,
+		"Cocina" if kitchen else "Taller",
+		"¡La mesa está servida!" if kitchen else "¡Objetos a la medida!"
+	)
 
 
 static func _present(
@@ -203,6 +213,8 @@ static func welcome(
 			if host.is_empty()
 			else host + " · ¡Gracias por las semillas!"
 		)
+	if activity == "workshop":
+		message = "¡Hechizos listos!" if host.is_empty() else host + " · ¡Justo a mi medida!"
 	if activity == "kitchen":
 		message = "¡Gracias por cocinar!" if host.is_empty() else host + " · ¡Qué rico!"
 	_label(bubble, message + "    +%d" % points, 22)

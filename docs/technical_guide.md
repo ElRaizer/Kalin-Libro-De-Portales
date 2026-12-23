@@ -175,8 +175,8 @@ premios de la campaña. Completar aporta 2 puntos, más 1 sin pistas de ruta y
 1 sin errores de vocabulario. Consultar la vista inicial es gratuito. Pedir una
 ruta o volver a ver pistas tras empezar consume la bonificación de ruta. El
 máximo en Caminos es 4, 4, 3, 2 y después 1. Todas las modalidades comparten
-el contador. Cada futura actividad diferente que llame a `GladeProgress.finish`
-recuperará un escalón. Salir antes conserva las respuestas y no añade bono.
+el contador. Completar otra actividad con `GladeProgress.finish`
+recupera un escalón. Salir antes conserva las respuestas y no añade bono.
 
 La tienda exige haber descubierto la palabra. Sin recuerdo escrito autónomo
 ni recompensa completa, ofrece un repaso gratuito de tres opciones.
@@ -193,6 +193,25 @@ puntos de control de historia y el acceso al libro de la campaña.
 El perfil recibe evidencia por respuesta. Completar la actividad reduce en uno
 el contador de repetición de Caminos y viceversa. Cancelar vuelve al origen
 con las respuestas registradas y sin bono de finalización.
+
+### Taller, cocina y tianguis en Aldea libre
+
+Abre los retos del santuario o habla con cualquiera de los doce vecinos.
+**Probar hechizos** y **Cocinar juntos** ofrecen tres pedidos y luego tres
+turnos de recuerdo. El anfitrión hace el primer pedido. Al repetir, cambia
+el primer objeto o alimento. `CombinationVariation.practice_orders` trabaja
+con copias y prioriza sustantivos distintos. Cada respuesta registra sus
+palabras juntas en el perfil activo.
+
+**Semillas para compartir** conserva las ocho rondas del tianguis y las
+visitas al jardín. El anfitrión pide semillas primero y cuida una parcela.
+El jardín de la partida se reinicia al repetir. Solo se concede el bono
+de actividad, sin acreditar palabras por resolver cantidades.
+
+En los tres casos se vuelve al lugar de partida. El manual sigue disponible.
+El libro y los puntos de control narrativos pertenecen a la campaña.
+La suite `validate_free_walk` comprueba las repeticiones, los bonos y
+el aislamiento de los perfiles de prueba.
 
 ### Bosque, monte y orilla
 

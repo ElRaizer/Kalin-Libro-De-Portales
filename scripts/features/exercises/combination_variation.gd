@@ -181,3 +181,38 @@ static func _animals() -> Array[String]:
 		):
 			result.append(word)
 	return result
+
+
+## Una práctica breve con tres encargos. Prioriza objetos distintos y conserva
+## las combinaciones de autor si hay menos de tres sustantivos disponibles.
+static func practice_orders(
+	entries: Array[ExerciseEntry], seed_value: int, host: String, previous: String, kitchen: bool
+) -> Array[ExerciseEntry]:
+	var order: Array[int] = ReplayVariation.order(entries.size(), seed_value)
+	var guests: Array[String] = []
+	if not host.is_empty():
+		guests.append(host)
+	for index: int in order:
+		if entries[index].animal not in guests:
+			guests.append(entries[index].animal)
+	var result: Array[ExerciseEntry] = []
+	var words: Array[String] = []
+	var chosen: Array[int] = []
+	for distinct: bool in [true, false]:
+		for index: int in order:
+			var source: ExerciseEntry = entries[index]
+			var word: String = source.food if kitchen else source.noun
+			if (
+				index in chosen
+				or (distinct and (word in words or (words.is_empty() and word == previous)))
+			):
+				continue
+			var entry: ExerciseEntry = source.duplicate() as ExerciseEntry
+			entry.animal = guests[result.size() % guests.size()]
+			entry.animal_spanish = GameContent.VOCABULARY[entry.animal].spanish
+			result.append(entry)
+			words.append(word)
+			chosen.append(index)
+			if result.size() == 3:
+				return result
+	return result

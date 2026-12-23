@@ -181,6 +181,7 @@ func _run() -> void:
 	await _check_house()
 	await _check_kitchen()
 	await _check_counting()
+	await _check_workshop()
 	if campaign != root.get_node("GameManager").session.snapshot():
 		failures.append("La prueba de aldea modificó la campaña")
 	await _check_adventure()
@@ -1071,6 +1072,9 @@ func _check_neighbor_paths() -> void:
 		if walk.panel == null:
 			failures.append("Sin diálogo para " + animal)
 			continue
+		await process_frame
+		if walk.panel.size.y > 720 or walk.panel.size.x > 1280:
+			failures.append("El diálogo no cabe en 1280 × 720 para " + animal)
 		if index in [3, 9, 12, 17]:
 			await _capture("vecino%d" % index)
 		var button: Button = walk.panel.get_viewport().gui_get_focus_owner() as Button
@@ -1236,6 +1240,9 @@ func _check_kitchen() -> void:
 	var balance: int = walk.points
 	walk._visit(1)
 	var box: VBoxContainer = walk.panel.get_child(0)
+	await process_frame
+	if walk.panel.size.y > 720 or walk.panel.size.x > 1280:
+		failures.append("El santuario no cabe en 1280 × 720")
 	box.get_child(-3).pressed.emit()
 	await process_frame
 	walk.practice.header.menu_pressed.emit()
@@ -1323,3 +1330,47 @@ func _check_counting() -> void:
 		or walk.progress.completed != before + 1
 	):
 		failures.append("Regreso incorrecto del tianguis")
+
+
+func _check_workshop() -> void:
+	var before: int = walk.progress.completed
+	var origin: Vector2 = walk.hero.position
+	walk._play_workshop("Áak")
+	await process_frame
+	var game: Node = walk.practice
+	if game.round_plan.size() != 6 or game._current_challenge().animal != "Áak":
+		failures.append("Áak debe abrir el taller")
+		return
+	var first: String = game._current_challenge().noun
+	for turn: int in 6:
+		if game.mission_break.visible:
+			game.mission_break.continue_button.pressed.emit()
+		var order: ExerciseEntry = game._current_challenge()
+		if turn < 3:
+			game._select_noun(order.noun)
+			game._select_adjective(order.adjective)
+		else:
+			game.recall.first.text = order.noun
+			game.recall.second.text = order.adjective
+		game._on_cast_pressed()
+		game._on_cast_pressed()
+		await process_frame
+	if not game.completion.visible or walk.progress.completed != before + 1:
+		failures.append("Falta el resultado del taller")
+		return
+	game.completion.replay_pressed.emit()
+	await process_frame
+	await process_frame
+	if (
+		walk.practice._current_challenge().noun == first
+		or walk.practice._current_challenge().animal != "Áak"
+	):
+		failures.append("La repetición debe variar el objeto y conservar a Áak")
+	walk.practice._on_menu_pressed()
+	await process_frame
+	if (
+		walk.practice != null
+		or walk.hero.position != origin
+		or walk.progress.completed != before + 1
+	):
+		failures.append("Regreso incorrecto del taller")

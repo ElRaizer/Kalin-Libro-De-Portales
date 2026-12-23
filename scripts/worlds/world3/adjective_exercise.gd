@@ -4,6 +4,23 @@
 ## adjetivo. La primera vuelta ofrece traducciones; la segunda las retira.
 extends Node2D
 
+signal practice_answer(
+	words: Array[String],
+	phase: String,
+	context: String,
+	supported: bool,
+	mistakes: int,
+	evidence: Dictionary
+)
+signal practice_finished
+signal practice_closed(completed: bool, repeat: bool)
+
+var free_practice: bool = false
+var host: String = ""
+var previous_noun: String = ""
+var used_hint: bool = false
+var practice_done: bool = false
+
 @export var content: ExerciseSet
 @export var vary_combinations: bool = true
 var _session_challenges: Array[ExerciseEntry] = []
@@ -158,7 +175,10 @@ func _ready() -> void:
 	trial = TRIAL.new()
 	SceneryMotion.new().attach($Background)
 	$UI/TopBar/Bar/TitleLabel.text = ""
-	NavigationIcon.new().attach($UI/TopBar/Bar/BackButton, NavigationIcon.Action.MENU)
+	NavigationIcon.new().attach(
+		$UI/TopBar/Bar/BackButton,
+		NavigationIcon.Action.BACK if free_practice else NavigationIcon.Action.MENU
+	)
 	NavigationIcon.new().attach($UI/TopBar/Bar/HelpButton, NavigationIcon.Action.HELP)
 	NavigationIcon.new().attach($UI/TopBar/Bar/BookButton, NavigationIcon.Action.BOOK)
 	trial.setup(feedback_label, _undo_quality)
@@ -175,8 +195,12 @@ func _ready() -> void:
 	recall.answer_changed.connect(_on_scaffold_changed)
 	recall.first.text_changed.connect(_on_recall_changed)
 	recall.second.text_changed.connect(_on_recall_changed)
-	GameManager.magic_points_changed.connect(_on_magic_points_changed)
-	_on_magic_points_changed(GameManager.session.magic_points)
+	if free_practice:
+		magic_label.hide()
+		$UI/TopBar/Bar/BookButton.hide()
+	else:
+		GameManager.magic_points_changed.connect(_on_magic_points_changed)
+		_on_magic_points_changed(GameManager.session.magic_points)
 	completion.next_pressed.connect(_on_next_level_pressed)
 	completion.replay_pressed.connect(_on_replay_pressed)
 	completion.menu_pressed.connect(_on_menu_pressed)
@@ -190,7 +214,7 @@ func _ready() -> void:
 				_refresh_step()
 				guide.watch_action(noun_slot)
 	)
-	var state: Dictionary = GameManager.get_scene_state(self)
+	var state: Dictionary = {} if free_practice else GameManager.get_scene_state(self)
 	_exercise.restore_attempt(state)
 	if vary_combinations:
 		var session: Dictionary = CombinationVariation.exercises(content, state, _layout_seed, 3)
@@ -200,7 +224,17 @@ func _ready() -> void:
 			_combination_animals.assign(session.animals)
 			for entry: ExerciseEntry in _session_challenges:
 				entry.sprite = GameManager.get_visual_texture(entry.animal)
-	_build_round_plan(state)
+	if free_practice:
+		_session_challenges = CombinationVariation.practice_orders(
+			challenges, _layout_seed, host, previous_noun, false
+		)
+		for entry: ExerciseEntry in _session_challenges:
+			entry.sprite = GameManager.get_visual_texture(entry.animal)
+		for guided: bool in [true, false]:
+			for index: int in challenges.size():
+				round_plan.append({"challenge": index, "guided": guided})
+	else:
+		_build_round_plan(state)
 	noun_grid.set_meta("layout_seed", _layout_seed)
 	adjective_grid.set_meta("layout_seed", _layout_seed)
 	_show_round()
@@ -220,6 +254,15 @@ func _ready() -> void:
 			and adjective == _current_challenge().adjective
 		):
 			_render_success(false)
+
+
+func _checkpoint(deferred: bool = false) -> void:
+	if free_practice:
+		return
+	if deferred:
+		GameManager.schedule_checkpoint(self)
+	else:
+		GameManager.checkpoint(self)
 
 
 func _build_round_plan(state: Dictionary = {}) -> void:
@@ -275,7 +318,7 @@ func _show_round() -> void:
 	feedback_label.add_theme_color_override("font_color", _feedback_color)
 	var challenge: ExerciseEntry = _current_challenge()
 	var guided: bool = _is_guided_phase()
-	if guided:
+	if guided and not free_practice:
 		GameManager.learn_word(challenge.noun)
 		GameManager.learn_word(challenge.adjective)
 	animal_sprite.texture = challenge.sprite
@@ -322,12 +365,16 @@ func _show_round() -> void:
 		]
 	)
 	PHRASE_BUILDER.focus_first_visible(noun_grid)
-	if round_index == 0 and "phrases" not in GameManager.session.tutorials_seen:
+	if (
+		not free_practice
+		and round_index == 0
+		and "phrases" not in GameManager.session.tutorials_seen
+	):
 		call_deferred("_show_help")
 	else:
 		guide.watch_action(noun_slot)
 	_show_block()
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _phase_caption() -> String:
@@ -440,8 +487,12 @@ func _celebrate_selection(slot: Control) -> void:
 	)
 	trial.compare(selected_noun, selected_adjective)
 	experiment.offer(selected_noun, selected_adjective)
-	GameManager.checkpoint(self)
-	if round_index == 0 and "phrases" not in GameManager.session.tutorials_seen:
+	_checkpoint()
+	if (
+		not free_practice
+		and round_index == 0
+		and "phrases" not in GameManager.session.tutorials_seen
+	):
 		_show_help()
 	else:
 		guide.watch_action(adjective_slot if selected_adjective.is_empty() else cast_button)
@@ -487,17 +538,21 @@ func _on_cast_pressed() -> void:
 		return
 	AudioManager.play_sfx("acierto")
 	AudioManager.play_sfx("hechizo_lanzar")
-	GameManager.learn_word(challenge.noun)
-	GameManager.learn_word(challenge.adjective)
-	GameManager.record_learning(
-		[challenge.noun, challenge.adjective],
-		ExerciseRecallFlow.phase(recall, _is_guided_phase()),
-		_attempt.context,
-		_attempt.supported,
-		_attempt.mistakes,
-		_attempt.evidence([challenge.noun, challenge.adjective])
-	)
-	GameManager.mark_tutorial_seen("phrases")
+	var practiced: Array[String] = [challenge.noun, challenge.adjective]
+	var phase: String = ExerciseRecallFlow.phase(recall, _is_guided_phase())
+	var evidence: Dictionary = _attempt.evidence(practiced)
+	if free_practice:
+		used_hint = used_hint or _attempt.supported or _practice_fallback
+		practice_answer.emit(
+			practiced, phase, _attempt.context, _attempt.supported, _attempt.mistakes, evidence
+		)
+	else:
+		for word: String in practiced:
+			GameManager.learn_word(word)
+		GameManager.record_learning(
+			practiced, phase, _attempt.context, _attempt.supported, _attempt.mistakes, evidence
+		)
+		GameManager.mark_tutorial_seen("phrases")
 	_render_success(true)
 
 
@@ -532,7 +587,7 @@ func _show_incorrect_feedback(challenge: ExerciseEntry) -> void:
 	elif _mistakes >= 2:
 		_help_stage = mini(_mistakes - 2, 2)
 		_show_help()
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _pulse_error_slots(noun_ok: bool, adjective_ok: bool) -> void:
@@ -550,13 +605,19 @@ func _phrase_noun(phrase: String) -> String:
 func _finish_level() -> void:
 	_exercise.finish()
 	guide.stop()
+	if free_practice:
+		practice_done = true
+		completion.show()
+		completion.panel.hide()
+		practice_finished.emit()
+		return
 	GameManager.complete_level(3, 1)
 	completion.show_completion(
 		"¡Objetos a la medida!",
 		"Tus palabras cambian los objetos. Sal a probarlas con tus amigos.",
 		"Pasear por la aldea →"
 	)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_magic_points_changed(value: int) -> void:
@@ -572,10 +633,16 @@ func _safe_navigate(key: String) -> void:
 
 
 func _on_menu_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, false)
+		return
 	_safe_navigate("main_menu")
 
 
 func _on_next_level_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, false)
+		return
 	GameManager.go_to_scene("world3_mission1")
 
 
@@ -584,6 +651,9 @@ func _on_book_pressed() -> void:
 
 
 func _on_replay_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, true)
+		return
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 
@@ -621,13 +691,16 @@ func _render_success(animate: bool) -> void:
 	if animate:
 		result_art.celebrate()
 		CharacterReaction.play(animal_sprite)
-		guide.page_to_book(
-			result_art.global_position, $UI/TopBar/Bar/BookButton.get_global_rect().get_center()
-		)
-	GameManager.checkpoint(self)
+		if not free_practice:
+			guide.page_to_book(
+				result_art.global_position, $UI/TopBar/Bar/BookButton.get_global_rect().get_center()
+			)
+	_checkpoint()
 
 
 func _open_manual() -> void:
+	if free_practice:
+		used_hint = true
 	activity.alternate = not _awaiting_continue and _current_challenge().noun == "lak"
 	activity.spells(
 		"write" if recall.visible else ("choose" if selected_noun.is_empty() else "quality"),
@@ -647,7 +720,7 @@ func _show_help() -> void:
 		return
 	if recall.visible:
 		_attempt.guidance = true
-		GameManager.checkpoint(self)
+		_checkpoint()
 		recall.explain_support()
 		guide.highlight(recall)
 		return
@@ -660,7 +733,14 @@ func _show_help() -> void:
 		guide.point_at(cast_button)
 		feedback_label.text = "Usa el hechizo para transformar el objeto."
 		return
-	if round_index == 0 and "phrases" not in GameManager.session.tutorials_seen or _help_stage >= 2:
+	if (
+		(
+			not free_practice
+			and round_index == 0
+			and "phrases" not in GameManager.session.tutorials_seen
+		)
+		or _help_stage >= 2
+	):
 		var button: Control = (
 			noun_buttons[challenge.noun] if needs_noun else adjective_buttons[challenge.adjective]
 		)
@@ -694,13 +774,13 @@ func get_checkpoint_state() -> Dictionary:
 
 func _on_recall_support() -> void:
 	_attempt.supported = true
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func mark_learning_help() -> void:
 	if not _resolving:
 		_attempt.use_content_help()
-		GameManager.checkpoint(self)
+		_checkpoint()
 
 
 func _practice_with_cards() -> void:
@@ -715,7 +795,7 @@ func _practice_with_cards() -> void:
 	mission_progress.update_progress(round_index, round_plan.size(), _phase_caption())
 	feedback_label.text = "Practiquemos con las tarjetas."
 	PHRASE_BUILDER.focus_first_visible(noun_grid)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_recall_changed(_text: String) -> void:
@@ -737,7 +817,7 @@ func _on_scaffold_changed() -> void:
 	if recall.visible and not recall.is_preparing():
 		phase_label.text = ExerciseRecallFlow.caption(recall, false, false)
 		mission_progress.update_progress(round_index, round_plan.size(), _phase_caption())
-		GameManager.schedule_checkpoint(self)
+		_checkpoint(true)
 
 
 func debug_can_answer() -> bool:

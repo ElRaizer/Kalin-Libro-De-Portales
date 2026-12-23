@@ -86,6 +86,8 @@ var brush: int = 0
 var panel: PanelContainer
 var status: Button
 var prompt: Button
+const WORKSHOP: PackedScene = preload("res://scenes/worlds/world3/level3_hechizos_adjetivos.tscn")
+var previous_noun: String = ""
 const COUNTING: PackedScene = preload("res://scenes/worlds/world4/level4_piedras_que_cuentan.tscn")
 var previous_targets: Array[int] = []
 const KITCHEN: PackedScene = preload("res://scenes/worlds/world4/level4_yo_quiero.tscn")
@@ -641,6 +643,7 @@ func _neighbor_chat(index: int) -> void:
 	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
 	if HOUSE_CONTENT.has_house_request(title):
 		_button(chat, "Amueblar la casa", _play_house.bind(title))
+	_button(chat, "Probar hechizos", _play_workshop.bind(title))
 	_button(chat, "Semillas para compartir", _play_counting.bind(title))
 	_button(chat, "Cocinar juntos", _play_kitchen.bind(title))
 	var paths: HBoxContainer = HBoxContainer.new()
@@ -700,6 +703,7 @@ func _visit(index: int) -> void:
 				var option: Button = _button(shrine, PATH_NAMES[i], _play.bind(i + 1))
 				if i == 0:
 					option.grab_focus()
+			_button(shrine, "El taller", _play_workshop)
 			_button(shrine, "El tianguis", _play_counting)
 			_button(shrine, "La cocina", _play_kitchen)
 			_button(shrine, "La casa maya", _play_house)
@@ -972,9 +976,9 @@ func _finish_practice(activity: String) -> void:
 	var saved: bool = _save_visit()
 	if activity == "counting":
 		Celebration.garden_results(practice.completion, practice.guests, bonus, points, saved)
-	elif activity == "kitchen":
-		Celebration.meal_results(
-			practice.completion, practice.challenges, earned, bonus, points, saved
+	elif activity in ["kitchen", "workshop"]:
+		Celebration.order_results(
+			activity, practice.completion, practice.challenges, earned, bonus, points, saved
 		)
 	elif activity == "house":
 		Celebration.house_results(
@@ -992,6 +996,14 @@ func _play_counting(host: String = "") -> void:
 	game.previous_targets = previous_targets
 	_start_practice(game, "counting", "world4_level2", host, _play_counting.bind(host))
 	previous_targets = game._session.targets(game.content).duplicate()
+
+
+func _play_workshop(host: String = "") -> void:
+	var game: Node2D = WORKSHOP.instantiate()
+	game.host = host
+	game.previous_noun = previous_noun
+	_start_practice(game, "workshop", "world3_level1", host, _play_workshop.bind(host))
+	previous_noun = game.challenges[0].noun
 
 
 func _play_kitchen(host: String = "") -> void:
@@ -1037,7 +1049,9 @@ func _start_practice(
 	clean = true
 	practice.practice_finished.connect(_finish_practice.bind(activity), CONNECT_ONE_SHOT)
 	if activity != "counting":
-		practice.practice_answer.connect(_answers if activity == "kitchen" else _answer)
+		practice.practice_answer.connect(
+			_answers if activity in ["kitchen", "workshop"] else _answer
+		)
 	practice.practice_closed.connect(
 		_return_from_practice.bind(host, replay, activity), CONNECT_ONE_SHOT
 	)
@@ -1342,6 +1356,7 @@ func _failed_load(index: int) -> void:
 
 
 func _restore_profile() -> void:
+	previous_noun = ""
 	previous_targets.clear()
 	previous_food = ""
 	house_order.clear()

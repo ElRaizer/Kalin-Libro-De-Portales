@@ -209,7 +209,14 @@ func _ready() -> void:
 			for entry: ExerciseEntry in _session_challenges:
 				entry.sprite = GameManager.get_visual_texture(entry.animal)
 	if free_practice:
-		_plan_meal()
+		_session_challenges = CombinationVariation.practice_orders(
+			challenges, _layout_seed, host, previous_food, true
+		)
+		for entry: ExerciseEntry in _session_challenges:
+			entry.sprite = GameManager.get_visual_texture(entry.animal)
+		for guided: bool in [true, false]:
+			for index: int in challenges.size():
+				round_plan.append({"challenge": index, "guided": guided})
 	else:
 		_build_round_plan(state)
 	food_grid.set_meta("layout_seed", _layout_seed)
@@ -242,39 +249,6 @@ func _checkpoint(deferred: bool = false) -> void:
 		GameManager.schedule_checkpoint(self)
 	else:
 		GameManager.checkpoint(self)
-
-
-func _plan_meal() -> void:
-	# Copias locales para mantener intactos los recursos de la historia.
-	if _session_challenges.is_empty():
-		for source: ExerciseEntry in content.challenges:
-			_session_challenges.append(source.duplicate() as ExerciseEntry)
-	var order: Array[int] = ReplayVariation.order(challenges.size(), _layout_seed)
-	var guests: Array[String] = []
-	for index: int in order:
-		guests.append(challenges[index].animal)
-	if not host.is_empty():
-		var other: int = guests.find(host)
-		if other > 0:
-			guests[other] = guests[0]
-		guests[0] = host
-	var dishes: Array[ExerciseEntry] = []
-	var ingredients: Array[String] = []
-	for index: int in order:
-		var dish: ExerciseEntry = challenges[index]
-		if dish.food in ingredients or (ingredients.is_empty() and dish.food == previous_food):
-			continue
-		dish.animal = guests[dishes.size()]
-		dish.animal_spanish = GameContent.VOCABULARY[dish.animal].spanish
-		dish.sprite = GameManager.get_visual_texture(dish.animal)
-		ingredients.append(dish.food)
-		round_plan.append({"challenge": dishes.size(), "guided": true})
-		dishes.append(dish)
-		if dishes.size() == 3:
-			break
-	_session_challenges = dishes
-	for index: int in dishes.size():
-		round_plan.append({"challenge": index, "guided": false})
 
 
 func _build_round_plan(state: Dictionary = {}) -> void:
