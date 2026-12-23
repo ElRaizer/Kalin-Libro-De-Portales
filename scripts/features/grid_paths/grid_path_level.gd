@@ -152,6 +152,10 @@ func _ready() -> void:
 				"panel", authored[index]
 			)
 		_restore_destination_texts()
+	for index: int in grid_board.word_nodes:
+		var animal: String = grid_board.words[index].maya_word
+		if animal == "Kay" or animal in SpeciesActionRig.CODES:
+			AnimalPortrait.decorate(grid_board.word_nodes[index].get_node("Icon"), animal)
 	grid_board.restore_path_state(
 		state.get("board", {}) if state.get("board", {}) is Dictionary else {}
 	)

@@ -164,6 +164,7 @@ func start(entry: ExerciseEntry, index: int, cut: bool) -> void:
 	pending = ""
 	destination = hero.position
 	portrait.texture = entry.sprite
+	AnimalPortrait.present(portrait, entry.animal)
 	var instruction: String = "Sin cortar"
 	if cut:
 		instruction = "Mezcla en el tazón" if entry.food == "janal" else "En trocitos"

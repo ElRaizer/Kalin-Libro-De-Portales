@@ -17,6 +17,7 @@ func _run() -> void:
 	preferences.manual_cinematics = true
 	preferences.instant_text = true
 	await _gesture_lifecycle()
+	await _animal_motion()
 	await _emotional_sequence()
 	await _portal_crossing()
 	await _page_lifecycle()
@@ -67,6 +68,34 @@ func _gesture_lifecycle() -> void:
 	_check(
 		story.kalin.texture == story.surprised_texture, "La pose normal recupera su arte de autor"
 	)
+	preferences.set_preference("reduced_motion", false)
+
+
+func _animal_motion() -> void:
+	var story: Node = await _scene("world1_story4", {"beat": 4})
+	await create_timer(0.95).timeout
+	var fish: Button = story.interaction.actor_buttons["Kay"]
+	var portrait: SpeciesActionRig = story.interaction._portraits[fish]
+	var angle: float = portrait.tail.rotation
+	var home: Vector2 = fish.position
+	await create_timer(0.18).timeout
+	_check(
+		portrait.visible and not is_equal_approx(angle, portrait.tail.rotation),
+		"Kay nada en reposo"
+	)
+	_check(fish.position == home, "El gesto no desplaza la zona interactiva")
+	for actor: AnimalPortrait in story.interaction._portraits.values():
+		actor.greet()
+		_check(actor.period >= 6.0, "Los gestos dejan tiempo para leer")
+	await _capture("animales_orilla")
+	paused = true
+	angle = portrait.tail.rotation
+	await create_timer(0.15, true).timeout
+	_check(angle == portrait.tail.rotation, "La pausa detiene la cola")
+	paused = false
+	var preferences: Node = root.get_node("AccessibilityManager")
+	preferences.set_preference("reduced_motion", true)
+	_check(not portrait.visible and fish.icon != null, "La ilustración estática sigue disponible")
 	preferences.set_preference("reduced_motion", false)
 
 

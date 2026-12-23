@@ -287,9 +287,11 @@ func _motion() -> void:
 		story._next_beat()
 	story._complete_text()
 	await create_timer(0.7).timeout
-	var actor: Button = story.interaction.actor_buttons.values()[0]
-	story.interaction._hop(actor)
-	(story.interaction._actor_tweens[actor] as Tween).custom_step(0.12)
+	var word: String = story.interaction.actor_buttons.keys()[0]
+	var actor: Button = story.interaction.actor_buttons[word]
+	story.interaction.press_actor(word)
+	await process_frame
+	_check(word in story.interaction.met_words, "El saludo funciona con movimiento reducido")
 	_check(
 		actor.position.is_equal_approx(actor.get_meta("home_position")),
 		"Reducir movimiento retira el salto de los animales de historia"

@@ -126,6 +126,7 @@ func _show_round() -> void:
 	round_label.text = "Reparto %d de %d" % [_session.round_index + 1, content.round_count]
 	animal_label.text = requester
 	animal_sprite.texture = GameManager.get_visual_texture(requester)
+	AnimalPortrait.present(animal_sprite, requester)
 	request_label.text = content.request_text
 	provision.show_quantity(0, false)
 	provision.hide()

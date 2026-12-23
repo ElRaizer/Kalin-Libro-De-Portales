@@ -28,6 +28,7 @@ var entry_distance: float = 460.0
 var entry_stagger: float = 0.12
 var hop_height: float = 22.0
 var _actor_tweens: Dictionary[Button, Tween] = {}
+var _portraits: Dictionary[Button, AnimalPortrait] = {}
 var _stage_words: Array[String] = []
 var _stage_initialized: bool = false
 var _entering_actors: Dictionary[Button, bool] = {}
@@ -66,6 +67,15 @@ func setup(
 	for button: Button in choices_box.get_children():
 		button.set_meta("authored_variation", button.theme_type_variation)
 		button.pressed.connect(func(): press_choice(str(button.get_meta("word", "")), button))
+
+
+func _process(delta: float) -> void:
+	if not actors_root or not actors_root.is_visible_in_tree() or _portraits.is_empty():
+		return
+	if get_node("/root/AccessibilityManager").reduced_motion:
+		return
+	for portrait: AnimalPortrait in _portraits.values():
+		portrait.advance(delta)
 
 
 func restore_session(state: Dictionary) -> void:
@@ -134,6 +144,10 @@ func _set_stage_actors(words: Array[String]) -> void:
 	if _stage_initialized and words == _stage_words and not regroup:
 		return
 	_stage_initialized = true
+	for portrait: AnimalPortrait in _portraits.values():
+		portrait.use_drawing(false)
+		portrait.queue_free()
+	_portraits.clear()
 	_entering_actors.clear()
 	for slot: Control in actors_root.get_children():
 		slot.hide()
@@ -162,6 +176,10 @@ func _set_stage_actors(words: Array[String]) -> void:
 		slot.show()
 		button.set_meta("word", word)
 		button.icon = GameManager.get_visual_texture(word)
+		if word in SpeciesActionRig.CODES or word == "Kay":
+			var portrait: AnimalPortrait = AnimalPortrait.new()
+			portrait.attach(button, word)
+			_portraits[button] = portrait
 		_update_actor_label(button, word)
 		actor_buttons[word] = button
 		var target: Vector2 = button.get_meta("home_position")
@@ -235,7 +253,7 @@ func press_actor(word: String) -> void:
 	var button: Button = actor_buttons.get(word) as Button
 	if not _actor_is_available(word, button) or button.disabled:
 		return
-	_hop(button)
+	_react(word, button, hop_height)
 	var beat: StoryBeat = current_beat()
 	if beat.kind == StoryBeat.Kind.CONOCER:
 		_meet_actor(word)
@@ -516,25 +534,67 @@ func _on_actor_entered(button: Button) -> void:
 	_show_meet_hint()
 
 
-func _hop(button: Button) -> void:
+func _react(word: String, button: Button, amplitude: float) -> void:
 	if _actor_tweens.has(button):
 		(_actor_tweens[button] as Tween).kill()
-	button.position = button.get_meta("home_position")
+	var home: Vector2 = button.get_meta("home_position")
+	button.position = home
 	button.modulate.a = button.get_meta("home_alpha")
-	var base_y: float = (button.get_meta("home_position") as Vector2).y
-	var tween: Tween = create_tween()
+	if get_node("/root/AccessibilityManager").reduced_motion:
+		return
+	if button in _portraits:
+		_portraits[button].greet()
+	var peak: Vector2 = Vector2(0, -0.6)
+	var follow: Vector2 = Vector2.ZERO
+	var seconds: float = 0.14
+	match word:
+		"Peek'":
+			peak = Vector2(-0.32, -0.58)
+			follow = Vector2(0.18, -0.2)
+		"Miis":
+			peak = Vector2(0.23, -0.24)
+			seconds = 0.28
+		"Kaax":
+			peak = Vector2(-0.12, -0.42)
+			follow = Vector2(0.13, -0.14)
+			seconds = 0.09
+		"Áak":
+			peak = Vector2(-0.24, -0.15)
+			seconds = 0.34
+		"Kéej":
+			peak = Vector2(0.24, -0.85)
+			seconds = 0.19
+		"K'éek'en":
+			peak = Vector2(-0.31, 0.08)
+			follow = Vector2(0.22, -0.16)
+		"Ma'ax":
+			peak = Vector2(-0.38, -0.76)
+			follow = Vector2(0.32, -0.51)
+		"Kuuts":
+			peak = Vector2(0, -0.34)
+			follow = Vector2(0.16, 0.08)
+		"Báalam":
+			peak = Vector2(-0.35, -0.12)
+			seconds = 0.24
+		"T'u'ul":
+			peak = Vector2(0, -1)
+			follow = Vector2(0, -0.38)
+		"Kay":
+			peak = Vector2(-0.4, -0.24)
+			follow = Vector2(0.4, -0.08)
+			seconds = 0.22
+		"Ch'íich'":
+			peak = Vector2(0.15, -0.89)
+			follow = Vector2(-0.15, -0.65)
+			seconds = 0.12
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_SINE)
 	_actor_tweens[button] = tween
-	(
-		tween
-		. tween_property(
-			button,
-			"position:y",
-			base_y - (0.0 if get_node("/root/AccessibilityManager").reduced_motion else hop_height),
-			0.12
-		)
-		. set_trans(Tween.TRANS_SINE)
-	)
-	tween.tween_property(button, "position:y", base_y, 0.16).set_trans(Tween.TRANS_BOUNCE)
+	tween.tween_property(button, "position", home + peak * amplitude, seconds)
+	if follow != Vector2.ZERO:
+		if word in ["T'u'ul", "Kaax"]:
+			tween.tween_property(button, "position", home, seconds)
+		tween.tween_property(button, "position", home + follow * amplitude, seconds)
+	tween.tween_property(button, "position", home, seconds)
 
 
 func _shake(button: Button) -> void:
@@ -579,39 +639,14 @@ func _show_meet_hint() -> void:
 
 func animate_speaker(speaker: String) -> void:
 	if speaker in actor_buttons and not _entering_actors.has(actor_buttons[speaker]):
-		if current_beat().kind != StoryBeat.Kind.DIALOGO:
-			_hop(actor_buttons[speaker])
-			return
-		var button: Button = actor_buttons[speaker]
-		if _actor_tweens.has(button):
-			_actor_tweens[button].kill()
-		var home: Vector2 = button.get_meta("home_position")
-		button.position = home
-		if get_node("/root/AccessibilityManager").reduced_motion:
-			return
-		var offset: Vector2 = Vector2(0, -3)
-		var seconds: float = 0.2
-		match speaker:
-			"Peek'":
-				offset = Vector2(-5, -3)
-			"Miis":
-				offset = Vector2(2, -2)
-				seconds = 0.4
-			"Kaax":
-				offset = Vector2(-3, -5)
-				seconds = 0.15
-			"Áak":
-				offset = Vector2(-2, -2)
-				seconds = 0.5
-		var tween: Tween = create_tween()
-		_actor_tweens[button] = tween
-		tween.tween_property(button, "position", home + offset, seconds).set_trans(Tween.TRANS_SINE)
-		tween.tween_interval(seconds * 0.5)
-		tween.tween_property(button, "position", home, seconds).set_trans(Tween.TRANS_SINE)
+		var dialogue: bool = current_beat().kind == StoryBeat.Kind.DIALOGO
+		_react(speaker, actor_buttons[speaker], hop_height * 0.35 if dialogue else hop_height)
 
 
 func apply_comfort_settings() -> void:
 	if get_node("/root/AccessibilityManager").reduced_motion:
+		for portrait: AnimalPortrait in _portraits.values():
+			portrait.use_drawing(false)
 		for button: Button in _actor_tweens:
 			var tween: Tween = _actor_tweens[button]
 			if tween and tween.is_valid():

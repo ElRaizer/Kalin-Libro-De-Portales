@@ -632,6 +632,7 @@ func _neighbor_chat(index: int) -> void:
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face.custom_minimum_size = Vector2(82, 82)
 	row.add_child(face)
+	AnimalPortrait.decorate(face, title).greet()
 	_text(row, house.get_meta("greeting"))
 	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
 	if HOUSE_CONTENT.has_house_request(title):

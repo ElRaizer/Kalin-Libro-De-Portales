@@ -40,7 +40,7 @@ var fins: Node2D
 var head_picture: Sprite2D
 
 
-func configure(word: String) -> void:
+func configure(word: String, feeding: bool = true) -> void:
 	animal = word
 	if word == "Kay":
 		position = Vector2(-60, -60)
@@ -83,7 +83,7 @@ func configure(word: String) -> void:
 		}
 		. get(word, Color("8b6239"))
 	)
-	if word not in ["Kaax", "Kuuts", "Ch'íich'"]:
+	if feeding and word not in ["Kaax", "Kuuts", "Ch'íich'"]:
 		upper.add_child(neck)
 	else:
 		neck.free()
