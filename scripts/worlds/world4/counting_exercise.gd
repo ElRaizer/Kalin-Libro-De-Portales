@@ -60,6 +60,7 @@ func _ready() -> void:
 		push_error("Configuración incompleta: " + "; ".join(issues))
 		return
 	header.menu_pressed.connect(_on_menu_pressed)
+	SceneryMotion.new().attach($Background)
 	header.book_pressed.connect(_on_book_pressed)
 	completion.next_pressed.connect(_on_next_pressed)
 	completion.replay_pressed.connect(_on_replay_pressed)

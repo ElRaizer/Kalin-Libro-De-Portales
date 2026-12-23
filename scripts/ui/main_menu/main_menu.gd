@@ -28,6 +28,8 @@ func _ready() -> void:
 		)
 	_setup_level_buttons()
 	_build_world_map()
+	SceneryMotion.new().attach($Background)
+	PageLights.new().attach($UI/WorldMap, PageLights.Place.MAP)
 	reset_confirmation.confirmed.connect(GameManager.reset_save)
 	_refresh_ui()
 	play_btn.grab_focus()

@@ -23,6 +23,7 @@ func setup(panel: MissionBreak, arranger: Control) -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	panel.add_child(self)
 	panel.move_child(self, 1)
+	SceneryMotion.new().attach(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.vignette.hide()
 	caption = panel.get_node("Title")

@@ -292,6 +292,10 @@ La referencia para comandos reproducibles, formato y catálogos es
 
 ## Sistema visual compartido
 
+- `SceneryMotion` dibuja sobre el fondo, detrás de los controles. Al sustituir una ilustración conserva su nombre base o actualiza el motivo asociado y sus coordenadas. La cocina ancla el vapor al tazón.
+- `AnimalPortrait` conserva el área de entrada del retrato. Usa `present` cuando el vecino cambia durante la ronda y `decorate` para un retrato fijo. La pieza de unión de `SpeciesActionRig` se reserva para las acciones de alimentación.
+- `PageLights` anima márgenes y mapa. El libro y la configuración pueden seguir activos con el mundo en pausa. Al probar una pantalla verifica también movimiento reducido, cierre y reapertura.
+
 Los estilos estáticos viven en `res://themes/kalin_theme.tres`. Este recurso se
 puede abrir y modificar desde el Inspector de Godot y contiene variaciones con
 nombres semánticos, entre ellas:
@@ -655,14 +659,14 @@ reciben la tipografía y el tamaño mínimo del mismo perfil, conservando su bas
 Los encargos tempranos heredan `mision_encargos_aldea.tscn`: se editan seis recursos
 `VillageTask`, agrupados en tres parejas por destinatario. Los encargos comienzan
 por escritura y activan completar y bloques después de los errores. Se reutilizan las combinaciones ya
-registradas en el vocabulario. La despedida se configura con tres `ExerciseEntry`
-en `despedida_los_recuerdos.tscn`.
+registradas en el vocabulario.
 
-Sus opciones conocidas muestran significado y permiten elegir qué expresar, sin
-otra respuesta obligatoria después del portal. Los recuerdos de cada amigo se
-derivan de las entregas confirmadas mediante `VillageMemory`; el texto `translation`
-del recurso es la alternativa cuando no hay una entrega suya. Evitar que esa
-alternativa afirme objetos, cualidades o destinatarios que pueden variar.
+El selector del santuario se abre con [despedida_los_recuerdos.tscn](../scenes/worlds/world5/despedida_los_recuerdos.tscn).
+Conserva la clave de navegación `world5_farewell`. Los doce retratos se definen
+en [VillageMemory](../scripts/features/village/domain/village_memory.gd).
+Una entrega confirmada tiene prioridad sobre el paisaje del animal. La elección
+es personal y no acredita aprendizaje. Comprueba que el amigo elegido reaparece
+en el cuarto y en el último trazo.
 
 Ejecutar `tools/validate.ps1` antes de integrar cambios. El detalle del recorrido,
 los contextos semánticos y el guardado vigente están en

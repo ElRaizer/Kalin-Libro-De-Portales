@@ -17,6 +17,7 @@ var _show_tween: Tween
 
 func _ready() -> void:
 	_panel_scale = panel.scale
+	PageLights.new().attach(panel, PageLights.Place.VICTORY)
 	_panel_alpha = panel.modulate.a
 	$Shade/Panel/Content/NextButton.pressed.connect(next_pressed.emit)
 	$Shade/Panel/Content/ReplayButton.pressed.connect(replay_pressed.emit)

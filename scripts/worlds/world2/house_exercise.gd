@@ -90,6 +90,7 @@ func _ready() -> void:
 		return
 	var state: Dictionary = {} if free_practice else GameManager.get_scene_state(self)
 	_attempt.restore(state.get("attempt"))
+	SceneryMotion.new().attach($Background)
 	_saved_scaffold = state.get("scaffold", {}) if state.get("scaffold") is Dictionary else {}
 	_practice_fallback = bool(state.get("cards", false))
 	_layout_seed = int(state.get("layout_seed", randi_range(1, 2000000000)))

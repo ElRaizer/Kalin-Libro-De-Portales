@@ -24,7 +24,14 @@ func _run() -> void:
 	await _table_transformation()
 	await _reading_layouts()
 	await _all_dialogues_fit()
-	await _scene("main_menu")
+	var menu: Node = await _scene("main_menu")
+	var lights: Node = menu.get_node("UI/WorldMap/PageLights")
+	await process_frame
+	_check(lights.elapsed > 0.0, "El mapa permanece vivo en espera")
+	var sky: Node = menu.get_node("Background/SceneryMotion")
+	_check(sky.elapsed > 0.0 and sky.scene == "bg_menu", "El cielo acompaña al mapa")
+	await _capture("mapa_en_espera")
+	await process_frame
 	for key: String in previous_preferences:
 		preferences.set_preference(key, previous_preferences[key])
 	if failures.is_empty():
@@ -61,6 +68,8 @@ func _gesture_lifecycle() -> void:
 	_check(story._animator.has_gesture(), "El despertar mantiene la pose de preocupación")
 	_check(story.kalin.texture == story.current_beat().gesture_texture, "Pose del amanecer")
 	await process_frame
+	var air: Node = story.get_node("Background/SceneryMotion")
+	_check(air.quiet, "El movimiento reducido también detiene el fondo")
 	await _capture("despertar")
 	story = await _scene("world1_story1")
 	story._next_beat()

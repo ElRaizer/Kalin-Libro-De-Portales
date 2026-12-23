@@ -152,6 +152,7 @@ func _ready() -> void:
 		push_error("Configuración incompleta: " + "; ".join(issues))
 		return
 	trial = TRIAL.new()
+	SceneryMotion.new().attach($Background)
 	trial.setup(feedback_label, _undo_quality)
 	experiment = WORKSHOP_TEST.new()
 	experiment.setup(trial.comparison, feedback_label)

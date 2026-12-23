@@ -60,7 +60,10 @@ func _ready() -> void:
 	_station("cut", Rect2(324, 15, 135, 128), Vector2(392, 253), "Cortar")
 	_picture(preload("res://Arte/backgrounds/tabla_cocina.svg"), Vector2(327, 19), Vector2(132, 75))
 	_station("mix", Rect2(464, 15, 133, 128), Vector2(531, 253), "Mezclar")
-	_picture(preload("res://Arte/aldea/uso/comida.svg"), Vector2(470, 13), Vector2(122, 87))
+	var bowl: TextureRect = _picture(
+		preload("res://Arte/aldea/uso/comida.svg"), Vector2(470, 13), Vector2(122, 87)
+	)
+	SceneryMotion.new().attach(bowl, "steam")
 	_station("plate", Rect2(1060, 214, 197, 139), Vector2(994, 286), "Emplatar")
 	dish_icon = _picture(
 		preload("res://Arte/aldea/uso/plato_bonito.svg"), Vector2(1091, 204), Vector2(140, 109)

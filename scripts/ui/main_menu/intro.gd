@@ -39,6 +39,7 @@ func _ready() -> void:
 		push_error("La introducción necesita paneles con sus fondos y personajes.")
 		return
 	continue_button.pressed.connect(_advance)
+	SceneryMotion.new().attach($BG)
 	_kalin_alpha = kalin_sprite.modulate.a
 	_dialogue_alpha = dialogue_box.modulate.a
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)

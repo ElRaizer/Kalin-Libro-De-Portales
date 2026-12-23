@@ -16,6 +16,7 @@ var _shade_alpha: float = 0.88
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_shade_alpha = shade.color.a
+	PageLights.new().attach(book, PageLights.Place.BOOK)
 	book.pivot_offset = book.size * 0.5
 	cover.pivot_offset = cover.size * 0.5
 	cover.hide()

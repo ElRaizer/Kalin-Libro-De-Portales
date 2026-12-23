@@ -91,6 +91,7 @@ func _ready() -> void:
 	word_bubble.visible = false
 	celebration.visible = false
 	auto_timer.timeout.connect(_on_auto_timer_timeout)
+	SceneryMotion.new().attach(background)
 	_animator = STORY_ANIMATOR.new(
 		self,
 		ambient,

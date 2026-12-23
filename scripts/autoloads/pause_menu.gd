@@ -7,6 +7,7 @@ var _previous_focus: Control
 
 func _ready() -> void:
 	resume_button.pressed.connect(resume_game)
+	PageLights.new().attach($Shade/Panel, PageLights.Place.BOOK)
 	$Shade/Panel/MenuButton.pressed.connect(_menu)
 	for entry: Array in [
 		["ReducedMotion", "reduced_motion"],
