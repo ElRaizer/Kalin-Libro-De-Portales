@@ -81,6 +81,8 @@ interpretan constantes GDScript mediante divisiones de texto.
 
 ## Mover archivos y cambiar contratos
 
+Consulta el [inventario de C9.0](inventario_c9.md) para revisar nombres, ubicaciones y consumidores antes de un traslado.
+
 1. Preservar UID y actualizar referencias físicas en escenas, recursos,
    configuración, pruebas y documentación.
 2. Mantener las claves semánticas de escena y vocabulario al cambiar rutas físicas.
