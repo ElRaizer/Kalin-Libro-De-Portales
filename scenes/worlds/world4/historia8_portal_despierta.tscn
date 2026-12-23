@@ -62,7 +62,7 @@ effects = 24
 
 [sub_resource type="Resource" id="Beat_10"]
 script = ExtResource("2_beat")
-text = "Kalin quiso dejar un lugar para las próximas reuniones. Sus amigos lo prepararían con él antes de acompañarlo al portal."
+text = "Antes de partir, Kalin volvió con sus amigos a la aldea. Juntos prepararían un rincón para la próxima fiesta."
 actors = Array[String](["Kaax", "Kéej", "Peek'", "Miis"])
 effects = 24
 title = "Mundo 5"

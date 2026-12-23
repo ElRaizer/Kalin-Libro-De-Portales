@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("2_beat")
-text = "Al caer la tarde, Peek' guio a sus amigos hasta la casa donde solían reunirse."
+text = "El sol ya se ponía. Peek' apartó las últimas ramas de la puerta de la Casa Maya."
 background = ExtResource("3_bg_atardecer")
 actors = Array[String](["Peek'", "Miis", "Kaax"])
 effects = 16
@@ -36,7 +36,7 @@ auto_advance = 1.8
 [sub_resource type="Resource" id="Beat_4"]
 script = ExtResource("2_beat")
 speaker = "Peek'"
-text = "El huracán se los llevó. Nosotros limpiaremos la casa y te enseñaremos sus nombres."
+text = "¡Eran nuestros los muebles que vimos por el camino! Mientras limpiamos, te enseñaremos sus nombres."
 actors = Array[String](["Peek'", "Miis", "Kaax"])
 auto_advance = 1.8
 

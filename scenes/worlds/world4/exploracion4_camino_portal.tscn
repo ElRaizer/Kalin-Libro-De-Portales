@@ -37,8 +37,8 @@ require_words = true
 roaming_floor = Vector2(530, 661)
 footstep_surface = "piedra"
 objective_text = "Sigue el Sak Beh hasta el portal →"
-intro_speaker = "Narrador"
-intro_lines = Array[String](["Los amigos acompañan a Kalin. El libro reconoce el regreso; al reunir las palabras del viaje podrán abrir el paso."])
+intro_speaker = "Kalin"
+intro_lines = Array[String](["Mis amigos vienen conmigo. ¡Hay cuatro marcas en el libro! Busquemos sus luces en el Sak Beh."])
 
 [node name="Imagen" parent="Cielo" index="0"]
 texture = ExtResource("3_r")
@@ -117,7 +117,7 @@ glow_position = Vector2(0, -120)
 [node name="Portal" parent="Spots" index="5" instance=ExtResource("2_r")]
 position = Vector2(3500, 584)
 prompt = "Acercarse"
-lines = Array[String](["El portal ya tiene luz. Reuniremos las palabras de nuestro viaje para abrir el paso a casa."])
+lines = Array[String](["¡Las cuatro luces nos trajeron al santuario! El portal sigue cerrado. Veamos qué nos pide el libro."])
 surprised = true
 reach_radius = 200
 is_goal = true

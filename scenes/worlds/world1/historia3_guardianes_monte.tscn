@@ -47,7 +47,7 @@ actors = Array[String](["Báalam", "Kuuts", "T'u'ul", "Peek'"])
 [sub_resource type="Resource" id="Beat_6"]
 script = ExtResource("2_beat")
 speaker = "Báalam"
-text = "¡Se acerca la niebla! Pronto cubrirá las rocas."
+text = "¡Escuchen! El viento trae niebla. Fíjense bien en las rocas antes de que se oculten."
 actors = Array[String](["Báalam", "Kuuts", "T'u'ul", "Peek'"])
 
 [node name="Historia3" instance=ExtResource("1_base")]

@@ -28,7 +28,7 @@ effects = 0
 [sub_resource type="Resource" id="Beat_3"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
-text = "Desde el monte y el agua llegaron los demás."
+text = "Los amigos del monte y de la orilla se acercaron un poco más."
 actors = Array[String](["Báalam", "Kay", "Ch'íich'", "Ma'ax"])
 target_word = "Ch'íich'"
 effects = 0

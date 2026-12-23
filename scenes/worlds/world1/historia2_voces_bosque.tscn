@@ -49,7 +49,7 @@ actors = Array[String](["Kéej", "K'éek'en", "Ma'ax", "Peek'"])
 [sub_resource type="Resource" id="Beat_6"]
 script = ExtResource("2_beat")
 speaker = "Ma'ax"
-text = "Hay pasos estrechos. ¿Por dónde podrán pasar los tres?"
+text = "Desde esta rama veo un atajo, pero es muy estrecho. ¿Cabremos los tres?"
 actors = Array[String](["Kéej", "K'éek'en", "Ma'ax", "Peek'"])
 
 [node name="Historia2" instance=ExtResource("1_base")]

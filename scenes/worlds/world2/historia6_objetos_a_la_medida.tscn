@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Beat_1"]
 script = ExtResource("2_beat")
 speaker = "Narrador"
-text = "La casa volvió a ser un refugio. Otros cuidaron el sendero por Peek', mientras Miis probaba dónde descansar."
+text = "La casa volvió a ser un refugio. Mientras los vecinos se turnaban para cuidar el sendero, Miis eligió su rincón."
 background = ExtResource("4_bg_casa")
 actors = Array[String](["Miis", "Kaax", "Peek'", "Áak"])
 effects = 16

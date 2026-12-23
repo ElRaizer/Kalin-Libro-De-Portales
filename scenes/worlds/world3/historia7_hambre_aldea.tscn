@@ -41,7 +41,7 @@ actors = Array[String](["K'éek'en", "Kéej", "Peek'", "Miis"])
 script = ExtResource("2_beat")
 kind = 3
 speaker = "Peek'"
-text = "Hoy mis amigos cuidan el sendero. Yo traeré agua para todos: In k'a'at ja'. Busquemos agua: ja'."
+text = "¡Conozco un atajo al agua! Hoy mis amigos cuidan el sendero. In k'a'at ja'. ¡Agua para todos!"
 actors = Array[String](["K'éek'en", "Kéej", "Peek'", "Miis"])
 target_word = "ja'"
 options = Array[String](["janal", "ja'", "ja'as", "K'úum"])
@@ -49,7 +49,7 @@ options = Array[String](["janal", "ja'", "ja'as", "K'úum"])
 [sub_resource type="Resource" id="Beat_9"]
 script = ExtResource("2_beat")
 speaker = "Kéej"
-text = "¡Yo quiero plátano! Ja'as. Después llevaré una canasta para los demás."
+text = "¡Yo quiero plátano! Ja'as. Con mis patas largas puedo llevar la canasta hasta la milpa."
 actors = Array[String](["K'éek'en", "Kéej", "Peek'", "Miis"])
 
 [sub_resource type="Resource" id="Beat_10"]
