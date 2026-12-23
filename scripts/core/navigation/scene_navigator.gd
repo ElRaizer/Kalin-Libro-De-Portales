@@ -9,6 +9,7 @@ var _session: GameSession
 var _save: Callable
 var _checkpoint_timer: Timer
 var _pending_checkpoint: WeakRef
+var _changing_scene: bool = false
 
 
 func _init(session: GameSession, save_action: Callable) -> void:
@@ -28,6 +29,9 @@ func _ready() -> void:
 func go_to_scene(key: String) -> bool:
 	if key not in SCENE_PATHS:
 		push_error("GameManager: clave de escena desconocida '%s'" % key)
+		return false
+	# Durante el cambio Godot retira la escena de origen antes de montar la nueva.
+	if _changing_scene and get_tree().current_scene == null:
 		return false
 	checkpoint_current_scene()
 	var source_key: String = scene_key_for(get_tree().current_scene)
@@ -64,7 +68,16 @@ func go_to_scene(key: String) -> bool:
 
 
 func _request_scene(path: String) -> Error:
-	return get_tree().change_scene_to_file(path)
+	var result: Error = get_tree().change_scene_to_file(path)
+	if result == OK:
+		_changing_scene = true
+		if not get_tree().scene_changed.is_connected(_scene_ready):
+			get_tree().scene_changed.connect(_scene_ready, CONNECT_ONE_SHOT)
+	return result
+
+
+func _scene_ready() -> void:
+	_changing_scene = false
 
 
 func start_walk(key: String, return_key: String) -> void:
