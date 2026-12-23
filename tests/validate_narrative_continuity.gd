@@ -298,7 +298,12 @@ func _comfort_layouts() -> void:
 		await process_frame
 		var panel: Control = pause.get_node("Shade/Panel")
 		for path: String in [
-			"ReducedMotion", "ReducedFlashes", "InstantText", "ManualCinematics", "VolumeControls"
+			"ReducedMotion",
+			"ReducedFlashes",
+			"InstantText",
+			"ManualCinematics",
+			"Smooth60",
+			"VolumeControls"
 		]:
 			var control: Control = panel.get_node(path)
 			_check(

@@ -13,13 +13,18 @@ var reduced_motion: bool = false
 var reduced_flashes: bool = false
 var instant_text: bool = false
 var manual_cinematics: bool = true
+var smooth_60: bool = false
+var _initial_limit: int
+var _initial_sync: DisplayServer.VSyncMode
 const PREFERENCE_KEYS: Array[String] = [
-	"reduced_motion", "reduced_flashes", "instant_text", "manual_cinematics"
+	"reduced_motion", "reduced_flashes", "instant_text", "manual_cinematics", "smooth_60"
 ]
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_initial_limit = Engine.max_fps
+	_initial_sync = DisplayServer.window_get_vsync_mode()
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(PREFERENCES_PATH) != OK:
 		return
@@ -27,12 +32,25 @@ func _ready() -> void:
 		var default_enabled: bool = key == "manual_cinematics"
 		var enabled: Variant = config.get_value("comfort", key, default_enabled)
 		set(key, enabled if enabled is bool else default_enabled)
+	if smooth_60:
+		_apply_frame_mode()
+
+
+func _apply_frame_mode() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Engine.max_fps = 60 if smooth_60 else _initial_limit
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_DISABLED if smooth_60 else _initial_sync
+	)
 
 
 func set_preference(key: String, enabled: bool) -> void:
 	if key not in PREFERENCE_KEYS:
 		return
 	set(key, enabled)
+	if key == "smooth_60":
+		_apply_frame_mode()
 	var config: ConfigFile = ConfigFile.new()
 	for name: String in PREFERENCE_KEYS:
 		config.set_value("comfort", name, get(name))

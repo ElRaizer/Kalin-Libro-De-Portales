@@ -99,14 +99,14 @@ offset_bottom = 504.0
 theme_override_font_sizes/font_size = 20
 text = "Avanzar cinemáticas al pulsar"
 
-[node name="ComfortHint" type="Label" parent="Shade/Panel"]
+[node name="Smooth60" type="CheckButton" parent="Shade/Panel"]
 offset_left = 30.0
-offset_top = 516.0
+offset_top = 512.0
 offset_right = 530.0
-offset_bottom = 548.0
-theme_override_colors/font_color = Color(0.35, 0.25, 0.13, 1)
-theme_override_font_sizes/font_size = 16
-text = "Puedes cambiar estas opciones cuando quieras."
+offset_bottom = 558.0
+theme_override_font_sizes/font_size = 20
+text = "Modo fluido · 60 FPS"
+tooltip_text = "Desactiva la sincronización vertical y limita el juego a 60 FPS. Si ves cortes en la imagen, apágalo."
 
 [node name="VolumeControls" parent="Shade/Panel" instance=ExtResource("volume_controls")]
 offset_left = 30.0

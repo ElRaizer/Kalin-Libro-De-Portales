@@ -13,7 +13,8 @@ func _ready() -> void:
 		["ReducedMotion", "reduced_motion"],
 		["ReducedFlashes", "reduced_flashes"],
 		["InstantText", "instant_text"],
-		["ManualCinematics", "manual_cinematics"]
+		["ManualCinematics", "manual_cinematics"],
+		["Smooth60", "smooth_60"]
 	]:
 		var button: CheckButton = $Shade/Panel.get_node(entry[0]) as CheckButton
 		button.toggled.connect(_preference_toggled.bind(entry[1]))
@@ -55,6 +56,8 @@ func _input(event: InputEvent) -> void:
 
 
 func open_pause() -> void:
+	if shade.visible or get_tree().paused or get_tree().current_scene == null:
+		return
 	_previous_focus = get_viewport().gui_get_focus_owner()
 	GameManager.checkpoint_current_scene()
 	get_tree().paused = true
@@ -69,13 +72,15 @@ func open_pause() -> void:
 	$Shade/Panel/ReducedFlashes.set_pressed_no_signal(AccessibilityManager.reduced_flashes)
 	$Shade/Panel/InstantText.set_pressed_no_signal(AccessibilityManager.instant_text)
 	$Shade/Panel/ManualCinematics.set_pressed_no_signal(AccessibilityManager.manual_cinematics)
+	$Shade/Panel/Smooth60.set_pressed_no_signal(AccessibilityManager.smooth_60)
 	AudioManager.play_sfx("pausa_abrir")
 	resume_button.grab_focus()
 
 
 func resume_game() -> void:
-	if shade.visible:
-		AudioManager.play_sfx("pausa_cerrar")
+	if not shade.visible:
+		return
+	AudioManager.play_sfx("pausa_cerrar")
 	shade.hide()
 	get_tree().paused = false
 	if is_instance_valid(_previous_focus) and _previous_focus.is_visible_in_tree():
