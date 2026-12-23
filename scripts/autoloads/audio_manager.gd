@@ -143,6 +143,15 @@ func apply_scene_key(scene_key: String) -> void:
 func _crossfade(
 	players: Array[AudioStreamPlayer], index: int, stream: AudioStream, fade: float
 ) -> int:
+	# Recuperar la pista que aún se desvanece sin reiniciar su reproducción.
+	if stream != null:
+		for slot: int in players.size():
+			var active: AudioStreamPlayer = players[slot]
+			if active.stream == stream and (_silent or active.playing):
+				if slot != index and players[index].stream != null:
+					_fade(players[index], SILENT_DB, fade, true)
+				_fade(active, 0.0, fade, false)
+				return slot
 	var old_player: AudioStreamPlayer = players[index]
 	if old_player.stream != null:
 		_fade(old_player, SILENT_DB, fade, true)
