@@ -110,7 +110,7 @@ func _ready() -> void:
 	gesture.finished.connect(_finish_prep)
 	gesture.cancelled.connect(gesture.hide)
 	slides = HELP.new()
-	add_child(slides)
+	slides.install(self)
 	hide()
 
 
@@ -176,7 +176,7 @@ func start(entry: ExerciseEntry, index: int, cut: bool) -> void:
 	order.text = "%d · %s\n%s · %s" % [index, entry.animal, entry.translation, instruction]
 	order.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gesture.hide()
-	slides.hide()
+	slides.close()
 	_reset_tip()
 	show()
 	_update_hand()
@@ -449,7 +449,7 @@ func show_steps() -> void:
 	_reset_tip()
 	gesture.dragging = false
 	if slides.visible:
-		slides.hide()
+		slides.close()
 	else:
 		slides.open(_help_page())
 

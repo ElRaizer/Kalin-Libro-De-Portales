@@ -73,7 +73,7 @@ func _ready() -> void:
 	shell_button.pressed.connect(_on_shell_pressed)
 	clear_button.pressed.connect(_on_clear_pressed)
 	slides = SEED_HELP.new()
-	$UI.add_child(slides)
+	slides.install(self)
 	slides.hint_requested.connect(_show_help)
 	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _manual)
 	basket = BASKET.new()
@@ -387,7 +387,9 @@ func _set_pieces_enabled(enabled: bool) -> void:
 func _manual() -> void:
 	if slides.visible:
 		slides.dismiss()
-	elif patio.visible or _session.waiting or _session.is_finished(content.round_count):
+	elif patio.visible:
+		slides.show_page(3)
+	elif _session.waiting or _session.is_finished(content.round_count):
 		_show_help()
 	else:
 		guide.stop()

@@ -1,4 +1,4 @@
-extends Control
+extends "res://scripts/ui/shared/illustrated_guide.gd"
 
 const STEPS = [
 	["Muévete por la cocina", "Haz clic en un puesto o camina con WASD y pulsa E."],
@@ -14,61 +14,34 @@ const GUEST = preload("res://Arte/sprites/animal_peek.svg")
 const PLATE = preload("res://Arte/aldea/uso/plato_bonito.svg")
 const CUT = preload("res://Arte/backgrounds/tabla_cocina.svg")
 const MIX = preload("res://Arte/aldea/uso/comida.svg")
-var page: int
-var elapsed: float
-var previous: Button
-var forward: Button
-
-
-func _ready() -> void:
-	size = Vector2(1280, 644)
-	previous = _button("Atrás", Vector2(186, 501))
-	previous.pressed.connect(func(): navigate(KEY_LEFT))
-	forward = _button("Siguiente", Vector2(891, 501))
-	forward.pressed.connect(func(): navigate(KEY_RIGHT))
-	_button("Cerrar", Vector2(891, 80)).pressed.connect(hide)
-	hide()
-
-
-func _button(title: String, pos: Vector2) -> Button:
-	var button: Button = Button.new()
-	button.text = title
-	button.theme_type_variation = &"KalinPrimaryButton"
-	button.size = Vector2(200, 64)
-	button.position = pos
-	add_child(button)
-	return button
 
 
 func open(start: int = 0) -> void:
-	show()
-	_page(start)
+	pages.clear()
+	for i: int in STEPS.size():
+		add_page(
+			str(i),
+			STEPS[i][0],
+			STEPS[i][1],
+			[
+				"W A S D   ·   E",
+				"Despensa",
+				"Cortar   ·   Mezclar",
+				"Cualidades",
+				"Platos",
+				"Mostrador"
+			][i]
+		)
+	present(str(start), Callable(), "")
 
 
 func navigate(key: int) -> void:
 	if key == KEY_ESCAPE:
-		hide()
+		close()
 	elif key == KEY_LEFT:
-		_page(maxi(0, page - 1))
+		turn(-1)
 	elif key in [KEY_RIGHT, KEY_ENTER, KEY_SPACE]:
-		if page == STEPS.size() - 1:
-			hide()
-		else:
-			_page(page + 1)
-
-
-func _page(index: int) -> void:
-	page = index
-	elapsed = 0
-	previous.disabled = page == 0
-	forward.text = "¡A cocinar!" if page == STEPS.size() - 1 else "Siguiente"
-	queue_redraw()
-
-
-func _process(delta: float) -> void:
-	if visible and not AccessibilityManager.reduced_motion:
-		elapsed = fmod(elapsed + delta, 3.0)
-		queue_redraw()
+		turn(1)
 
 
 func _caption(text: String, center: Vector2, font_size: int) -> void:
@@ -90,21 +63,8 @@ func _icon(tex: Texture2D, center: Vector2, width: float) -> void:
 	draw_texture_rect(tex, Rect2(center - extent / 2, extent), false)
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.14, 0.14, 0.83))
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color("fff3d5")
-	box.set_corner_radius_all(32)
-	draw_style_box(box, Rect2(150, 54, 980, 540))
-	_caption(STEPS[page][0], Vector2(578, 124), 37)
-	_caption(STEPS[page][1], Vector2(640, 451), 26)
-	for i: int in STEPS.size():
-		draw_circle(
-			Vector2(540 + i * 40, 532),
-			12 if i == page else 7,
-			Color("167266") if i == page else Color("dcb87b")
-		)
-	var t: float = 1.0 if AccessibilityManager.reduced_motion else smoothstep(0.0, 1.9, elapsed)
+func draw_example(_id: String, t: float) -> void:
+	draw_set_transform(Vector2(-37, 142), 0, Vector2.ONE * 0.64)
 	var lift: float = sin(t * PI)
 	match page:
 		0:
@@ -139,3 +99,4 @@ func _draw() -> void:
 			_icon(HERO, Vector2(411 + 176 * t, 284), 110)
 			_icon(PLATE, Vector2(509 + 204 * t, 330 - 16 * lift), 169)
 			_icon(FRUIT, Vector2(509 + 204 * t, 309 - 16 * lift), 100)
+	draw_set_transform(Vector2.ZERO)

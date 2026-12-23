@@ -127,8 +127,12 @@ const KITCHEN = preload("res://scripts/worlds/world4/walkable_kitchen.gd")
 var kitchen: KITCHEN
 var served_plate: Control
 
+const ActivityGuide = preload("res://scripts/ui/shared/activity_guide.gd")
+@onready var activity: ActivityGuide = ActivityGuide.new()
+
 
 func _ready() -> void:
+	activity.install(self)
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
 		return
@@ -160,7 +164,7 @@ func _ready() -> void:
 	recall.first.text_changed.connect(_on_recall_changed)
 	recall.second.text_changed.connect(_on_recall_changed)
 	_configure_keyboard_navigation()
-	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _show_help)
+	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _open_manual)
 	mission_break.continued.connect(
 		func():
 			if recall.visible:
@@ -732,6 +736,18 @@ func _deliver_food(challenge: ExerciseEntry, plate: Control) -> void:
 	tween.tween_property(serving, "scale", serving.scale * 0.25, 0.35)
 	tween.parallel().tween_property(serving, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(serving.queue_free)
+
+
+func _open_manual() -> void:
+	activity.alternate = not _awaiting_continue and _current_challenge().food == "ich"
+	if kitchen.visible and not mission_break.visible:
+		kitchen.show_steps()
+	else:
+		activity.spells(
+			"write" if recall.visible else ("food" if selected_food.is_empty() else "quality"),
+			true,
+			_show_help
+		)
 
 
 func _show_help() -> void:
