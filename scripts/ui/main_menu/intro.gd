@@ -40,6 +40,7 @@ func _ready() -> void:
 		return
 	continue_button.pressed.connect(_advance)
 	SceneryMotion.new().attach($BG)
+	NavigationIcon.new().attach($UI/MenuButton, NavigationIcon.Action.MENU)
 	_kalin_alpha = kalin_sprite.modulate.a
 	_dialogue_alpha = dialogue_box.modulate.a
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)

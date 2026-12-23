@@ -8,6 +8,7 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	$Santuario.show_memories()
+	NavigationIcon.new().attach($UI/MenuButton, NavigationIcon.Action.MENU)
 	memory = VillageMemory.from_checkpoint(GameManager.get_scene_state(self))
 	var visits: Array[Dictionary] = []
 	for world: int in [2, 3, 4]:

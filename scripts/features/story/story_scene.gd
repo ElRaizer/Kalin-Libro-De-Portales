@@ -62,7 +62,6 @@ var vignette: StoryVignette
 @onready var subtitle_label: Label = $UI/TitleCard/SubtitleLabel
 @onready var flash_rect: ColorRect = $UI/Flash
 @onready var actors_root: Control = $Stage/Actors
-@onready var chapter_label: Label = $UI/ChapterPanel/ChapterLabel
 @onready var skip_button: Button = $UI/SkipButton
 @onready var word_bubble: Panel = $UI/WordBubble
 @onready var celebration: Label = $UI/Celebration
@@ -86,7 +85,9 @@ func _ready() -> void:
 	if not issues.is_empty():
 		push_error("Configuración del capítulo: " + "; ".join(issues))
 		return
-	chapter_label.text = chapter_title
+	$UI/ChapterPanel.hide()
+	$UI/MenuButton.accessibility_description = chapter_title
+	NavigationIcon.new().attach($UI/MenuButton, NavigationIcon.Action.MENU)
 	skip_button.pressed.connect(_skip_story)
 	word_bubble.visible = false
 	celebration.visible = false
