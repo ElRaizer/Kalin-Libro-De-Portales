@@ -6,6 +6,16 @@
 ## en CountingSession; este controlador sólo presenta y conecta la entrada.
 extends Node2D
 
+signal practice_finished
+signal practice_closed(completed: bool, repeat: bool)
+
+var free_practice: bool = false
+var host: String = ""
+var used_hint: bool = false
+var clean_round: bool = true
+var guests: Array[String] = []
+var previous_targets: Array[int] = []
+
 const COLOR_SUCCESS := Color("2e8b57")
 const COLOR_ERROR := Color("b93c3c")
 ## Notas pentatónicas (semitonos) para que cada grano suene un poco más agudo.
@@ -95,10 +105,15 @@ func _ready() -> void:
 	patio.blocked = func() -> bool: return libro.visible or _navigating
 	$UI.add_child(patio)
 	patio.chosen.connect(_choose)
-	var state: Dictionary = GameManager.get_scene_state(self)
+	var state: Dictionary = {} if free_practice else GameManager.get_scene_state(self)
 	if not state.has("layout_seed"):
 		state.layout_seed = randi_range(1, 2000000000)
 	_session.restore(state, content)
+	if free_practice:
+		header.use_return_button()
+		header.book_button.hide()
+		header.magic_label.hide()
+		_prepare_garden()
 	for plot: int in 3:
 		patio.set_gardener(plot, GameManager.get_visual_texture(_session.gardener(content, plot)))
 	patio.introduced = state.get("in_patio", false) == true or _session.round_index > 1
@@ -108,6 +123,28 @@ func _ready() -> void:
 
 
 ## Número que se busca en la ronda actual.
+func _checkpoint() -> void:
+	if not free_practice:
+		GameManager.checkpoint(self)
+
+
+func _prepare_garden() -> void:
+	# Solo se modifica la copia de esta visita. Cada parcela tiene un vecino.
+	content = content.duplicate() as CountingSet
+	content.requesters = content.requesters.duplicate()
+	content.requesters.shuffle()
+	if not previous_targets.is_empty() and _session.targets(content) == previous_targets:
+		_session.restore({"layout_seed": _session.seed_value + 1}, content)
+	if not host.is_empty():
+		var slot: int = _session.seed_value % content.requesters.size()
+		var other: int = content.requesters.find(host)
+		if other >= 0:
+			content.requesters[other] = content.requesters[slot]
+		content.requesters[slot] = host
+	for plot: int in 3:
+		guests.append(_session.gardener(content, plot))
+
+
 func current_target() -> int:
 	return _session.target(content)
 
@@ -124,6 +161,8 @@ func _show_round() -> void:
 	if crop.visible:
 		crop.texture = COURT.SCENERY[_session.gardens.back()]
 	var requester: String = _session.requester(content)
+	if free_practice and _session.gardens.is_empty():
+		requester = guests[0]
 	round_label.text = "Reparto %d de %d" % [_session.round_index + 1, content.round_count]
 	animal_label.text = requester
 	animal_sprite.texture = GameManager.get_visual_texture(requester)
@@ -151,9 +190,13 @@ func _show_round() -> void:
 			basket.buttons[1].grab_focus()
 		else:
 			dot_button.grab_focus()
-		if _session.round_index == 0 and "numbers" not in GameManager.session.tutorials_seen:
+		if (
+			not free_practice
+			and _session.round_index == 0
+			and "numbers" not in GameManager.session.tutorials_seen
+		):
 			call_deferred("_show_help")
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 ## Cómo se reparte el número entre los pisos, en palabras sencillas.
@@ -199,7 +242,7 @@ func _on_floor_pressed(selected: MayaNumeral.Floor) -> void:
 		_feedback_color
 	)
 	_refresh_tablet()
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_dot_pressed() -> void:
@@ -251,7 +294,7 @@ func _place(action: Callable) -> void:
 	_refresh_tablet()
 	if result == CountingSession.Placement.CARRIED:
 		carry.group(lower_numeral, upper_numeral)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_clear_pressed() -> void:
@@ -260,7 +303,7 @@ func _on_clear_pressed() -> void:
 	_session.remove_piece()
 	_refresh_tablet()
 	AudioManager.play_sfx("camino_borrar")
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_action_pressed() -> void:
@@ -272,7 +315,7 @@ func _on_action_pressed() -> void:
 		if _visit_due():
 			guide.stop()
 			patio.enter(_session.gardens)
-			GameManager.checkpoint(self)
+			_checkpoint()
 			return
 		_advance_round()
 		return
@@ -280,6 +323,7 @@ func _on_action_pressed() -> void:
 	if _session.is_solved(target):
 		_resolve()
 		return
+	clean_round = false
 	_session.miss()
 	AudioManager.play_sfx("error_suave")
 	CharacterReaction.play(animal_sprite, false)
@@ -293,7 +337,7 @@ func _on_action_pressed() -> void:
 	if _session.mistakes >= 2:
 		_help_stage = 2
 		_show_help()
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _mistake_hint(target: int) -> String:
@@ -314,7 +358,8 @@ func _mistake_hint(target: int) -> String:
 # ─── Acierto ─────────────────────────────────────────────────────────────────
 func _resolve() -> void:
 	AudioManager.play_sfx("acierto")
-	GameManager.mark_tutorial_seen("numbers")
+	if not free_practice:
+		GameManager.mark_tutorial_seen("numbers")
 	_render_success(true)
 
 
@@ -350,20 +395,25 @@ func _render_success(animate: bool) -> void:
 	if animate:
 		CharacterReaction.play(animal_sprite)
 		guide.watch_continue(action_button)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _finish_level() -> void:
 	guide.stop()
 	_set_pieces_enabled(false)
 	action_button.disabled = true
+	if free_practice:
+		completion.show()
+		completion.panel.hide()
+		practice_finished.emit()
+		return
 	GameManager.complete_level(4, 2)
 	completion.show_completion(
 		"¡El reparto está listo!",
 		"Contaste las semillas y las repartiste con los vecinos." + " Ahora podemos compartirlas.",
 		"Al portal →"
 	)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 # ─── Presentación ────────────────────────────────────────────────────────────
@@ -385,6 +435,8 @@ func _set_pieces_enabled(enabled: bool) -> void:
 
 
 func _manual() -> void:
+	if free_practice:
+		used_hint = true
 	if slides.visible:
 		slides.dismiss()
 	elif patio.visible:
@@ -536,7 +588,7 @@ func _adjust(delta: int) -> void:
 		carry.group(basket.tray, basket.total)
 	AudioManager.play_sfx("palabra_tomar")
 	_set_feedback("Comprueba cuando esté lista tu canasta.", _feedback_color)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _update_progress() -> void:
@@ -549,11 +601,17 @@ func _update_progress() -> void:
 
 # ─── Navegación ──────────────────────────────────────────────────────────────
 func _on_menu_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(completion.visible, false)
+		return
 	_navigating = true
 	GameManager.go_to_scene("main_menu")
 
 
 func _on_next_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(completion.visible, false)
+		return
 	_navigating = true
 	GameManager.go_to_scene("world4_story1")
 
@@ -563,6 +621,9 @@ func _on_book_pressed() -> void:
 
 
 func _on_replay_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(completion.visible, true)
+		return
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 

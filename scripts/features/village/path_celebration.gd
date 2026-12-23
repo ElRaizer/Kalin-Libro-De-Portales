@@ -74,6 +74,21 @@ static func house_results(
 	_present(overlay, cards, earned, bonus, points, saved, "Casa", "¡La casa está lista!")
 
 
+static func garden_results(
+	overlay: CompletionOverlay, guests: Array[String], bonus: int, points: int, saved: bool
+) -> void:
+	var cards: Array[Dictionary] = []
+	for guest: String in guests:
+		cards.append(
+			{
+				"maya": guest,
+				"spanish": Shelf.translation(guest),
+				"sprite": GameManager.get_visual_texture(guest)
+			}
+		)
+	_present(overlay, cards, 0, bonus, points, saved, "Tianguis", "¡El jardín floreció!")
+
+
 static func meal_results(
 	overlay: CompletionOverlay,
 	dishes: Array[ExerciseEntry],
@@ -134,7 +149,10 @@ static func _present(
 			hop.tween_property(face, "position:y", 0.0, 0.2)
 		_label(column, team[i].maya, 26, "124940")
 		_label(column, team[i].spanish, 20, "72513b")
-	_label(box, "Palabras  +%d     ·     %s  +%d" % [earned, activity, bonus], 22)
+	if activity == "Tianguis":
+		_label(box, "Tianguis  +%d" % bonus, 22)
+	else:
+		_label(box, "Palabras  +%d     ·     %s  +%d" % [earned, activity, bonus], 22)
 	_label(box, "Saldo · %d puntos mágicos" % points, 28, "ffdb83")
 	if not saved:
 		_label(box, "Sin guardar · Reintenta al volver", 18)
@@ -179,6 +197,12 @@ static func welcome(
 	)
 	if activity == "house" and not host.is_empty():
 		message = host + " · ¡Gracias por amueblar la casa!"
+	if activity == "counting":
+		message = (
+			"¡Gracias por las semillas!"
+			if host.is_empty()
+			else host + " · ¡Gracias por las semillas!"
+		)
 	if activity == "kitchen":
 		message = "¡Gracias por cocinar!" if host.is_empty() else host + " · ¡Qué rico!"
 	_label(bubble, message + "    +%d" % points, 22)

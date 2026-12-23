@@ -86,6 +86,8 @@ var brush: int = 0
 var panel: PanelContainer
 var status: Button
 var prompt: Button
+const COUNTING: PackedScene = preload("res://scenes/worlds/world4/level4_piedras_que_cuentan.tscn")
+var previous_targets: Array[int] = []
 const KITCHEN: PackedScene = preload("res://scenes/worlds/world4/level4_yo_quiero.tscn")
 var previous_food: String = ""
 const HOUSE: PackedScene = preload("res://scenes/worlds/world2/level2_construyendo_palabras.tscn")
@@ -639,6 +641,7 @@ func _neighbor_chat(index: int) -> void:
 	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
 	if HOUSE_CONTENT.has_house_request(title):
 		_button(chat, "Amueblar la casa", _play_house.bind(title))
+	_button(chat, "Semillas para compartir", _play_counting.bind(title))
 	_button(chat, "Cocinar juntos", _play_kitchen.bind(title))
 	var paths: HBoxContainer = HBoxContainer.new()
 	chat.add_child(paths)
@@ -697,6 +700,7 @@ func _visit(index: int) -> void:
 				var option: Button = _button(shrine, PATH_NAMES[i], _play.bind(i + 1))
 				if i == 0:
 					option.grab_focus()
+			_button(shrine, "El tianguis", _play_counting)
 			_button(shrine, "La cocina", _play_kitchen)
 			_button(shrine, "La casa maya", _play_house)
 			_button(shrine, "Volver", _close)
@@ -961,10 +965,14 @@ func _answers(
 func _finish_practice(activity: String) -> void:
 	var paths: bool = activity == "paths"
 	var hint: bool = practice.used_route_hint if paths else practice.used_hint
+	if activity == "counting":
+		clean = practice.clean_round
 	bonus = progress.finish(activity, not hint, clean)
 	profiles.session.magic_points += bonus
 	var saved: bool = _save_visit()
-	if activity == "kitchen":
+	if activity == "counting":
+		Celebration.garden_results(practice.completion, practice.guests, bonus, points, saved)
+	elif activity == "kitchen":
 		Celebration.meal_results(
 			practice.completion, practice.challenges, earned, bonus, points, saved
 		)
@@ -976,6 +984,14 @@ func _finish_practice(activity: String) -> void:
 		Celebration.results(
 			practice.completion_overlay, practice.practice_team, earned, bonus, points, saved
 		)
+
+
+func _play_counting(host: String = "") -> void:
+	var game: Node2D = COUNTING.instantiate()
+	game.host = host
+	game.previous_targets = previous_targets
+	_start_practice(game, "counting", "world4_level2", host, _play_counting.bind(host))
+	previous_targets = game._session.targets(game.content).duplicate()
 
 
 func _play_kitchen(host: String = "") -> void:
@@ -1020,7 +1036,8 @@ func _start_practice(
 	bonus = 0
 	clean = true
 	practice.practice_finished.connect(_finish_practice.bind(activity), CONNECT_ONE_SHOT)
-	practice.practice_answer.connect(_answers if activity == "kitchen" else _answer)
+	if activity != "counting":
+		practice.practice_answer.connect(_answers if activity == "kitchen" else _answer)
 	practice.practice_closed.connect(
 		_return_from_practice.bind(host, replay, activity), CONNECT_ONE_SHOT
 	)
@@ -1325,6 +1342,7 @@ func _failed_load(index: int) -> void:
 
 
 func _restore_profile() -> void:
+	previous_targets.clear()
 	previous_food = ""
 	house_order.clear()
 	save_timer = 0

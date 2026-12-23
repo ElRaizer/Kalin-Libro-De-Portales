@@ -180,6 +180,7 @@ func _run() -> void:
 	await _check_paths()
 	await _check_house()
 	await _check_kitchen()
+	await _check_counting()
 	if campaign != root.get_node("GameManager").session.snapshot():
 		failures.append("La prueba de aldea modificó la campaña")
 	await _check_adventure()
@@ -1283,3 +1284,42 @@ func _check_kitchen() -> void:
 	await process_frame
 	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
 		failures.append("La cocina no regresó al vecino")
+
+
+func _check_counting() -> void:
+	var before: int = walk.progress.completed
+	var origin: Vector2 = walk.hero.position
+	walk._play_counting("Kay")
+	await process_frame
+	var game: Node = walk.practice
+	if game.animal_label.text != "Kay" or game.guests[0] != "Kay":
+		failures.append("Kay debe recibir el primer pedido y cuidar una parcela")
+	var targets: Array[int] = walk.previous_targets.duplicate()
+	game._session.set_amount(0)
+	game._on_action_pressed()
+	for turn: int in 8:
+		game._session.set_amount(game.current_target())
+		game._on_action_pressed()
+		game._on_action_pressed()
+		if turn % 2 == 1:
+			if not game.patio.visible:
+				failures.append("Falta la visita al jardín")
+				return
+			game._choose([2, 0, 1, -1][turn / 2])
+		await process_frame
+	if not game.completion.visible or walk.progress.completed != before + 1 or walk.bonus != 3:
+		failures.append("Revisa el bono del tianguis con un error")
+		return
+	game.completion.replay_pressed.emit()
+	await process_frame
+	await process_frame
+	if walk.previous_targets == targets or walk.practice.animal_label.text != "Kay":
+		failures.append("La repetición debe variar las cantidades y conservar a Kay")
+	walk.practice.header.menu_pressed.emit()
+	await process_frame
+	if (
+		walk.practice != null
+		or walk.hero.position != origin
+		or walk.progress.completed != before + 1
+	):
+		failures.append("Regreso incorrecto del tianguis")
