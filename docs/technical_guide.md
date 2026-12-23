@@ -370,6 +370,24 @@ de la tarea actual y permite pedir una pista sobre la respuesta en curso.
 El arte se genera con `python tools/build_counting_art.py`: amate, líneas rojas de
 códice, contorno negro, azul maya y ocre, sin `rgba()`.
 
+## Modo fluido
+
+La opción de pausa «Modo fluido · 60 FPS» se guarda en las preferencias del
+equipo y comienza desactivada. Al activarla se deshabilita la sincronización
+vertical y se limita el juego a 60 FPS. Puede aparecer una separación horizontal
+de imagen durante el movimiento. Al desactivarla se restauran el límite y la
+sincronización que tenía la ventana al arrancar. El límite no garantiza 60 FPS.
+
+## Navegación de campaña
+
+NavigationIcon conserva el botón original, el foco y sus señales. Los símbolos de avance,
+cierre, confirmación, deshacer y repetición llevan un nombre accesible y una descripción
+al pasar el cursor. Se conservan las instrucciones de aprendizaje, los destinos específicos
+y las decisiones de borrado. El trazo final recupera su indicación mientras está activo.
+PaperTurn dibuja la hoja en los manuales y en la vista doble del libro de hechizos.
+El texto y el ejemplo cambian al terminar el giro.
+Al reducir el movimiento se omiten el giro y la entrada animada de la victoria.
+
 ## Manual ilustrado de la campaña
 
 IllustratedGuide pausa el árbol durante la consulta, conserva el foco previo y permite

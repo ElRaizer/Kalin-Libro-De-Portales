@@ -115,7 +115,11 @@ a la ronda pendiente sin desvíos. Los encargos siguen en la ruta común.
 
 La navegación captura el origen antes de solicitar un cambio de escena y actualiza
 el destino de continuación sólo cuando el motor acepta la transición. El retorno
-de una visita también se conserva si la apertura falla.
+de una visita también se conserva si la apertura falla. Mientras el motor retira
+el origen y aún no hay una escena activa, se descartan solicitudes duplicadas.
+El menú de pausa conserva el foco de la primera apertura y sólo reanuda si
+estaba visible. Al volver a una pista o ambiente que todavía se desvanece,
+AudioManager recupera ese reproductor desde su volumen actual.
 
 La repetición conserva `replay_run` en los checkpoints del recorrido. Una transición
 aceptada renueva una sola vez cada capítulo o nivel visitado en ese recorrido;

@@ -99,6 +99,17 @@ La matriz de reanudación está en `tests/validate_checkpoint_integrity.gd`; los
 rechazos de escritura y transición se prueban en
 `tests/unit/validate_state_transactions.gd`.
 
+La suite `validate_campaign_interruptions` cubre el guardado diferido, las
+solicitudes de navegación simultáneas, la pausa y el retorno durante un fundido.
+Con `-Suite validate_campaign_interruptions -CaptureDirectory <carpeta>` usa
+una ventana real y escribe en consola las mediciones C97. Compara una escena
+vacía con seis escenas de campaña, primero con el modo de sincronización
+inicial y después sin sincronización vertical si estaba activa, con y sin tope de 60 FPS. Restaura el modo
+al terminar. Tras 30 fotogramas de calentamiento mide 180 intervalos por escena.
+Los MiB corresponden a memoria estática de Godot, sin incluir toda la memoria
+del proceso ni la de la GPU. Estas muestras breves no garantizan una tasa
+sostenida en equipos de los jugadores.
+
 ## Integración continua
 
 `.github/workflows/validate.yml` instala el motor fijado, comprueba estructura, tipado, dependencias, catálogos y
