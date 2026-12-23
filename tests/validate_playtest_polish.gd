@@ -341,7 +341,8 @@ func _native_word_drop() -> void:
 func _guide_lifecycle() -> void:
 	var scene: Node = await _scene("world2_explore1", {"intro_done": true})
 	scene.guide.click_world(scene.kalin)
-	scene._start_dialogue("Kalin", ["Hola"], false)
+	var greeting: Array[String] = ["Hola"]
+	scene._start_dialogue("Kalin", greeting, false)
 	_check(
 		scene.guide.gesture_mode == LearningGuide.Gesture.NONE,
 		"Un menú de respuestas retira la mano del mundo"
