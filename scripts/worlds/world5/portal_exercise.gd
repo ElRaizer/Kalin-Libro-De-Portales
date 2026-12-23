@@ -55,8 +55,12 @@ var _practice_fallback: bool = false
 @onready var completion: Control = $UI/CompletionOverlay
 @onready var libro: CanvasLayer = $LibroHechizos
 
+const ActivityGuide = preload("res://scripts/ui/shared/activity_guide.gd")
+@onready var activity: ActivityGuide = ActivityGuide.new()
+
 
 func _ready() -> void:
+	activity.install(self)
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
 		return
@@ -78,7 +82,7 @@ func _ready() -> void:
 	completion.menu_pressed.connect(_on_menu_pressed)
 	portal_energy.max_value = challenges.size()
 	portal_energy.value = 0
-	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _show_help)
+	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _open_manual)
 	for button: Button in options_box.get_children():
 		button.pressed.connect(func(): _on_option_pressed(str(button.get_meta("phrase"))))
 	challenge_art = $UI/ChallengePanel/Content/ChallengeArt
@@ -453,6 +457,16 @@ func _reveal_context() -> void:
 	if page_view.indirect:
 		prompt_label.text = challenges[challenge_index].prompt
 		clue_label.text = challenges[challenge_index].clue
+
+
+func _open_manual() -> void:
+	activity.alternate = (
+		challenge_index < challenges.size() and "lak" in challenges[challenge_index].correct
+	)
+	var first: String = "write" if recall.visible else "read"
+	if sanctuary.visible:
+		first = "portal" if sanctuary.carrying else "meet"
+	activity.sanctuary(first, _show_help)
 
 
 func _show_help() -> void:
