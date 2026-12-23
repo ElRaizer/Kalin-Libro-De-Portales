@@ -86,6 +86,7 @@ func _ready() -> void:
 	for button: Button in options_box.get_children():
 		button.pressed.connect(func(): _on_option_pressed(str(button.get_meta("phrase"))))
 	challenge_art = $UI/ChallengePanel/Content/ChallengeArt
+	NavigationIcon.new().attach(next_button, NavigationIcon.Action.NEXT)
 	next_button.pressed.connect(_advance_challenge)
 	recall.submitted.connect(func(): _on_option_pressed(recall.first.text))
 	recall.practice_requested.connect(_practice_with_cards)

@@ -149,6 +149,7 @@ func _ready() -> void:
 	_kalin_base_scale = kalin_sprite.scale
 	_kalin_base_position = kalin_sprite.position
 	_kalin_base_rotation = kalin_sprite.rotation
+	NavigationIcon.new().attach(continue_button, NavigationIcon.Action.NEXT)
 	continue_button.pressed.connect(advance_dialogue)
 	manual.install(self)
 	$UI/HelpButton.pressed.connect(_open_manual)

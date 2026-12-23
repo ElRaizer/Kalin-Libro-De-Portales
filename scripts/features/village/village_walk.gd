@@ -293,7 +293,6 @@ func _close_choices() -> void:
 	_translation_button.hide()
 	camera.offset.x = 0
 	controls_label.text = "← → · Toca para caminar · E para conversar"
-	controls_label.show()
 	_restore_objective()
 	$UI/BookButton.grab_focus()
 	GameManager.checkpoint(self)

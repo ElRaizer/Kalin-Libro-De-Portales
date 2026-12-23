@@ -55,6 +55,8 @@ func _present(index: int, immediate: bool) -> void:
 		var story: StoryScene = get_parent() as StoryScene
 		story.guide.stop()
 		story.continue_button.text = "Trazar"
+		story.continue_button.accessibility_name = "Trazar"
+		story.continue_button.tooltip_text = "Trazar"
 	if index < first_beat or index > last_beat:
 		moment.hide()
 		return
@@ -72,6 +74,8 @@ func apply_comfort_settings() -> void:
 func _on_traced() -> void:
 	traced = true
 	var story: StoryScene = get_parent() as StoryScene
-	story.continue_button.text = "Continuar"
+	story.continue_button.text = ""
+	story.continue_button.accessibility_name = "Continuar"
+	story.continue_button.tooltip_text = "Continuar"
 	AudioManager.play_sfx("acierto")
 	GameManager.checkpoint(story)

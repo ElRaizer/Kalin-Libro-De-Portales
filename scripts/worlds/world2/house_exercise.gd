@@ -135,6 +135,7 @@ func _ready() -> void:
 	guide = LearningGuide.install(self, $UI/TopBar, _open_manual)
 	for button: Button in choices_grid.get_children():
 		button.pressed.connect(func(): _on_choice_pressed(str(button.get_meta("word"))))
+	NavigationIcon.new().attach(next_button, NavigationIcon.Action.NEXT)
 	next_button.pressed.connect(_advance_round)
 	recall.submitted.connect(func(): _on_choice_pressed(recall.first.text))
 	recall.practice_requested.connect(_practice_with_cards)

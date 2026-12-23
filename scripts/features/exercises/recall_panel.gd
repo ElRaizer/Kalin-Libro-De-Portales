@@ -98,9 +98,11 @@ func _ready() -> void:
 		field.get_parent().add_child(row)
 		_slot_rows.append(row)
 	$Margin/Content/Blocks/Bank.panel = self
+	NavigationIcon.new().attach($Margin/Content/Blocks/Undo, NavigationIcon.Action.UNDO)
 	$Margin/Content/Blocks/Undo.pressed.connect(_undo_fragment)
 	$Margin/Content/Actions/Practice.pressed.connect(practice_requested.emit)
 	$Margin/Content/Actions/Submit.visible = not external_submit
+	NavigationIcon.new().attach($Margin/Content/Actions/Submit, NavigationIcon.Action.CHECK)
 	$Margin/Content/Actions/Submit.pressed.connect(submitted.emit)
 	for button: Button in $Margin/Content/Letters.get_children():
 		button.pressed.connect(_insert_letter.bind(button.text))

@@ -38,6 +38,7 @@ func _ready() -> void:
 	if not get_configuration_issues().is_empty():
 		push_error("La introducción necesita paneles con sus fondos y personajes.")
 		return
+	NavigationIcon.new().attach(continue_button, NavigationIcon.Action.NEXT)
 	continue_button.pressed.connect(_advance)
 	SceneryMotion.new().attach($BG)
 	NavigationIcon.new().attach($UI/MenuButton, NavigationIcon.Action.MENU)

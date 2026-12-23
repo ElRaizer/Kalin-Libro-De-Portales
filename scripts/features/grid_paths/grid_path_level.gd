@@ -93,6 +93,7 @@ func _ready() -> void:
 	_set_mouse_passthrough(dialogue)
 	dialogue.mouse_filter = Control.MOUSE_FILTER_STOP
 	continue_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	NavigationIcon.new().attach(continue_button, NavigationIcon.Action.NEXT)
 	continue_button.pressed.connect(_close_dialogue)
 	manual.install(self)
 	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _open_manual)

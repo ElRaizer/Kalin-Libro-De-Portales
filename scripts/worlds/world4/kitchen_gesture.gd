@@ -35,7 +35,7 @@ func _ready() -> void:
 	guides.draw.connect(draw_guides.bind(guides))
 	var back: Button = Button.new()
 	back.theme_type_variation = &"KalinPrimaryButton"
-	back.text = "Volver"
+	NavigationIcon.new().attach(back, NavigationIcon.Action.BACK)
 	back.position = Vector2(560, 510)
 	back.size = Vector2(160, 62)
 	back.pressed.connect(func(): cancelled.emit())

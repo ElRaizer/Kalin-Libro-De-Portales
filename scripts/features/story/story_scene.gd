@@ -112,6 +112,7 @@ func _ready() -> void:
 	vignette = $Stage/Vignette
 	vignette.mood_changed.connect(_on_vignette_mood)
 	continue_button = $UI/DialogueBox/ContinueButton
+	NavigationIcon.new().attach(continue_button, NavigationIcon.Action.NEXT)
 	continue_button.pressed.connect(_on_continue_pressed)
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)
 	_start_kalin_idle()
