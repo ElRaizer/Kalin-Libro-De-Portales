@@ -78,6 +78,8 @@ func _memories_only_from_deliveries() -> void:
 
 func _expressive_farewell() -> void:
 	var visits: Array[Dictionary] = _visits()
+	visits[0].residents[0] = "Báalam"
+	visits[0].delivered.append(0)
 	for index: int in range(visits.size()):
 		manager.session.scene_states["world%d_mission1" % (index + 2)] = visits[index]
 	var farewell: Node = await _scene("world5_farewell", {"intro_done": true})
@@ -90,15 +92,21 @@ func _expressive_farewell() -> void:
 		_check(chosen.animal in VillageResidents.HOMES, "Amigo del santuario")
 		seen[chosen.animal] = true
 		var portrait: Node = farewell.memory_choice.get_node("Moment").landscape
-		_check(portrait.visible == chosen.item.is_empty(), "El paisaje respeta las entregas")
-		if portrait.visible:
-			_check(portrait.animal == chosen.animal, "Paisaje del amigo elegido")
+		_check(portrait.visible and portrait.animal == chosen.animal, "Paisaje de cada amigo")
+		var moment: Node = farewell.memory_choice.get_node("Moment")
+		_check(moment.art.visible != chosen.item.is_empty(), "Objeto de la entrega")
+		_check((portrait.actor == null) == moment.art.visible, "Un solo control de la pose")
+		if chosen.animal == "Miis":
+			await _capture("paisaje_con_entrega")
 		if chosen.animal in ["Ma'ax", "Báalam", "T'u'ul"]:
 			await _capture("retrato_%d" % index)
 		if chosen.animal == "Miis":
 			_check(
 				chosen.item == visits[0].combination_tasks[1].split("|")[0], "Entrega real a Miis"
 			)
+		elif chosen.animal == "Báalam":
+			_check(chosen.item == "k'áan", "Báalam conserva la hamaca bajo la luna")
+			await _capture("baalam_con_hamaca")
 		elif chosen.animal == "Kaax":
 			_check(chosen.item == "lak" and chosen.quality == "Jats'uts", "Plato de Kaax")
 		else:

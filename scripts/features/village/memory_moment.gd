@@ -24,11 +24,13 @@ func show_memory(value: Dictionary) -> void:
 	if previous:
 		art.remove_child(previous)
 		previous.queue_free()
+	actor.show()
+	actor.z_index = 1
 	actor.position = Vector2(0, -65)
 	actor.scale = Vector2.ONE
 	actor.rotation = 0
 	art.visible = not memory.item.is_empty()
-	landscape.present("" if art.visible else memory.animal, actor)
+	landscape.present(memory.animal, null if art.visible else actor)
 	if art.visible:
 		art.show_meaning(memory.item, memory.quality)
 		VillageUseMotion.attach(actor, art, memory.item, memory.animal)

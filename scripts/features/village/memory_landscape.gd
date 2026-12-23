@@ -35,6 +35,9 @@ func _process(delta: float) -> void:
 
 
 func _pose() -> void:
+	# Con un encargo, VillageUseMotion controla la pose sobre el mismo paisaje.
+	if actor == null:
+		return
 	var wave: float = sin(time * 1.8)
 	var shift: Vector2 = Vector2.ZERO
 	match animal:
