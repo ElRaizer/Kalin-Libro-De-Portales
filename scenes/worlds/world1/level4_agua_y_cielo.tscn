@@ -133,7 +133,7 @@ next_scene_key = "world1_story5"
 level_title = "Mundo 1 · Nivel 4 — Agua y Cielo"
 completion_title = "¡Mundo 1 completado!"
 completion_summary = "Los doce amigos ya pueden reunirse."
-default_instruction = "Cruza el puente en línea recta. Toca una casa para verla."
+default_instruction = "Cruza el puente en línea recta."
 selection_instruction = "Arrastra desde \"%s\" hasta su casa \"%s\"."
 
 [node name="Background" parent="." index="0"]

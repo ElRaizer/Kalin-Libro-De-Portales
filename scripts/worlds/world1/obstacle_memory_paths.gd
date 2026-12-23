@@ -15,8 +15,6 @@ func _ready() -> void:
 func _toggle_preview() -> void:
 	if _dialogue_open or _completing:
 		return
-	if trail_clues:
-		trail_clues.clear_focus()
 	previewing = not previewing
 	if previewing and free_practice:
 		used_route_hint = true
@@ -24,19 +22,9 @@ func _toggle_preview() -> void:
 	grid_board.set_obstacle_clues_visible(previewing)
 	grid_board.set_nearby_obstacle_reveal(not previewing, 0.65)
 	grid_board.set_interaction_enabled(not previewing)
-	if not previewing:
-		_show_clue_gesture()
 	preview_button.text = "Listo →" if previewing else "Ver rocas"
 	_set_instr(
-		(
-			"Observa las rocas. Tú decides cuándo continuar."
-			if previewing
-			else (
-				default_instruction
-				if free_practice
-				else "Toca el suelo para mirar entre la niebla."
-			)
-		)
+		"Observa las rocas. Tú decides cuándo continuar." if previewing else default_instruction
 	)
 
 

@@ -132,7 +132,7 @@ next_scene_key = "world1_story3"
 level_title = "Mundo 1 · Nivel 2 — Los Animales del Bosque"
 completion_title = "¡Mundo 1 · Nivel 2 completado!"
 completion_summary = "El bosque está conectado. La niebla cubre el monte."
-default_instruction = "Toca casillas para marcar hasta tres pasos. Evita los cruces."
+default_instruction = "Busca un camino para cada animal sin cruzar las rutas."
 selection_instruction = "Arrastra desde \"%s\" hasta su casa \"%s\"."
 
 [node name="Background" parent="." index="0"]

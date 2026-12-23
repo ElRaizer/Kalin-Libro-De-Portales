@@ -3,6 +3,8 @@
 extends Node2D
 class_name GridPathLevel
 
+const TravelGuide = preload("res://scripts/ui/shared/travel_guide.gd")
+
 signal practice_answer(
 	word: String,
 	phase: String,
@@ -14,9 +16,6 @@ signal practice_answer(
 signal practice_finished
 signal practice_closed(completed: bool, repeat: bool)
 
-const TRAIL_CLUES = preload("res://scripts/features/grid_paths/trail_clues.gd")
-var trail_clues: TRAIL_CLUES
-var _cue_seen: bool = false
 var used_route_hint: bool = false
 var free_practice: bool = false
 var practice_layout: Dictionary = {}
@@ -80,19 +79,23 @@ var arrival_tween: Tween
 @onready var completion_overlay: CompletionOverlay = $UI/CompletionOverlay
 @onready var libro: CanvasLayer = $LibroHechizos
 
+@onready var manual: TravelGuide = TravelGuide.new()
+
 
 func _ready() -> void:
 	recall.hide()
 	dialogue.visible = false
 	level_header.set_title(level_title)
 	if free_practice:
+		level_header.use_return_button()
 		default_instruction = "Une cada pareja. Puedes rehacer un camino desde su animal."
 	_set_default_instruction()
 	_set_mouse_passthrough(dialogue)
 	dialogue.mouse_filter = Control.MOUSE_FILTER_STOP
 	continue_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	continue_button.pressed.connect(_close_dialogue)
-	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _show_help)
+	manual.install(self)
+	guide = LearningGuide.install(self, $UI/LevelHeader/Bar, _open_manual)
 	# Conserva los estilos y colores de las casas guardados desde el Inspector.
 	arrival_button.pressed.connect(_speed_up_arrival)
 	level_header.menu_pressed.connect(_on_menu_pressed)
@@ -162,11 +165,6 @@ func _ready() -> void:
 	mission_progress.update_progress(
 		grid_board.connected.size(), grid_board.words.size(), "Lleva a tus amigos a casa"
 	)
-	if not free_practice:
-		trail_clues = TRAIL_CLUES.new()
-		grid_board.add_child(trail_clues)
-		trail_clues.setup(grid_board, level_number)
-		grid_board.cell_inspected.connect(func(_cell: Vector2i) -> void: guide.stop())
 	var pending_word: int = clampi(
 		int(state.get("dialogue_word", -1)), -1, grid_board.words.size() - 1
 	)
@@ -188,8 +186,6 @@ func _ready() -> void:
 		call_deferred("_show_word_dialogue", grid_board.words[pending_word], pending_word)
 	elif grid_board.is_completed():
 		call_deferred("_on_level_complete")
-	elif level_number == 2 and not free_practice:
-		call_deferred("_show_clue_gesture")
 	elif not free_practice and level_number != 2 and grid_board.connected.is_empty():
 		call_deferred("_show_help")
 
@@ -379,8 +375,6 @@ func _close_dialogue() -> void:
 	elif not _completing:
 		grid_board.set_interaction_enabled(true)
 		_set_default_instruction()
-		if level_number == 1:
-			_show_clue_gesture()
 	_save_progress()
 
 
@@ -437,49 +431,6 @@ func _on_replay_pressed() -> void:
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 
-func _show_clue_gesture() -> void:
-	if (
-		not trail_clues
-		or _cue_seen
-		or not grid_board.input_enabled
-		or grid_board.drawing
-		or _dialogue_open
-	):
-		return
-	var target: Vector2i = Vector2i(-1, -1)
-	if level_number in [1, 4]:
-		for index: int in grid_board.words.size():
-			if index not in grid_board.connected:
-				target = grid_board.words[index].destination_cell
-				break
-	else:
-		var center: Vector2i = Vector2i(grid_board.columns, grid_board.rows) / 2
-		for cell: Vector2i in grid_board.tile_rects:
-			if grid_board.grid_state[cell.y][cell.x] != GridBoard.Cell.EMPTY:
-				continue
-			if level_number == 3 and not _near_rock(cell):
-				continue
-			if (
-				target.x < 0
-				or cell.distance_squared_to(center) < target.distance_squared_to(center)
-			):
-				target = cell
-	if target.x < 0:
-		return
-	_cue_seen = true
-	guide.click_world(
-		grid_board,
-		grid_board.cell_to_local_position(target) + Vector2.ONE * grid_board.tile_size * 0.5
-	)
-
-
-func _near_rock(cell: Vector2i) -> bool:
-	for rock: Vector2i in grid_board.obstacles:
-		if cell.distance_squared_to(rock) == 1:
-			return true
-	return false
-
-
 func _set_default_instruction() -> void:
 	if level_number == 2 and not free_practice and grid_board.input_enabled:
 		for index: int in grid_board.words.size():
@@ -503,6 +454,18 @@ func _set_mouse_passthrough(control: Control) -> void:
 	for child: Node in control.get_children():
 		if child is Control:
 			_set_mouse_passthrough(child)
+
+
+func _open_manual() -> void:
+	if not _completing:
+		manual.paths(
+			level_number,
+			not grid_board.obstacles.is_empty(),
+			not grid_board.bridges.is_empty(),
+			_naming_pending,
+			_dialogue_open,
+			_show_help
+		)
 
 
 func _show_help() -> void:

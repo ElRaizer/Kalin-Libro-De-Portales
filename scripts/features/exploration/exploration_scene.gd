@@ -10,6 +10,8 @@
 extends Node2D
 class_name ExplorationScene
 
+const TravelGuide = preload("res://scripts/ui/shared/travel_guide.gd")
+
 @export var normal_texture: Texture2D
 @export var surprised_texture: Texture2D
 const DIALOGUE_PRESENTER = preload("res://scripts/features/exploration/dialogue_presenter.gd")
@@ -92,7 +94,6 @@ var _objective_color: Color
 @onready var kalin_sprite: Sprite2D = $Kalin/Sprite
 @onready var camera: Camera2D = $Kalin/Camera
 @onready var magic: CPUParticles2D = $Kalin/Magia
-@onready var chapter_label: Label = $UI/ChapterPanel/ChapterLabel
 @onready var skip_button: Button = $UI/SkipButton
 @onready var objective_label: Label = $UI/ObjectivePanel/Content/ObjectiveLabel
 @onready var counter_label: Label = $UI/ObjectivePanel/Content/CounterLabel
@@ -105,12 +106,17 @@ var _objective_color: Color
 @onready var hint_label: Label = $UI/DialogueBox/HintLabel
 @onready var fade: ColorRect = $UI/Fade
 
+@onready var manual: TravelGuide = TravelGuide.new()
+
 
 # ────────────────────────────────────────────────────────────────────────────
 func _ready() -> void:
 	_keyboard_cue = KeyboardCue.new()
 	$UI.add_child(_keyboard_cue)
-	chapter_label.text = chapter_title
+	$UI/ChapterPanel.hide()
+	$UI/MenuButton.accessibility_description = chapter_title
+	NavigationIcon.new().attach($UI/MenuButton, NavigationIcon.Action.MENU)
+	NavigationIcon.new().attach($UI/HelpButton, NavigationIcon.Action.HELP)
 	objective_label.text = objective_text
 	skip_button.pressed.connect(_skip_exploration)
 	prompt_button.pressed.connect(_on_prompt_pressed)
@@ -144,7 +150,8 @@ func _ready() -> void:
 	_kalin_base_position = kalin_sprite.position
 	_kalin_base_rotation = kalin_sprite.rotation
 	continue_button.pressed.connect(advance_dialogue)
-	$UI/HelpButton.pressed.connect(_show_help)
+	manual.install(self)
+	$UI/HelpButton.pressed.connect(_open_manual)
 	$UI/MenuButton.pressed.connect(_on_menu_pressed)
 	var state: Dictionary = GameManager.get_scene_state(self)
 	_completed = state.get("complete", false) == true
@@ -722,6 +729,13 @@ func _go_to_next_scene() -> void:
 	skip_button.show()
 	skip_button.grab_focus()
 	_show_notice("No se pudo abrir el destino. Puedes reintentar la salida o volver al menú.", true)
+
+
+func _open_manual() -> void:
+	if not _navigating:
+		manual.explore(
+			free_roam, require_words, _nearby_spot != null, is_dialogue_open(), _show_help
+		)
 
 
 func _show_help() -> void:

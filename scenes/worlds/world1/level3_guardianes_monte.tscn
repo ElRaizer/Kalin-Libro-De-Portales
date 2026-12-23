@@ -134,7 +134,7 @@ next_scene_key = "world1_story4"
 level_title = "Mundo 1 · Nivel 3 — Los Guardianes del Monte"
 completion_title = "¡Mundo 1 · Nivel 3 completado!"
 completion_summary = "Los guardianes encontraron más hojas. ¡Vamos a la costa!"
-default_instruction = "Toca la niebla para mirar. Ver rocas muestra todo el monte."
+default_instruction = "Recuerda dónde están las rocas al trazar los caminos."
 selection_instruction = "Arrastra desde \"%s\" hasta su casa \"%s\"."
 
 [node name="Background" parent="." index="0"]

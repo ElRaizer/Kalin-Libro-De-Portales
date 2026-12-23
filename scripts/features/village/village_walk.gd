@@ -75,6 +75,7 @@ func _ready() -> void:
 	VillageResidents.install(self, recipients, _residents, _layout_seed)
 	choices_root.z_index = 1000
 	super._ready()
+	NavigationIcon.new().attach($UI/BookButton, NavigationIcon.Action.BOOK)
 	$UI/BookButton.pressed.connect(func(): $LibroHechizos.show_book($UI/BookButton))
 	leave_choices.pressed.connect(_close_choices)
 	_translation_button = $UI/TranslationButton
@@ -354,6 +355,13 @@ func close_transient_ui() -> bool:
 		return false
 	_close_choices()
 	return true
+
+
+func _open_manual() -> void:
+	if _choice_index >= 0:
+		_show_help()
+	else:
+		super._open_manual()
 
 
 func _show_help() -> void:

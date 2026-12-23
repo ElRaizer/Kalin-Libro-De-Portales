@@ -30,19 +30,11 @@ y se atenúan por distancia. Movimiento reducido detiene la brisa, la fauna y
 las capas adicionales. El modo de captura de validate_island_shore informa
 la media y el percentil 95 del tiempo entre fotogramas en reposo.
 
-## C3 · Ayudas en los caminos
+## C3 — Trazado y memoria
 
-Las [pistas del tablero](../scripts/features/grid_paths/trail_clues.gd) se consultan
-antes de empezar a trazar, con clic o con el cursor y la tecla de aceptar.
-
-| Lugar | Acción del jugador | Resultado |
-|---|---|---|
-| Aldea | Tocar una casa | Un aro identifica al animal que busca esa casa. |
-| Bosque | Tocar una casilla libre | Deja una marca de planificación. Tocar de nuevo la elimina. La cuarta sustituye a la más antigua. |
-| Monte | Tocar el suelo después de Listo | Se abre una ventana en la niebla que incluye las cuatro casillas vecinas ortogonales. |
-| Costa | Tocar una casa después de Listo | Se lee el destino hasta elegir otra casa o empezar a trazar. |
-
-Las pistas son temporales. El guardado conserva los caminos y la variante.
+El trazo comienza en un animal. Tocar el suelo, una roca o una casa sin trazar
+no coloca marcas ni revela respuestas. El monte y la costa mantienen la vista
+previa general y el botón de ayuda sigue disponible en los cuatro tableros.
 Al dejar una ruta en el bosque se comprueba si todavía existe una salida
 individual para cada animal pendiente. Esto puede detectar callejones sin
 salida, aunque no garantiza que todas las rutas restantes sean compatibles.

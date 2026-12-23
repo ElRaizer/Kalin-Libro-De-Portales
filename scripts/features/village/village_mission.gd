@@ -70,8 +70,12 @@ var _viewed_task: int = -1
 @onready var feedback: Label = $UI/MissionPanel/Feedback
 @onready var carried_art: MeaningIllustration = $Kalin/Carried
 
+const ActivityGuide = preload("res://scripts/ui/shared/activity_guide.gd")
+@onready var activity: ActivityGuide = ActivityGuide.new()
+
 
 func _ready() -> void:
+	activity.install(self)
 	var saved: Dictionary = GameManager.get_scene_state(self)
 	gathering_seen = saved.get("gathering_seen") is bool and saved.gathering_seen
 	gathering.closed.connect(_on_gathering_closed)
@@ -120,6 +124,7 @@ func _ready() -> void:
 	VillageResidents.install(self, recipients, _residents, _seed, true)
 	super._ready()
 	skip_button.hide()
+	NavigationIcon.new().attach($UI/BookButton, NavigationIcon.Action.BOOK)
 	$UI/BookButton.pressed.connect(func(): $LibroHechizos.show_book($UI/BookButton))
 	$UI/MissionPanel/Close.pressed.connect(_close_workbench)
 	forge_button.pressed.connect(_forge)
@@ -943,6 +948,18 @@ func mark_learning_help() -> void:
 		attempt.use_content_help()
 		carried.attempt = attempt.snapshot()
 	GameManager.checkpoint(self)
+
+
+func _open_manual() -> void:
+	activity.alternate = active_task in met and tasks[task_indices[active_task]].item == "lak"
+	var first: String = "meet"
+	if not carried.is_empty():
+		first = "give"
+	elif _can_share(active_task):
+		first = "search"
+	elif mission_panel.visible or (active_task in met and active_task not in delivered):
+		first = "bench"
+	activity.errands(first, _house_ready, _show_help)
 
 
 func _show_help() -> void:
