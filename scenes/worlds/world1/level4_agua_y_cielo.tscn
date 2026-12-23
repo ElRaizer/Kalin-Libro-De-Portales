@@ -10,7 +10,9 @@
 [ext_resource type="Theme" path="res://themes/kalin_theme.tres" id="editor_8"]
 [ext_resource type="Texture2D" path="res://Arte/tiles/tile_empty.svg" id="saved_1_bjc3j"]
 [ext_resource type="Texture2D" path="res://Arte/tiles/tile_obstacle.svg" id="saved_2_fc4ab"]
-[ext_resource type="Texture2D" path="res://Arte/ilustraciones/ui_casa.svg" id="saved_3_ldfpc"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_kay.svg" id="home_0"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_chiich.svg" id="home_1"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_aak.svg" id="home_2"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_kay.svg" id="saved_4_lmqn2"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_chiich.svg" id="saved_5_5lbpo"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_aak.svg" id="saved_6_s4pv1"]
@@ -838,7 +840,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_ldfpc")
+texture = ExtResource("home_0")
 expand_mode = 1
 stretch_mode = 5
 
@@ -920,7 +922,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_ldfpc")
+texture = ExtResource("home_1")
 expand_mode = 1
 stretch_mode = 5
 
@@ -1002,7 +1004,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_ldfpc")
+texture = ExtResource("home_2")
 expand_mode = 1
 stretch_mode = 5
 

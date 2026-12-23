@@ -165,6 +165,13 @@ func _run() -> void:
 				current_scene.preview_button.pressed.emit()
 			for word_index: int in range(board.words.size()):
 				var destination: Panel = board.destination_nodes[word_index]
+				_check(
+					(
+						destination.get_node("House").texture
+						== VillageResidents.HOMES[board.words[word_index].maya_word]
+					),
+					key + " conserva la vivienda de cada vecino"
+				)
 				var style: StyleBoxFlat = destination.get_theme_stylebox("panel") as StyleBoxFlat
 				var color: Color = (
 					board.words[word_index].color if key == "world1_level1" else Color("b99562")

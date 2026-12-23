@@ -9,7 +9,9 @@
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_maax.svg" id="7_maax"]
 [ext_resource type="Texture2D" path="res://Arte/tiles/tile_empty.svg" id="saved_1_aijs4"]
 [ext_resource type="Texture2D" path="res://Arte/tiles/tile_obstacle.svg" id="saved_2_4yjbf"]
-[ext_resource type="Texture2D" path="res://Arte/ilustraciones/ui_casa.svg" id="saved_3_11cjn"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_keej.svg" id="home_0"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_keek_en.svg" id="home_1"]
+[ext_resource type="Texture2D" path="res://Arte/aldea/casa_maax.svg" id="home_2"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_keej.svg" id="saved_4_2kjks"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_keek_en.svg" id="saved_5_arifa"]
 [ext_resource type="Texture2D" path="res://Arte/sprites/animal_maax.svg" id="saved_6_4eiv4"]
@@ -828,7 +830,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_11cjn")
+texture = ExtResource("home_0")
 expand_mode = 1
 stretch_mode = 5
 
@@ -910,7 +912,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_11cjn")
+texture = ExtResource("home_1")
 expand_mode = 1
 stretch_mode = 5
 
@@ -992,7 +994,7 @@ offset_left = 12.0
 offset_right = -16.0
 offset_bottom = 37.0
 mouse_filter = 2
-texture = ExtResource("saved_3_11cjn")
+texture = ExtResource("home_2")
 expand_mode = 1
 stretch_mode = 5
 

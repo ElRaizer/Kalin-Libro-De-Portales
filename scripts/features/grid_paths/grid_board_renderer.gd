@@ -139,6 +139,8 @@ func _add_destination_preview(word: GridWordData, index: int) -> void:
 	destination.position = board.cell_to_local_position(word.destination_cell) + Vector2(2, 2)
 	destination.size = Vector2(board.tile_size - 4, board.tile_size - 4)
 	var arrived: TextureRect = destination.get_node("ArrivedAnimal") as TextureRect
+	if word.maya_word in VillageResidents.HOMES:
+		destination.get_node("House").texture = VillageResidents.HOMES[word.maya_word]
 	arrived.texture = word.sprite
 	arrived.visible = index in board.connected
 	var label: Label = destination.get_node("Label") as Label

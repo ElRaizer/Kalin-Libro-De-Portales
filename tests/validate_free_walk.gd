@@ -1018,6 +1018,11 @@ func _solve_paths() -> void:
 	for index: int in board.words.size():
 		routes[index] = GridReplayLayouts.cells(data.solution[index]).slice(1)
 		if (
+			board.destination_nodes[index].get_node("House").texture
+			!= VillageResidents.HOMES[board.words[index].maya_word]
+		):
+			failures.append("La vivienda no corresponde al vecino invitado")
+		if (
 			board.word_nodes[index].get_node("Icon").texture != board.words[index].sprite
 			or (
 				board.destination_nodes[index].get_node("ArrivedAnimal").texture

@@ -285,6 +285,7 @@ func apply_practice(team: Array[GridWordData], layout: Dictionary) -> void:
 		animal.color = words[i].color
 		animal.destination_text = animal.maya_word
 		words[i] = animal
+		destination_nodes[i].get_node("House").texture = VillageResidents.HOMES[animal.maya_word]
 		word_nodes[i].get_node("Icon").texture = animal.sprite
 		destination_nodes[i].get_node("ArrivedAnimal").texture = animal.sprite
 	apply_layout(
