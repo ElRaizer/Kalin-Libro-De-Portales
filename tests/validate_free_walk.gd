@@ -179,6 +179,7 @@ func _run() -> void:
 	await _check_neighbor_paths()
 	await _check_paths()
 	await _check_house()
+	await _check_kitchen()
 	if campaign != root.get_node("GameManager").session.snapshot():
 		failures.append("La prueba de aldea modificó la campaña")
 	await _check_adventure()
@@ -1227,3 +1228,58 @@ func _check_house() -> void:
 	await process_frame
 	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
 		failures.append("La casa no regresó al vecino")
+
+
+func _check_kitchen() -> void:
+	var before: int = walk.progress.completed
+	var balance: int = walk.points
+	walk._visit(1)
+	var box: VBoxContainer = walk.panel.get_child(0)
+	box.get_child(-3).pressed.emit()
+	await process_frame
+	walk.practice.header.menu_pressed.emit()
+	await process_frame
+	if walk.practice != null or walk.points != balance or walk.progress.completed != before:
+		failures.append("Cancelar la cocina otorgó premios")
+	var origin: Vector2 = walk.hero.position
+	walk._neighbor_chat(4)
+	var chat: VBoxContainer = walk.panel.get_child(0)
+	for child: Node in chat.get_children():
+		if child is Button and child.text == "Cocinar juntos":
+			child.pressed.emit()
+			break
+	await process_frame
+	var game: Node = walk.practice
+	if game == null or game.round_plan.size() != 6 or game._current_challenge().animal != "Miis":
+		failures.append("Falta la invitación de Miis a la cocina")
+		return
+	var first: String = game._current_challenge().food
+	for turn: int in 6:
+		if game.mission_break.visible:
+			game.mission_break.continue_button.pressed.emit()
+		var dish: ExerciseEntry = game._current_challenge()
+		if turn < 3:
+			if not game.kitchen.visible:
+				failures.append("Faltan las estaciones de cocina")
+			game._deliver_order(dish.food, dish.modifier)
+		else:
+			game.recall.first.text = dish.food
+			game.recall.second.text = dish.modifier
+			game._on_serve_pressed()
+		game._on_serve_pressed()
+		await process_frame
+	if not game.completion.visible or walk.progress.completed != before + 1 or walk.bonus <= 0:
+		failures.append("Falta el resultado de cocina")
+		return
+	game.completion.replay_pressed.emit()
+	await process_frame
+	await process_frame
+	if (
+		walk.practice._current_challenge().food == first
+		or walk.practice._current_challenge().animal != "Miis"
+	):
+		failures.append("La repetición debe variar el plato y conservar a Miis")
+	walk.practice.header.menu_pressed.emit()
+	await process_frame
+	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
+		failures.append("La cocina no regresó al vecino")

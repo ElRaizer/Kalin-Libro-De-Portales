@@ -4,6 +4,23 @@
 ## después presenta solamente pistas visuales para recuperar la frase maya.
 extends Node2D
 
+signal practice_answer(
+	words: Array[String],
+	phase: String,
+	context: String,
+	supported: bool,
+	mistakes: int,
+	evidence: Dictionary
+)
+signal practice_finished
+signal practice_closed(completed: bool, repeat: bool)
+
+var free_practice: bool = false
+var host: String = ""
+var previous_food: String = ""
+var used_hint: bool = false
+var practice_done: bool = false
+
 @onready var choices_panel: Panel = $UI/ChoicesPanel
 @onready var spell_panel: Panel = $UI/SpellPanel
 
@@ -148,7 +165,7 @@ func _ready() -> void:
 	$UI.add_child(kitchen)
 	$UI.move_child(kitchen, mission_break.get_index())
 	kitchen.delivery.connect(_deliver_order)
-	kitchen.changed.connect(func(): GameManager.checkpoint(self))
+	kitchen.changed.connect(_checkpoint)
 	_setup_drop_slots()
 	header.menu_pressed.connect(_on_menu_pressed)
 	header.book_pressed.connect(_on_book_pressed)
@@ -177,7 +194,11 @@ func _ready() -> void:
 					_refresh_step()
 					guide.watch_action(food_slot)
 	)
-	var state: Dictionary = GameManager.get_scene_state(self)
+	if free_practice:
+		header.use_return_button()
+		header.book_button.hide()
+		header.magic_label.hide()
+	var state: Dictionary = {} if free_practice else GameManager.get_scene_state(self)
 	_exercise.restore_attempt(state)
 	if vary_combinations:
 		var session: Dictionary = CombinationVariation.exercises(content, state, _layout_seed, 4)
@@ -187,7 +208,10 @@ func _ready() -> void:
 			_combination_animals.assign(session.animals)
 			for entry: ExerciseEntry in _session_challenges:
 				entry.sprite = GameManager.get_visual_texture(entry.animal)
-	_build_round_plan(state)
+	if free_practice:
+		_plan_meal()
+	else:
+		_build_round_plan(state)
 	food_grid.set_meta("layout_seed", _layout_seed)
 	_show_round()
 	if recall.visible and state.has("food"):
@@ -209,6 +233,48 @@ func _ready() -> void:
 			and modifier == _current_challenge().modifier
 		):
 			_render_success(false)
+
+
+func _checkpoint(deferred: bool = false) -> void:
+	if free_practice:
+		return
+	if deferred:
+		GameManager.schedule_checkpoint(self)
+	else:
+		GameManager.checkpoint(self)
+
+
+func _plan_meal() -> void:
+	# Copias locales para mantener intactos los recursos de la historia.
+	if _session_challenges.is_empty():
+		for source: ExerciseEntry in content.challenges:
+			_session_challenges.append(source.duplicate() as ExerciseEntry)
+	var order: Array[int] = ReplayVariation.order(challenges.size(), _layout_seed)
+	var guests: Array[String] = []
+	for index: int in order:
+		guests.append(challenges[index].animal)
+	if not host.is_empty():
+		var other: int = guests.find(host)
+		if other > 0:
+			guests[other] = guests[0]
+		guests[0] = host
+	var dishes: Array[ExerciseEntry] = []
+	var ingredients: Array[String] = []
+	for index: int in order:
+		var dish: ExerciseEntry = challenges[index]
+		if dish.food in ingredients or (ingredients.is_empty() and dish.food == previous_food):
+			continue
+		dish.animal = guests[dishes.size()]
+		dish.animal_spanish = GameContent.VOCABULARY[dish.animal].spanish
+		dish.sprite = GameManager.get_visual_texture(dish.animal)
+		ingredients.append(dish.food)
+		round_plan.append({"challenge": dishes.size(), "guided": true})
+		dishes.append(dish)
+		if dishes.size() == 3:
+			break
+	_session_challenges = dishes
+	for index: int in dishes.size():
+		round_plan.append({"challenge": index, "guided": false})
 
 
 func _build_round_plan(state: Dictionary = {}) -> void:
@@ -280,7 +346,7 @@ func _show_round() -> void:
 	PHRASE_BUILDER.clear_mark(modifier_slot)
 	var challenge: ExerciseEntry = _current_challenge()
 	var guided: bool = _is_guided_phase()
-	if guided:
+	if guided and not free_practice:
 		GameManager.learn_word(challenge.food)
 		if not challenge.modifier.is_empty():
 			GameManager.learn_word(challenge.modifier)
@@ -355,7 +421,11 @@ func _show_round() -> void:
 		PHRASE_BUILDER.focus_first_visible(food_grid)
 	if kitchen.visible:
 		guide.stop()
-	elif round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
+	elif (
+		not free_practice
+		and round_index == 0
+		and "requests" not in GameManager.session.tutorials_seen
+	):
 		call_deferred("_show_help")
 	else:
 		guide.watch_action(food_slot)
@@ -371,7 +441,7 @@ func _show_round() -> void:
 			recent.modifier,
 			recent.animal
 		)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _open_kitchen(entry: ExerciseEntry) -> void:
@@ -533,8 +603,12 @@ func _celebrate_selection(slot: Control) -> void:
 		trial.compare(selected_food, selected_modifier)
 		if keep_plate:
 			trial.replate(keep_cut)
-	GameManager.checkpoint(self)
-	if round_index == 0 and "requests" not in GameManager.session.tutorials_seen:
+	_checkpoint()
+	if (
+		not free_practice
+		and round_index == 0
+		and "requests" not in GameManager.session.tutorials_seen
+	):
 		_show_help()
 	else:
 		var target: Control = (
@@ -589,21 +663,23 @@ func _on_serve_pressed() -> void:
 		return
 	AudioManager.play_sfx("acierto")
 	AudioManager.play_sfx("comida_servir")
-	GameManager.learn_word(challenge.food)
-	if challenge.modifier != "":
-		GameManager.learn_word(challenge.modifier)
 	var practiced: Array[String] = [challenge.food]
 	if not challenge.modifier.is_empty():
 		practiced.append(challenge.modifier)
-	GameManager.record_learning(
-		practiced,
-		ExerciseRecallFlow.phase(recall, _is_guided_phase()),
-		_attempt.context,
-		_attempt.supported,
-		_attempt.mistakes,
-		_attempt.evidence(practiced)
-	)
-	GameManager.mark_tutorial_seen("requests")
+	var phase: String = ExerciseRecallFlow.phase(recall, _is_guided_phase())
+	var evidence: Dictionary = _attempt.evidence(practiced)
+	if free_practice:
+		used_hint = used_hint or _attempt.supported or _practice_fallback
+		practice_answer.emit(
+			practiced, phase, _attempt.context, _attempt.supported, _attempt.mistakes, evidence
+		)
+	else:
+		for word: String in practiced:
+			GameManager.learn_word(word)
+		GameManager.record_learning(
+			practiced, phase, _attempt.context, _attempt.supported, _attempt.mistakes, evidence
+		)
+		GameManager.mark_tutorial_seen("requests")
 	_render_success(true)
 
 
@@ -631,25 +707,37 @@ func _show_incorrect_feedback(challenge: ExerciseEntry) -> void:
 	elif _mistakes >= 2:
 		_help_stage = mini(_mistakes - 2, 2)
 		_show_help()
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _finish_level() -> void:
 	_exercise.finish()
 	guide.stop()
+	if free_practice:
+		practice_done = true
+		completion.show()
+		completion.panel.hide()
+		practice_finished.emit()
+		return
 	GameManager.complete_level(4, 1)
 	completion.show_completion(
 		"¡Todos han comido!", "Entendiste las peticiones de tus amigos.", "Al tianguis →"
 	)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_menu_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, false)
+		return
 	_resolving = true
 	GameManager.go_to_scene("main_menu")
 
 
 func _on_next_level_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, false)
+		return
 	_resolving = true
 	GameManager.go_to_scene("world4_story2")
 
@@ -659,6 +747,9 @@ func _on_book_pressed() -> void:
 
 
 func _on_replay_pressed() -> void:
+	if free_practice:
+		practice_closed.emit(practice_done, true)
+		return
 	GameManager.replay_scene(GameManager.scene_key_for(self))
 
 
@@ -700,10 +791,12 @@ func _render_success(animate: bool) -> void:
 	if animate:
 		CharacterReaction.play(animal_sprite)
 		_deliver_food(challenge, plate)
-		guide.page_to_book(
-			recall.global_position, $UI/LevelHeader/Bar/BookButton.get_global_rect().get_center()
-		)
-	GameManager.checkpoint(self)
+		if not free_practice:
+			guide.page_to_book(
+				recall.global_position,
+				$UI/LevelHeader/Bar/BookButton.get_global_rect().get_center()
+			)
+	_checkpoint()
 
 
 func _deliver_food(challenge: ExerciseEntry, plate: Control) -> void:
@@ -739,6 +832,8 @@ func _deliver_food(challenge: ExerciseEntry, plate: Control) -> void:
 
 
 func _open_manual() -> void:
+	if free_practice:
+		used_hint = true
 	activity.alternate = not _awaiting_continue and _current_challenge().food == "ich"
 	if kitchen.visible and not mission_break.visible:
 		kitchen.show_steps()
@@ -764,7 +859,7 @@ func _show_help() -> void:
 		return
 	if recall.visible:
 		_attempt.guidance = true
-		GameManager.checkpoint(self)
+		_checkpoint()
 		recall.explain_support()
 		guide.highlight(recall)
 		return
@@ -777,7 +872,11 @@ func _show_help() -> void:
 	var grid: Control = food_grid if needs_food else modifier_grid
 	var slot: Control = food_slot if needs_food else modifier_slot
 	if (
-		round_index == 0 and "requests" not in GameManager.session.tutorials_seen
+		(
+			not free_practice
+			and round_index == 0
+			and "requests" not in GameManager.session.tutorials_seen
+		)
 		or _help_stage >= 2
 	):
 		var button: Control = (
@@ -816,13 +915,13 @@ func get_checkpoint_state() -> Dictionary:
 
 func _on_recall_support() -> void:
 	_attempt.supported = true
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func mark_learning_help() -> void:
 	if not _resolving:
 		_attempt.use_content_help()
-		GameManager.checkpoint(self)
+		_checkpoint()
 
 
 func _practice_with_cards() -> void:
@@ -842,7 +941,7 @@ func _practice_with_cards() -> void:
 	)
 	feedback_label.text = "Practiquemos con las tarjetas."
 	PHRASE_BUILDER.focus_first_visible(food_grid)
-	GameManager.checkpoint(self)
+	_checkpoint()
 
 
 func _on_recall_changed(_text: String) -> void:
@@ -868,7 +967,7 @@ func _on_scaffold_changed() -> void:
 			round_plan.size(),
 			"La comida · %d / %d · %s" % [round_index + 1, round_plan.size(), phase_label.text]
 		)
-		GameManager.schedule_checkpoint(self)
+		_checkpoint(true)
 
 
 func debug_can_answer() -> bool:

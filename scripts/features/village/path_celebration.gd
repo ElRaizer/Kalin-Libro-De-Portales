@@ -51,7 +51,7 @@ static func results(
 	var cards: Array[Dictionary] = []
 	for word: GridWordData in team:
 		cards.append({"maya": word.maya_word, "spanish": word.spanish_word, "sprite": word.sprite})
-	_present(overlay, cards, earned, bonus, points, saved, false)
+	_present(overlay, cards, earned, bonus, points, saved, "Caminos", "¡Todos en casa!")
 
 
 static func house_results(
@@ -71,7 +71,23 @@ static func house_results(
 				"sprite": Shelf.texture(CombinationCatalog.key(item.maya))
 			}
 		)
-	_present(overlay, cards, earned, bonus, points, saved, true)
+	_present(overlay, cards, earned, bonus, points, saved, "Casa", "¡La casa está lista!")
+
+
+static func meal_results(
+	overlay: CompletionOverlay,
+	dishes: Array[ExerciseEntry],
+	earned: int,
+	bonus: int,
+	points: int,
+	saved: bool
+) -> void:
+	var cards: Array[Dictionary] = []
+	for dish: ExerciseEntry in dishes:
+		cards.append(
+			{"maya": dish.food, "spanish": Shelf.translation(dish.food), "sprite": dish.sprite}
+		)
+	_present(overlay, cards, earned, bonus, points, saved, "Cocina", "¡La mesa está servida!")
 
 
 static func _present(
@@ -81,7 +97,8 @@ static func _present(
 	bonus: int,
 	points: int,
 	saved: bool,
-	house: bool
+	activity: String,
+	title: String
 ) -> void:
 	var center: CenterContainer = CenterContainer.new()
 	center.theme = preload("res://themes/kalin_theme.tres")
@@ -91,7 +108,7 @@ static func _present(
 	var box: VBoxContainer = VBoxContainer.new()
 	frame.add_child(box)
 	box.add_theme_constant_override("separation", 12)
-	_label(box, "¡La casa está lista!" if house else "¡Todos en casa!", 34, "ffdb83")
+	_label(box, title, 34, "ffdb83")
 	var cards: HBoxContainer = HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 14)
 	box.add_child(cards)
@@ -117,15 +134,15 @@ static func _present(
 			hop.tween_property(face, "position:y", 0.0, 0.2)
 		_label(column, team[i].maya, 26, "124940")
 		_label(column, team[i].spanish, 20, "72513b")
-	_label(
-		box, "Palabras  +%d     ·     %s  +%d" % [earned, "Casa" if house else "Caminos", bonus], 22
-	)
+	_label(box, "Palabras  +%d     ·     %s  +%d" % [earned, activity, bonus], 22)
 	_label(box, "Saldo · %d puntos mágicos" % points, 28, "ffdb83")
 	if not saved:
 		_label(box, "Sin guardar · Reintenta al volver", 18)
 	var row: HBoxContainer = HBoxContainer.new()
 	box.add_child(row)
-	for action: String in ["Volver a la aldea", "Otra partida" if house else "Otro camino"]:
+	for action: String in [
+		"Volver a la aldea", "Otra partida" if activity != "Caminos" else "Otro camino"
+	]:
 		var button: Button = Button.new()
 		button.text = action
 		button.custom_minimum_size.y = 54
@@ -162,6 +179,8 @@ static func welcome(
 	)
 	if activity == "house" and not host.is_empty():
 		message = host + " · ¡Gracias por amueblar la casa!"
+	if activity == "kitchen":
+		message = "¡Gracias por cocinar!" if host.is_empty() else host + " · ¡Qué rico!"
 	_label(bubble, message + "    +%d" % points, 22)
 	var fade: Tween = bubble.create_tween()
 	fade.tween_interval(2.8)
