@@ -444,12 +444,12 @@ func _ambience() -> void:
 			false
 		)
 		for j: int in 6:
-			var seed: Vector2 = at + Vector2((j % 3 - 1) * 13, floorf(j / 3.0) * 10 - 6)
+			var seed_point: Vector2 = at + Vector2((j % 3 - 1) * 13, floorf(j / 3.0) * 10 - 6)
 			if i == plot_id:
 				var f: float = clampf(sowing * 1.55 - j * 0.1, 0, 1)
-				seed = seed.lerp(Vector2(beds[i].position.x + 144 + j * 31, 279), f)
-				seed.y -= sin(f * PI) * 82
-			air.draw_texture_rect(SEED, Rect2(seed - Vector2(7, 5), Vector2(14, 10)), false)
+				seed_point = seed_point.lerp(Vector2(beds[i].position.x + 144 + j * 31, 279), f)
+				seed_point.y -= sin(f * PI) * 82
+			air.draw_texture_rect(SEED, Rect2(seed_point - Vector2(7, 5), Vector2(14, 10)), false)
 		var center: Vector2 = Vector2(
 			302 + i * 396 + sin(clock * 0.84 + i) * 49, 128 + sin(clock * 1.66 + i) * 24
 		)

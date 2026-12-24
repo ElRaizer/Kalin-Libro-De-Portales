@@ -33,8 +33,8 @@ func setup(sample: CountingProvision, reference: NumeralView) -> void:
 	stone.position = Vector2(55, 62)
 	stone.size = Vector2(320, 233)
 	add_child(stone)
-	top = floor_view(reference, 77)
-	bottom = floor_view(reference, 174)
+	top = floor_view(reference, 81, 60)
+	bottom = floor_view(reference, 162, 106)
 	tray = CountingProvision.new()
 	tray.tray_texture = sample.tray_texture
 	tray.seed_texture = sample.seed_texture
@@ -45,13 +45,15 @@ func setup(sample: CountingProvision, reference: NumeralView) -> void:
 	hide()
 
 
-func floor_view(sample: NumeralView, y: int) -> NumeralView:
+func floor_view(sample: NumeralView, y: int, height: int) -> NumeralView:
 	var view: NumeralView = NumeralView.new()
 	view.dot_texture = sample.dot_texture
 	view.bar_texture = sample.bar_texture
 	view.shell_texture = sample.shell_texture
 	view.position = Vector2(90, y)
-	view.size = Vector2(250, 88)
+	view.size = Vector2(250, height)
+	view.gap = 5.0
+	view.piece_scale = 0.72
 	add_child(view)
 	return view
 
@@ -78,8 +80,7 @@ func update_amount(session: CountingSession, content: CountingSet, animate: bool
 		if start == 0
 		else "Ya tienes %d semillas. Completa la canasta." % start
 	)
-	top.show_value(MayaNumeral.twenties_of(target))
-	bottom.show_value(MayaNumeral.units_of(target), MayaNumeral.needs_shell(target))
+	show_target(target)
 	total.text = str(amount)
 	total.position.y = 95
 	var old: float = tray.revealed
@@ -91,3 +92,16 @@ func update_amount(session: CountingSession, content: CountingSet, animate: bool
 		arrival.tween_property(tray, "revealed", float(amount), 0.3).from(old)
 	for delta: int in buttons:
 		buttons[delta].disabled = amount + delta < start or amount + delta > MayaNumeral.max_value()
+
+
+func show_target(target: int) -> void:
+	top.show_value(MayaNumeral.twenties_of(target))
+	bottom.show_value(MayaNumeral.units_of(target), MayaNumeral.needs_shell(target))
+	# Ajusta el conjunto completo al piso, incluida la fila de puntos sobre tres barras.
+	var rows: int = bottom.bars + int(bottom.dots > 0)
+	var height: float = bottom.bars * bottom.bar_texture.get_height()
+	if bottom.dots > 0:
+		height += bottom.dot_texture.get_height()
+	bottom.piece_scale = minf(
+		0.72, (bottom.size.y - bottom.gap * maxi(0, rows - 1)) / maxf(1.0, height)
+	)

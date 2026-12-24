@@ -21,7 +21,7 @@ const MAX_TWENTIES: int = 2
 
 ## Barras de un piso (0 a 19).
 static func bars_of(floor_value: int) -> int:
-	return clampi(floor_value, 0, BASE - 1) / BAR_VALUE
+	return floori(float(clampi(floor_value, 0, BASE - 1)) / BAR_VALUE)
 
 
 ## Puntos de un piso (0 a 19). Nunca más de cuatro: cinco forman una barra.
@@ -30,7 +30,7 @@ static func dots_of(floor_value: int) -> int:
 
 
 static func twenties_of(number: int) -> int:
-	return clampi(number, 0, max_value()) / BASE
+	return floori(float(clampi(number, 0, max_value())) / BASE)
 
 
 static func units_of(number: int) -> int:

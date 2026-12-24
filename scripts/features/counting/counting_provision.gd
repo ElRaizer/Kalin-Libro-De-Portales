@@ -47,6 +47,8 @@ func _draw() -> void:
 	var seed_size: Vector2 = size * Vector2(0.105, 0.043)
 	for index: int in range(mini(quantity, floori(revealed))):
 		var column: int = index % 5
-		var row: int = index / 5
-		var at: Vector2 = size * Vector2(0.17 + column * 0.145, 0.16 + row * 0.055)
+		var row: int = floori(index / 5.0)
+		var at: Vector2 = (
+			size * Vector2(0.17 + column * 0.145, 0.145 + row * 0.054 + floori(row / 4.0) * 0.04)
+		)
 		draw_texture_rect(seed_texture, Rect2(at, seed_size), false)

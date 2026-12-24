@@ -415,6 +415,25 @@ func _garden_tasks() -> void:
 		if i == 3:
 			await _capture("guia_semillas")
 		level.slides.dismiss()
+		if i == 3:
+			for target_value: int in range(1, 60):
+				level.basket.show_target(target_value)
+				for floor_view: NumeralView in [level.basket.top, level.basket.bottom]:
+					var rows_used: int = floor_view.bars + int(floor_view.dots > 0)
+					var extent: float = floor_view.bars * floor_view.bar_texture.get_height()
+					if floor_view.dots > 0:
+						extent += floor_view.dot_texture.get_height()
+					check(
+						(
+							(
+								extent * floor_view.piece_scale
+								+ maxi(0, rows_used - 1) * floor_view.gap
+							)
+							<= floor_view.size.y + 0.01
+						),
+						"Piso de la tablilla %d" % target_value
+					)
+			level.basket.update_amount(level._session, level.content, false)
 		if i in [3, 4, 6, 7]:
 			check(level.basket.visible, "Canasta en la ronda %d" % i)
 			check(not level.target_label.visible, "Lectura sin adelantar la cifra")

@@ -46,7 +46,7 @@ func restore(state: Dictionary, content: CountingSet) -> void:
 	gardens.clear()
 	var saved: Variant = state.get("gardens", [])
 	if content.round_count == 8:
-		for i: int in maxi(0, mini(3, round_index / 2)):
+		for i: int in maxi(0, mini(3, round_index >> 1)):
 			var id: int = _int(saved[i], -1) if saved is Array and i < saved.size() else -1
 			if id not in [0, 1, 2] or id in gardens:
 				id = 0
