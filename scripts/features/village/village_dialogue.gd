@@ -12,7 +12,9 @@ static func task_key(task: VillageTask) -> String:
 	return task.item + "|" + task.quality
 
 
-static func personalize(task: VillageTask, animal: String, seed: int, context: String) -> void:
+static func personalize(
+	task: VillageTask, animal: String, variation_seed: int, context: String
+) -> void:
 	var key: String = task_key(task)
 	var bank: Dictionary = CATALOG.ANIMALS.get(animal, {}).get("tasks", {}).get(key, {})
 	task.requester = animal
@@ -22,7 +24,7 @@ static func personalize(task: VillageTask, animal: String, seed: int, context: S
 		requests.assign(bank.requests)
 		var thanks: Array[String] = []
 		thanks.assign(bank.thanks)
-		var identity: String = "%d:%s:%s:%s" % [seed, context, animal, key]
+		var identity: String = "%d:%s:%s:%s" % [variation_seed, context, animal, key]
 		task.request = requests[posmod(hash(identity + ":request"), requests.size())]
 		task.success = thanks[posmod(hash(identity + ":thanks"), thanks.size())]
 	else:
@@ -39,8 +41,8 @@ static func personalize(task: VillageTask, animal: String, seed: int, context: S
 		task.success = "¡Gracias, Kalin! Recibí mi encargo: %s." % description
 
 
-func restore(saved: Dictionary, seed: int) -> void:
-	seed_value = seed
+func restore(saved: Dictionary, variation_seed: int) -> void:
+	seed_value = variation_seed
 	greeting_visits.clear()
 	var stored: Variant = saved.get("greeting_visits", {})
 	if stored is not Dictionary:

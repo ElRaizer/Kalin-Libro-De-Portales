@@ -466,7 +466,7 @@ func _refresh_step() -> void:
 			button.set_meta("food_base_icon_width", button.get_theme_constant("icon_max_width"))
 		button.custom_minimum_size = (
 			Vector2(button.get_meta("food_base_size"))
-			* Vector2(1, 1 if needs_size else 130.0 / 94.0)
+			* Vector2(1, 1.0 if needs_size else 130.0 / 94.0)
 		)
 		button.add_theme_constant_override(
 			"icon_max_width",
@@ -589,7 +589,7 @@ func _celebrate_selection(slot: Control) -> void:
 			food_slot
 			if selected_food.is_empty()
 			else (
-				modifier_slot
+				modifier_slot as Control
 				if not _current_challenge().modifier.is_empty() and selected_modifier.is_empty()
 				else serve_button
 			)

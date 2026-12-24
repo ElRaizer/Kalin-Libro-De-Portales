@@ -34,15 +34,15 @@ func restore(saved: Dictionary, items: Array[String], qualities: Array[String]) 
 		task_mistakes[key] = _count(mistakes)
 		var draft: Variant = stored_drafts.get(key)
 		if draft is Dictionary:
-			var attempt: LearningAttempt = LearningAttempt.new()
-			attempt.restore(draft.get("attempt"))
+			var draft_attempt: LearningAttempt = LearningAttempt.new()
+			draft_attempt.restore(draft.get("attempt"))
 			drafts[key] = {
 				"item": _text(draft.get("item")),
 				"quality": _text(draft.get("quality")),
 				"cards": draft.get("cards") is bool and draft.cards,
 				"scaffold":
 				draft.get("scaffold", {}) if draft.get("scaffold") is Dictionary else {},
-				"attempt": attempt.snapshot()
+				"attempt": draft_attempt.snapshot()
 			}
 	var candidate: Variant = saved.get("carried")
 	if candidate is not Dictionary or candidate.get("item") is not String:

@@ -141,8 +141,8 @@ func _label(parent: Control, value: String, pixels: int, ink: Color = Color("194
 	parent.add_child(label)
 
 
-func _badge(frame: Control, texture: Texture2D) -> void:
+func _badge(frame: Control, badge_texture: Texture2D) -> void:
 	var icon: TextureRect = TextureRect.new()
-	icon.texture = texture
+	icon.texture = badge_texture
 	icon.position = Vector2(144, 6)
 	frame.add_child(icon)

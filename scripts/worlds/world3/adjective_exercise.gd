@@ -495,7 +495,9 @@ func _celebrate_selection(slot: Control) -> void:
 	):
 		_show_help()
 	else:
-		guide.watch_action(adjective_slot if selected_adjective.is_empty() else cast_button)
+		guide.watch_action(
+			adjective_slot as Control if selected_adjective.is_empty() else cast_button
+		)
 
 
 func _update_slots() -> void:
@@ -620,7 +622,7 @@ func _finish_level() -> void:
 	_checkpoint()
 
 
-func _on_magic_points_changed(value: int) -> void:
+func _on_magic_points_changed(_value: int) -> void:
 	magic_label.text = GameManager.recovered_pages_text()
 
 

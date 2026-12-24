@@ -478,7 +478,7 @@ func _show_help() -> void:
 		(free_practice or round_index != 0 or "objects" in GameManager.session.tutorials_seen)
 		and _help_stage < 2
 	):
-		guide.highlight(request_art if _help_stage == 0 else choices_grid)
+		guide.highlight(request_art as Control if _help_stage == 0 else choices_grid)
 		_help_stage += 1
 		feedback_lbl.text = "Busca la palabra del objeto."
 		return
@@ -521,7 +521,7 @@ func _on_level_complete() -> void:
 	_checkpoint()
 
 
-func _on_magic_points_changed(value: int) -> void:
+func _on_magic_points_changed(_value: int) -> void:
 	magic_lbl.text = GameManager.recovered_pages_text()
 
 

@@ -458,7 +458,7 @@ func _update_screen_layout() -> void:
 	_cancel_turn()
 	_compact = next_compact
 	_words_per_spread = 1 if _compact else 2
-	_spread_index = entry_index / _words_per_spread
+	_spread_index = floori(float(entry_index) / _words_per_spread)
 	$BG/Book/Pages.visible = not _compact
 	$BG/Book/Spine.visible = not _compact
 	$BG/Book/FoldShadow.visible = not _compact

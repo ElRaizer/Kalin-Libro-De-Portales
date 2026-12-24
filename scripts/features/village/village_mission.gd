@@ -92,11 +92,11 @@ func _ready() -> void:
 	)
 	if not _combination_tasks.is_empty():
 		for position_index: int in range(task_indices.size()):
-			var group: int = task_indices[position_index] / 2
+			var group: int = task_indices[position_index] >> 1
 			CombinationCatalog.apply_task(tasks[group * 2], _combination_tasks[position_index])
 			CombinationCatalog.apply_task(tasks[group * 2 + 1], _combination_tasks[position_index])
 	for position_index: int in range(task_indices.size()):
-		var group: int = task_indices[position_index] / 2
+		var group: int = task_indices[position_index] >> 1
 		VillageDialogue.personalize(
 			tasks[group * 2], _residents[position_index], _seed, variation_context()
 		)
@@ -221,7 +221,7 @@ func _distinct_tasks(saved: Dictionary) -> void:
 	var preferred: Array[int] = []
 	var locked: Array[int] = []
 	for index: int in range(task_indices.size()):
-		var group: int = task_indices[index] / 2
+		var group: int = task_indices[index] >> 1
 		options.append([tasks[group * 2], tasks[group * 2 + 1]])
 		preferred.append(task_indices[index] % 2)
 		if (
@@ -767,7 +767,7 @@ func _forge() -> void:
 	GameManager.checkpoint(self)
 
 
-func _deliver(index: int, spot: ExplorationSpot) -> void:
+func _deliver(index: int, _spot: ExplorationSpot) -> void:
 	var task: VillageTask = tasks[task_indices[index]]
 	if not _mission.accepts_delivery(index, task.item, task.quality):
 		carried.supported = true
@@ -823,7 +823,6 @@ func _restore_deliveries(new_delivery: int = -1) -> void:
 		var result: MeaningIllustration = (
 			$Delivered.get_node("Item%d" % index) as MeaningIllustration
 		)
-		var recipient: ExplorationSpot = $Spots.get_node("Recipient%d" % index)
 		result.visible = index in delivered
 		if result.visible:
 			var task: VillageTask = tasks[task_indices[index]]

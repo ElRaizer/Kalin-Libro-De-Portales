@@ -670,12 +670,12 @@ func show_project() -> void:
 	)
 	title.custom_minimum_size = Vector2(700, 70)
 	var session: GameSession = GameManager.session
-	var ready: bool = MagicEconomy.FIRST_PROJECT in session.economy.preparations
+	var prepared: bool = MagicEconomy.FIRST_PROJECT in session.economy.preparations
 	var message: Label = _label(_project_content, "", Vector2.ZERO, Vector2(700, 100))
 	message.custom_minimum_size = Vector2(700, 110)
 	message.text = (
 		"Queremos reunirnos en el patio. Practica Mesa y Fuerte; después podrás guardar sus diseños para tu jardín."
-		if not ready
+		if not prepared
 		else (
 			"Ya sabes crear con estas palabras. Guarda los diseños Mesa y Fuerte para construir en tu jardín. La preparación aportó 12 puntos. Saldo: %d."
 			% session.magic_points
@@ -856,7 +856,7 @@ func _refresh_garden() -> void:
 
 
 func _garden_object_at(point: Vector2) -> int:
-	var selected: GardenObject
+	var selected: GardenObject = null
 	for child: Node in _furniture.get_children():
 		if (
 			child is GardenObject

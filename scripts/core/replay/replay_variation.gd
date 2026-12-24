@@ -4,7 +4,7 @@ class_name ReplayVariation
 
 ## Azar acotado: una elección por intento, persistida por la escena.
 static func order(
-	count: int, seed_value: int, previous: Array = [], fixed_first: bool = false
+	count: int, seed_value: int, previous_choice: Array = [], fixed_first: bool = false
 ) -> Array[int]:
 	var result: Array[int] = []
 	for index: int in range(count):
@@ -17,20 +17,24 @@ static func order(
 		var swap: int = result[index]
 		result[index] = result[other]
 		result[other] = swap
-	if result == previous and count - first > 1:
+	if result == previous_choice and count - first > 1:
 		var swap: int = result[first]
 		result[first] = result[first + 1]
 		result[first + 1] = swap
 	return result
 
 
-static func pick(count: int, rng: RandomNumberGenerator, previous: int = -1) -> int:
+static func pick(count: int, rng: RandomNumberGenerator, previous_choice: int = -1) -> int:
 	if count <= 1:
 		return 0
 	var chosen: int = rng.randi_range(
-		0, count - 2 if previous >= 0 and previous < count else count - 1
+		0, count - 2 if previous_choice >= 0 and previous_choice < count else count - 1
 	)
-	return chosen + 1 if previous >= 0 and previous < count and chosen >= previous else chosen
+	return (
+		chosen + 1
+		if previous_choice >= 0 and previous_choice < count and chosen >= previous_choice
+		else chosen
+	)
 
 
 static func previous(state: Dictionary, key: String, fallback: Variant = null) -> Variant:

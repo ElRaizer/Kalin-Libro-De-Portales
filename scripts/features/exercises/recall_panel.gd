@@ -733,8 +733,8 @@ func _fill_locked_pieces() -> void:
 		var offset: int = 0
 		for slot_index: int in range(parts.size()):
 			var fixed: bool = true
-			for position: int in range(offset, offset + parts[slot_index].length()):
-				var token: int = correction.positions.find(position)
+			for character_index: int in range(offset, offset + parts[slot_index].length()):
+				var token: int = correction.positions.find(character_index)
 				if token < 0 or not correction.locked[token]:
 					fixed = false
 			if fixed and _slots[field_index][slot_index] < 0:

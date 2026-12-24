@@ -191,7 +191,7 @@ static func welcome(
 		var glow: Tween = target.create_tween()
 		glow.tween_property(target, "self_modulate", Color(1.6, 1.4, 1.05), 0.25)
 		glow.tween_property(target, "self_modulate", target.self_modulate, 0.6)
-		if not host.is_empty():
+		if activity in ["house", "kitchen"]:
 			var hop: Tween = target.create_tween()
 			hop.tween_property(target, "position:y", target.position.y - 12, 0.16)
 			hop.tween_property(target, "position:y", target.position.y, 0.2)

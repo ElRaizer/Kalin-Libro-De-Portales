@@ -89,11 +89,11 @@ func hint_path(index: int, max_steps: int = 0) -> Array[Vector2i]:
 	var empty: Array[Vector2i] = []
 	if index < 0 or index >= words.size() or index in connected:
 		return empty
-	var start: Vector2i = (
+	var origin_cell: Vector2i = (
 		words[index].start_cell if paths[index].is_empty() else paths[index].back()
 	)
-	var incoming: Vector2i = _incoming(index) if start in bridges else Vector2i.ZERO
-	var first: Vector4i = Vector4i(start.x, start.y, incoming.x, incoming.y)
+	var incoming: Vector2i = _incoming(index) if origin_cell in bridges else Vector2i.ZERO
+	var first: Vector4i = Vector4i(origin_cell.x, origin_cell.y, incoming.x, incoming.y)
 	var queue: Array[Vector4i] = [first]
 	var parents: Dictionary = {first: first}
 	var cursor: int = 0

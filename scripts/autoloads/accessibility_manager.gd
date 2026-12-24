@@ -52,8 +52,8 @@ func set_preference(key: String, enabled: bool) -> void:
 	if key == "smooth_60":
 		_apply_frame_mode()
 	var config: ConfigFile = ConfigFile.new()
-	for name: String in PREFERENCE_KEYS:
-		config.set_value("comfort", name, get(name))
+	for preference: String in PREFERENCE_KEYS:
+		config.set_value("comfort", preference, get(preference))
 	var error: Error = config.save(PREFERENCES_PATH)
 	if error != OK:
 		push_warning("No se pudieron guardar las preferencias de lectura (error %d)." % error)

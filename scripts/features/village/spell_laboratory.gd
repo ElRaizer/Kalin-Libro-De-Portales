@@ -230,21 +230,21 @@ func compare_result() -> void:
 
 
 func _refresh_result_actions() -> void:
-	var ready: bool = not _result_id.is_empty() and not _casting
-	_favorite.disabled = not ready
+	var has_result: bool = not _result_id.is_empty() and not _casting
+	_favorite.disabled = not has_result
 	_favorite.text = (
 		"Quitar favorito"
 		if _result_id in GameManager.session.laboratory_favorites
 		else "Guardar favorito"
 	)
 	if (
-		ready
+		has_result
 		and _result_id not in GameManager.session.laboratory_favorites
 		and GameManager.session.laboratory_favorites.size() >= profile.favorite_limit
 	):
 		_favorite.disabled = true
 		_favorite.text = "Favoritos llenos"
-	_compare.disabled = not ready and _comparison_id.is_empty()
+	_compare.disabled = not has_result and _comparison_id.is_empty()
 	_compare.text = "Dejar de comparar" if not _comparison_id.is_empty() else "Comparar con esta"
 	var reference: MeaningIllustration = _body.get_node("Stage/Reference")
 	var caption: Label = _body.get_node("Stage/ReferenceCaption")
@@ -255,10 +255,10 @@ func _refresh_result_actions() -> void:
 		reference.show_meaning(_comparison_id.get_slice("|", 0), _comparison_id.get_slice("|", 1))
 		caption.text = "Referencia: " + str(CombinationCatalog.targets()[_comparison_id])
 	_purchase.visible = not _purchase_id.is_empty()
-	_place.disabled = not ready
+	_place.disabled = not has_result
 	_place.text = "Colocar en mi jardín"
 	_availability.text = "El ensayo es gratuito. Guardar favoritos no compra diseños."
-	if ready:
+	if has_result:
 		_refresh_availability()
 	_refresh_focus_chain()
 

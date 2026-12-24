@@ -154,9 +154,9 @@ func _refresh_catalog() -> void:
 	var titles: Dictionary = CombinationCatalog.targets()
 	var entries: Array[CatalogEntry] = []
 	if _mode == Inventory.CREATE:
-		for ready: bool in [true, false]:
+		for can_create: bool in [true, false]:
 			for key: String in titles:
-				if (_status(key) == "+ Crear") == ready:
+				if (_status(key) == "+ Crear") == can_create:
 					entries.append(CatalogEntry.new(key))
 	else:
 		for object: Dictionary in session.garden.objects:

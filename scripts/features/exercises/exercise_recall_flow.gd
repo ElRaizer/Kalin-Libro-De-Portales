@@ -31,7 +31,7 @@ static func prepare(
 ) -> void:
 	var mode_value: RecallPanel.Mode = RecallPanel.Mode.WRITE
 	if saved.get("mode") is int or saved.get("mode") is float:
-		mode_value = clampi(int(saved.mode), 0, 2)
+		mode_value = clampi(int(saved.mode), 0, 2) as RecallPanel.Mode
 	panel.configure(labels, words, mode_value)
 	if mode_value != RecallPanel.Mode.WRITE:
 		attempt.supported = true

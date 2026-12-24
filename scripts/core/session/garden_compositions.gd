@@ -65,15 +65,15 @@ static func apply(
 ) -> Dictionary:
 	var candidate: Dictionary = garden.duplicate(true)
 	var ids: Array[int] = []
-	for reference: Dictionary in composition.objects:
-		var id: int = int(reference.id)
+	for object_ref: Dictionary in composition.objects:
+		var id: int = int(object_ref.id)
 		var current: Dictionary = GardenLayout.object_by_id(candidate, id)
-		if current.is_empty() or current.key != reference.key:
+		if current.is_empty() or current.key != object_ref.key:
 			return {
 				"error":
 				(
 					"Falta la copia #%d: %s. Conservamos tu jardín."
-					% [id, CombinationCatalog.targets()[reference.key]]
+					% [id, CombinationCatalog.targets()[object_ref.key]]
 				)
 			}
 		ids.append(id)
@@ -85,8 +85,8 @@ static func apply(
 			}
 		if object.district == district and int(object.id) not in ids:
 			object.stored = true
-	for reference: Dictionary in composition.objects:
-		GardenLayout.object_by_id(candidate, int(reference.id)).merge(reference, true)
+	for object_ref: Dictionary in composition.objects:
+		GardenLayout.object_by_id(candidate, int(object_ref.id)).merge(object_ref, true)
 	if not GardenLayout.valid_state(candidate, spaces, expanded):
 		return {"error": "El acomodo no cabe con los apoyos actuales. Conservamos tu jardín."}
 	return {"garden": candidate}

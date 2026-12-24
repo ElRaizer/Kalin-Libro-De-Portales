@@ -486,11 +486,11 @@ func _update_cues(delta: float, id: String, still: bool) -> void:
 			if key_tip.position.y < 4:
 				key_tip.position = hero.position + Vector2(34, -105)
 			key_tip.show()
-	var ready: bool = food != "" and food != "ja'" and not plated and cooked == needs_prep
-	cue.visible = ready
-	pulse = pulse + delta if ready else 0.0
-	var ease: float = 0.5 - 0.5 * cos(TAU * pulse / 1.6)
+	var can_plate: bool = food != "" and food != "ja'" and not plated and cooked == needs_prep
+	cue.visible = can_plate
+	pulse = pulse + delta if can_plate else 0.0
+	var pulse_weight: float = 0.5 - 0.5 * cos(TAU * pulse / 1.6)
 	if AccessibilityManager.reduced_motion:
-		ease = 0
-	dish_icon.scale = Vector2.ONE * (1.0 + ease * 0.18)
-	cue.position.y = 161 - 9 * ease
+		pulse_weight = 0
+	dish_icon.scale = Vector2.ONE * (1.0 + pulse_weight * 0.18)
+	cue.position.y = 161 - 9 * pulse_weight

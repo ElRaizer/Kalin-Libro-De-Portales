@@ -35,5 +35,5 @@ func set_title(value: String) -> void:
 		accessibility_name = value
 
 
-func set_magic_points(value: int) -> void:
+func set_magic_points(_value: int) -> void:
 	magic_label.text = GameManager.recovered_pages_text()

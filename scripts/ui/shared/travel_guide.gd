@@ -186,7 +186,7 @@ func _draw_walk(id: String, t: float) -> void:
 	_panel(Rect2(162, 351, 422, 110), Color("#87bc82"), 23)
 	_panel(Rect2(163, 383, 420, 47), Color("#f8d597"), 22)
 	var moving: bool = id in ["walk", "leave"]
-	var x: float = lerpf(232, 455, t) if moving else 298
+	var x: float = lerpf(232, 455, t) if moving else 298.0
 	if moving:
 		draw_line(Vector2(228, 406), Vector2(524, 406), INK, 5, true)
 		draw_polyline(

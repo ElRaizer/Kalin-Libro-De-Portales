@@ -366,8 +366,8 @@ func get_word_node(word_index: int) -> Control:
 ## Oculta solamente la apariencia de los obstáculos. Las celdas continúan
 ## bloqueadas, por lo que puede usarse como un reto de memoria sin cambiar la
 ## solución del tablero mientras el jugador está trazando un camino.
-func set_obstacle_clues_visible(visible: bool) -> void:
-	_get_obstacle_hints().set_visible(visible)
+func set_obstacle_clues_visible(show_clues: bool) -> void:
+	_get_obstacle_hints().set_visible(show_clues)
 
 
 ## Oculta todas las pistas de obstáculos con una transición conjunta. El

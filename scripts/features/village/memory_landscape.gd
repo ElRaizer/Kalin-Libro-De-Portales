@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 		return
 	if AccessibilityManager.reduced_motion and time == 0:
 		return
-	time = 0 if AccessibilityManager.reduced_motion else time + delta
+	time = 0.0 if AccessibilityManager.reduced_motion else time + delta
 	_pose()
 	queue_redraw()
 

@@ -1,6 +1,8 @@
 extends CanvasLayer
 class_name VillagePanel
 
+# Los paneles derivados emiten esta señal al modificar la partida.
+@warning_ignore("unused_signal")
 signal changed
 signal layout_changed
 
