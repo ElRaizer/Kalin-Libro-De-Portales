@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Arte/aldea/buildings/market.svg" id="Market"]
+
+[sub_resource type="RectangleShape2D" id="Building"]
+size = Vector2(268, 91)
+
+[node name="Market" type="StaticBody2D"]
+
+
+[node name="Art" type="Sprite2D" parent="."]
+position = Vector2(0, -134)
+texture = ExtResource("Market")
+scale = Vector2(0.82, 0.82)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, -45)
+shape = SubResource("Building")
+
+[node name="Approach" type="Marker2D" parent="."]
+position = Vector2(0, 80)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="384" viewBox="0 0 400 384">
+<defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#b15a38"/><stop offset="1" stop-color="#ffda85"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e69947"/><stop offset="1" stop-color="#9a4829"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="350" rx="194" ry="27" fill="#345833" opacity=".29"/>
+<g stroke="#673924" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="40" y="323" width="320" height="29" rx="11" fill="#c7834b"/>
+<rect x="52" y="122" width="296" height="205" rx="18" fill="url(#wall)"/>
+<rect x="75" y="147" width="250" height="156" rx="18" fill="#49313a"/>
+<path d="M81 219H319" stroke="#ca7b3c" stroke-width="12"/>
+<path d="M83 66h26L60 154q-20 36 -40 0Z" fill="#17746e"/>
+<path d="M109 66h26L100 154q-20 36 -40 0Z" fill="#49b69e"/>
+<path d="M135 66h26L140 154q-20 36 -40 0Z" fill="#17746e"/>
+<path d="M161 66h26L180 154q-20 36 -40 0Z" fill="#49b69e"/>
+<path d="M187 66h26L220 154q-20 36 -40 0Z" fill="#17746e"/>
+<path d="M213 66h26L260 154q-20 36 -40 0Z" fill="#49b69e"/>
+<path d="M239 66h26L300 154q-20 36 -40 0Z" fill="#17746e"/>
+<path d="M265 66h26L340 154q-20 36 -40 0Z" fill="#49b69e"/>
+<path d="M291 66h26L380 154q-20 36 -40 0Z" fill="#17746e"/>
+<rect x="78" y="53" width="244" height="18" rx="8" fill="#f2b951"/>
+<rect x="45" y="172" width="20" height="152" rx="7" fill="url(#wood)"/><path d="M44 195h22m-22 10h22" stroke="#ffce61"/><rect x="335" y="172" width="20" height="152" rx="7" fill="url(#wood)"/><path d="M334 195h22m-22 10h22" stroke="#ffce61"/><circle cx="200" cy="85" r="52" fill="#ffcc5b"/><circle cx="200" cy="85" r="43" fill="#194e53" stroke="#fff0a3" stroke-width="4"/><path d="M200 46Q205 81 232 85Q205 88 200 124Q194 88 168 85Q194 81 200 46" fill="#fff4aa" stroke="#ffcc50"/><path d="M88 177h12v11q21 23-6 23t-6-23Z" fill="#5eddd6" stroke-width="4"/><path d="M88 177h12" stroke="#ffce74"/><circle cx="89" cy="198" r="3" stroke="none" fill="white"/><path d="M123 177h12v11q21 23-6 23t-6-23Z" fill="#cf88e2" stroke-width="4"/><path d="M123 177h12" stroke="#ffce74"/><circle cx="124" cy="198" r="3" stroke="none" fill="white"/><path d="M158 177h12v11q21 23-6 23t-6-23Z" fill="#ffc242" stroke-width="4"/><path d="M158 177h12" stroke="#ffce74"/><circle cx="159" cy="198" r="3" stroke="none" fill="white"/><path d="M193 177h12v11q21 23-6 23t-6-23Z" fill="#5eddd6" stroke-width="4"/><path d="M193 177h12" stroke="#ffce74"/><circle cx="194" cy="198" r="3" stroke="none" fill="white"/><path d="M228 177h12v11q21 23-6 23t-6-23Z" fill="#cf88e2" stroke-width="4"/><path d="M228 177h12" stroke="#ffce74"/><circle cx="229" cy="198" r="3" stroke="none" fill="white"/><path d="M263 177h12v11q21 23-6 23t-6-23Z" fill="#ffc242" stroke-width="4"/><path d="M263 177h12" stroke="#ffce74"/><circle cx="264" cy="198" r="3" stroke="none" fill="white"/><path d="M298 177h12v11q21 23-6 23t-6-23Z" fill="#5eddd6" stroke-width="4"/><path d="M298 177h12" stroke="#ffce74"/><circle cx="299" cy="198" r="3" stroke="none" fill="white"/><rect x="45" y="262" width="310" height="72" rx="9" fill="url(#wood)"/><rect x="34" y="255" width="332" height="17" rx="8" fill="#ffcd72"/><path d="M80 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M120 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M160 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M200 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M240 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M280 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M320 284l14 17-14 17-14-17Z" fill="#17746e" stroke="#ffd578" stroke-width="3"/><path d="M114 236q48-25 86 0q38-25 86 0l-10 31q-50-12-76 2q-30-14-76-2Z" fill="#fff1ba"/><path d="M200 237v27M140 241h33m-31 10h24m59-10h35m-30 10h23" stroke="#b58045" stroke-width="3"/><path d="M24 308q-39-56 0-70q39 14 0 70M24 304q-33-10-20-33q20 2 20 33" fill="#51ad66" stroke="#307657" stroke-width="3"/><path d="M3 303h42l-6 36h-30Z" fill="#cc6442"/><path d="M8 315h32" stroke="#ffcf64"/><path d="M376 308q-39-56 0-70q39 14 0 70M376 304q-33-10-20-33q20 2 20 33" fill="#51ad66" stroke="#307657" stroke-width="3"/><path d="M355 303h42l-6 36h-30Z" fill="#cc6442"/><path d="M360 315h32" stroke="#ffcf64"/></g></svg>
