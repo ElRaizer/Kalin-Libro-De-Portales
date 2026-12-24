@@ -6,7 +6,11 @@
 size = Vector2(340, 102)
 
 [node name="Porch" type="StaticBody2D"]
-metadata/greeting = "¡Seguí una mariposa! ¿Me ayudas a volver a casa?"
+metadata/conversation = PackedStringArray("¡Kalin! ¿Me guardas un secreto?", "A veces finjo que duermo para que las mariposas se me paren en la nariz.", "¡Pero en cuanto me hacen cosquillas se acaba la siesta!")
+metadata/night_chat = PackedStringArray("¡Shhh! Escucha el pasto.", "Creí que alguien venía de puntitas… ¡y era mi cola!")
+metadata/dawn_chat = PackedStringArray("¡Ya revisé todo el porche!", "Encontré cuatro huellas frescas. Un momento… ¡son mías!")
+metadata/sunset_chat = PackedStringArray("Las sombras se estiran cuando baja el sol.", "¡La de mi cola ya llega al camino!")
+metadata/thanks_chat = PackedStringArray("¡Una merienda! Dejé libre el mejor sitio de la mesa para ti.")
 
 [node name="Art" type="Sprite2D" parent="."]
 position = Vector2(0, -182.0)

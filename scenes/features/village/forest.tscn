@@ -43,6 +43,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/features/village/terrain/rest.tscn" id="rest"]
 
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/workshop.tscn" id="Workshop"]
+
 [node name="Forest" type="Node2D"]
 y_sort_enabled = true
 
@@ -1052,3 +1054,17 @@ position = Vector2(-2980, 410)
 
 [node name="Lantern9" parent="." instance=ExtResource("detail_lantern")]
 position = Vector2(-2490, 1390)
+
+[node name="Workshop" parent="." instance=ExtResource("Workshop")]
+metadata/activity = "Taller de hechizos"
+position = Vector2(-2460, 368)
+
+[node name="WorkshopLight" parent="." instance=ExtResource("detail_lantern")]
+position = Vector2(-2632, 403)
+
+[node name="WorkshopPath" type="Line2D" parent="Ground"]
+points = PackedVector2Array(-2460, 350, -2460, 480)
+width = 102.0
+joint_mode = 2
+antialiased = true
+default_color = Color(0.97, 0.862, 0.63, 1)

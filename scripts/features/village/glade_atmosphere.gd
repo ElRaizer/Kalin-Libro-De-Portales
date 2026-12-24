@@ -21,6 +21,7 @@ var ripples: ShaderMaterial = ShaderMaterial.new()
 var world: Node2D
 var actors: Node2D
 var signs: Array[Label] = []
+var accents: Array[Node2D] = []
 @onready var lights: Node2D = Node2D.new()
 var sources: Array[AudioStreamPlayer2D] = []
 var gains: Array[float] = []
@@ -39,6 +40,13 @@ func setup(terrain: Node2D) -> void:
 		var label: Label = destination.get_node_or_null("Name") as Label
 		if label:
 			signs.append(label)
+	for place: String in ["Kitchen", "Workshop"]:
+		var accent: Node2D = Node2D.new()
+		var region: Node2D = world.south if place == "Kitchen" else world.forest
+		region.get_node(place).add_child(accent)
+		accent.position = Vector2(-43, -80) if place == "Kitchen" else Vector2(0, -86)
+		accent.draw.connect(_draw_accent.bind(accent, place == "Kitchen"))
+		accents.append(accent)
 	foliage.shader = WIND
 	ripples.shader = WIND
 	ripples.set_shader_parameter("current", true)
@@ -146,6 +154,28 @@ func _sound(point: Vector2, delta: float) -> void:
 		AudioManager.play_ambience(bed, 1.4)
 
 
+func _draw_accent(art: Node2D, steam: bool) -> void:
+	if reduced:
+		return
+	for i: int in 3:
+		var t: float = fposmod(seconds * 0.42 + i / 3.0, 1.0)
+		var center: Vector2 = Vector2((i - 1) * 16 + sin(t * TAU) * 4, -42 * t)
+		var fade: float = sin(PI * t)
+		if steam:
+			var points: PackedVector2Array = []
+			for step: int in 9:
+				points.append(center + Vector2(3 * sin(step * 0.6 + t * TAU), -step * 2))
+			art.draw_polyline(points, Color(1, 0.96, 0.8, fade * 0.65), 3.0, true)
+		else:
+			var radius: float = 6 * fade
+			var ink: Color = Color(1, 0.93, 0.54, fade)
+			art.draw_circle(center, radius * 1.7, Color(1, 0.78, 0.1, 0.22 * fade))
+			art.draw_line(center - Vector2.UP * radius, center + Vector2.UP * radius, ink, 2, true)
+			art.draw_line(
+				center - Vector2.RIGHT * radius, center + Vector2.RIGHT * radius, ink, 2, true
+			)
+
+
 func advance(delta: float, point: Vector2, paused: bool, low_motion: bool) -> void:
 	var outside: bool = not practice and not world.indoors
 	outdoors = move_toward(outdoors, 1.0 if outside else 0.0, delta * 1.5)
@@ -160,8 +190,10 @@ func advance(delta: float, point: Vector2, paused: bool, low_motion: bool) -> vo
 		return
 	if low_motion != reduced:
 		reduced = low_motion
-		for material: ShaderMaterial in [foliage, ripples]:
-			material.set_shader_parameter("strength", 0.0 if reduced else 1.0)
+		for accent: Node2D in accents:
+			accent.queue_redraw()
+		for effect_material: ShaderMaterial in [foliage, ripples]:
+			effect_material.set_shader_parameter("strength", 0.0 if reduced else 1.0)
 	if not paused:
 		if automatic:
 			phase = fposmod(phase + delta * 4.0 / cycle_seconds, 4)
@@ -172,8 +204,11 @@ func advance(delta: float, point: Vector2, paused: bool, low_motion: bool) -> vo
 			phase = fposmod(phase + clampf(difference, -delta, delta), 4)
 		if not reduced and outside:
 			seconds += delta
-			for material: ShaderMaterial in [foliage, ripples]:
-				material.set_shader_parameter("seconds", seconds)
+			for accent: Node2D in accents:
+				if actors.to_local(accent.global_position).distance_squared_to(point) < 1200000:
+					accent.queue_redraw()
+			for effect_material: ShaderMaterial in [foliage, ripples]:
+				effect_material.set_shader_parameter("seconds", seconds)
 	var start: int = floori(phase) % 4
 	var mix_value: float = smoothstep(0.0, 1.0, phase - floorf(phase))
 	var tint: Color = COLORS[start].lerp(COLORS[(start + 1) % 4], mix_value)

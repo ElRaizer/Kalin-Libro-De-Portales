@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Tuul" type="StaticBody2D"]
-metadata/greeting = "Traigo hojas del huerto. ¿Me guías entre las rocas?"
+metadata/conversation = PackedStringArray("Quise guardar una hoja enorme para el camino.", "Se levantó el viento y casi salgo volando.", "¡Ahora la uso de sombrilla en el huerto!")
+metadata/night_chat = PackedStringArray("De día mi hoja me da sombra.", "De noche la doblo por la mitad… ¡y tengo una cobija!")
+metadata/dawn_chat = PackedStringArray("Hoy salté entre los surcos sin pisar un solo brote.", "Bueno… una hoja me hizo cosquillas.")
+metadata/sunset_chat = PackedStringArray("A esta hora mis orejas hacen dos caminos de sombra.", "¡Justo del ancho de los surcos del huerto!")
+metadata/thanks_chat = PackedStringArray("¡Terminaste la cosecha! Guardé la calabaza más redonda para compartir.")
+metadata/heard_from = "Keej"
+metadata/reply = PackedStringArray("¿El brote de Kéej ya se durmió?", "Mañana le llevaré una hoja chiquita para que tenga su propia cobija.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

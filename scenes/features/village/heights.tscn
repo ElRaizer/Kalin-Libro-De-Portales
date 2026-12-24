@@ -44,6 +44,8 @@
 [ext_resource type="PackedScene" path="res://scenes/features/village/terrain/rest.tscn" id="rest"]
 
 [ext_resource type="Texture2D" path="res://Arte/aldea/terrain/stepping.svg" id="step"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/sanctuary.tscn" id="Sanctuary"]
+
 [node name="Heights" type="Node2D"]
 y_sort_enabled = true
 
@@ -723,3 +725,13 @@ position = Vector2(-921, -954)
 
 [node name="Lantern7" parent="." instance=ExtResource("detail_lantern")]
 position = Vector2(1030, -788)
+
+[node name="Sanctuary" parent="." instance=ExtResource("Sanctuary")]
+position = Vector2(635, -930)
+
+[node name="SanctuaryPath" type="Line2D" parent="Ground"]
+points = PackedVector2Array(635, -950, 635, -790)
+width = 102.0
+joint_mode = 2
+antialiased = true
+default_color = Color(0.97, 0.862, 0.63, 1)

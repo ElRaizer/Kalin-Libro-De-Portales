@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Keej" type="StaticBody2D"]
-metadata/greeting = "¡Mira el brote nuevo! ¿Nos guías sin pisar los árboles?"
+metadata/conversation = PackedStringArray("¿Ves ese brote? Ayer apenas asomaba.", "Cada mañana lo comparo con la punta de mi nariz.", "¡Un día me va a dar sombra!")
+metadata/night_chat = PackedStringArray("¿Recuerdas mi brote?", "Al anochecer junta las hojitas como dos manos. Creo que ya se durmió.")
+metadata/dawn_chat = PackedStringArray("Mira la punta de esta hoja.", "Tiene una gota de rocío con todo el jardín adentro.")
+metadata/sunset_chat = PackedStringArray("A esta hora las hojas ya están fresquitas.", "Si agachas la cabeza, se huele la tierra mojada.")
+metadata/thanks_chat = PackedStringArray("¡Mira las flores que salieron con tu riego! Voy a guardar sus semillas.")
+metadata/heard_from = "Tuul"
+metadata/reply = PackedStringArray("¡Qué buena idea tuvo con su cobija de hojas!", "Voy a dejar unas cuantas al pie del brote para proteger sus raíces.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

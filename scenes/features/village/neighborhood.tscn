@@ -58,6 +58,8 @@
 [ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_07.tscn" id="limestone_07"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/flora/limestone_08.tscn" id="limestone_08"]
 
+
+
 [node name="Neighborhood" type="Node2D"]
 y_sort_enabled = true
 
@@ -98,10 +100,12 @@ antialiased = true
 default_color = Color(0.97, 0.862, 0.63, 1)
 
 [node name="Balcony" parent="." instance=ExtResource("MiisHouse")]
+metadata/activity = "Casa maya de Miis"
 position = Vector2(-360, 1470)
 scale = Vector2(1, 1)
 
 [node name="Kitchen" parent="." instance=ExtResource("KaaxHouse")]
+metadata/activity = "Cocina de Kaax"
 position = Vector2(350, 1470)
 scale = Vector2(1, 1)
 
@@ -110,7 +114,11 @@ position = Vector2(0, 1550)
 scale = Vector2(1, 1)
 
 [node name="Miis" type="Node2D" parent="."]
-metadata/greeting = "¡Extraño mi hamaca! ¿Me ayudas a encontrar mi casa?"
+metadata/conversation = PackedStringArray("Hoy probé la hamaca nueva del balcón.", "Me acomodé solo un ratito… y cuando abrí los ojos ya habían cambiado las sombras.", "Si vas a la casa maya, déjame un rinconcito junto a la ventana.")
+metadata/night_chat = PackedStringArray("Esta noche no necesito una lámpara.", "Desde la hamaca veo la luna entre las hojas.")
+metadata/dawn_chat = PackedStringArray("El primer rayito de sol siempre llega a mi hamaca.", "Yo llego un poquito antes.")
+metadata/sunset_chat = PackedStringArray("El sol ya se fue de mi cojín.", "¿Me ayudas a encontrar el último pedacito de sol del balcón?")
+metadata/thanks_chat = PackedStringArray("Acomodaste la hamaca justo donde corre la brisa. ¡Ronroneo de puro gusto!")
 position = Vector2(-457, 1495)
 
 
@@ -133,7 +141,11 @@ text = "Miis"
 horizontal_alignment = 1
 
 [node name="Kaax" type="Node2D" parent="."]
-metadata/greeting = "¡Ya está caliente el comal! ¿Nos guías de vuelta?"
+metadata/conversation = PackedStringArray("¿Te llega el olor del comal?", "Cuando era pequeño creía que las tortillas se inflaban de puro orgullo.", "¡Todavía les aplaudo cuando se inflan!")
+metadata/night_chat = PackedStringArray("El comal aún está tibio.", "Guardé la última tortilla para compartirla contigo.")
+metadata/dawn_chat = PackedStringArray("¡Buenos días! Hoy me ganó el sol.", "Canté tan bajito que solo desperté al comal.")
+metadata/sunset_chat = PackedStringArray("Guardé dos tortillas para el camino.", "¿Cómo que solo queda una? ¡Ay, mi pico!")
+metadata/thanks_chat = PackedStringArray("El maíz quedó doradito. ¡Hasta el último granito se tostó parejo!")
 position = Vector2(446, 1495)
 
 
@@ -653,16 +665,16 @@ scale = Vector2(1, 1)
 
 
 [node name="Laundry0" parent="." instance=ExtResource("detail_laundry")]
-position = Vector2(-1300, 1380)
+position = Vector2(-1490, 1430)
 
 [node name="Pots1" parent="." instance=ExtResource("detail_pots")]
-position = Vector2(-1100, 1402)
+position = Vector2(-1050, 1465)
 
 [node name="Hammock2" parent="." instance=ExtResource("detail_hammock")]
-position = Vector2(1140, 1394)
+position = Vector2(1040, 1410)
 
 [node name="Pots3" parent="." instance=ExtResource("detail_pots")]
-position = Vector2(1380, 1410)
+position = Vector2(1480, 1475)
 
 [node name="Lantern4" parent="." instance=ExtResource("detail_lantern")]
 position = Vector2(-539, 1472)

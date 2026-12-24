@@ -41,7 +41,24 @@ var plots: Array[Rect2] = []
 var last_occlusion: Vector2 = Vector2.INF
 var scenery: Array[StaticBody2D] = []
 const GladeMap = preload("res://scripts/features/village/glade_map.gd")
-const DISCOVERY: int = 23
+const STATION: int = 27
+const DISCOVERY: int = 31
+const NeighborRoom = preload("res://scripts/features/village/neighbor_room.gd")
+const HOME_ROUTE: int = 100
+const FOLLOW_GUEST: int = 96
+const SocialWalk = preload("res://scripts/features/village/social_walk.gd")
+var outings: Array[SocialWalk] = [
+	SocialWalk.new(0), SocialWalk.new(1), SocialWalk.new(2), SocialWalk.new(3)
+]
+const ActivityRoom = preload("res://scripts/features/village/activity_room.gd")
+const CHAT_KEYS: Array[StringName] = [&"conversation", &"sunset_chat", &"night_chat", &"dawn_chat"]
+var finished_homes: Array[int] = []
+var pending_thanks: Array[int] = []
+var night_visits: Array[StringName] = []
+var reading: Tween
+var dissolve: CanvasLayer
+var venue: ActivityRoom
+var entrance: int = -1
 const CLUES: Array[String] = [
 	"Bosque · tronco", "Monte · piedra tallada", "Orilla · canoa", "Barrio · tendedero"
 ]
@@ -56,14 +73,18 @@ var finds: Array[Vector2] = []
 var collected: Array[Vector2] = []
 var targets: Array[Node2D] = []
 var sparks: Array[Polygon2D] = []
-const REST: int = 22
+const REST: int = 26
 var seats: Array[StaticBody2D] = []
 var seat: StaticBody2D
 var resting: bool = false
-const SIGN: int = 18
-const EXIT_ROOM: int = 19
-const COUNTER: int = 21
-const DECORATE_HOME: int = 20
+const MAYA_HOME: int = 18
+const COMAL: int = 19
+const ATELIER: int = 20
+const MARKET: int = 21
+const SIGN: int = 22
+const EXIT_ROOM: int = 23
+const COUNTER: int = 25
+const DECORATE_HOME: int = 24
 @onready var camera: Camera2D = $World/Camera
 @onready var ui: Control = $Hud/Interface
 var original_aspect: Window.ContentScaleAspect
@@ -85,6 +106,7 @@ var area: int = -1
 var brush: int = 0
 var panel: PanelContainer
 var status: Button
+var home_button: Button
 var prompt: Button
 const WORKSHOP: PackedScene = preload("res://scenes/worlds/world3/level3_hechizos_adjetivos.tscn")
 var previous_noun: String = ""
@@ -93,7 +115,6 @@ var previous_targets: Array[int] = []
 const KITCHEN: PackedScene = preload("res://scenes/worlds/world4/level4_yo_quiero.tscn")
 var previous_food: String = ""
 const HOUSE: PackedScene = preload("res://scenes/worlds/world2/level2_construyendo_palabras.tscn")
-const HOUSE_CONTENT: ExerciseSet = preload("res://data/exercises/world2.tres")
 var practice: Node2D
 var house_order: Array[int] = []
 var elapsed: float = 0
@@ -132,6 +153,8 @@ func _ready() -> void:
 	diagnostics.hide()
 	ui.add_child(diagnostics)
 	atmosphere.setup(world)
+	home_button = _button(ui, "F  ·  Entrar", _visit_nearby_home)
+	home_button.hide()
 	prompt = _button(ui, "", _interact)
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	notice = _button(ui, "", _retry)
@@ -154,7 +177,52 @@ func _button(parent: Control, title: String, action: Callable) -> Button:
 	return b
 
 
-func _build(inside: bool, shop: bool = false) -> void:
+# Conserva el último cuadro solo mientras se descubre el nuevo espacio.
+func _blend_view() -> void:
+	if is_instance_valid(dissolve):
+		dissolve.queue_free()
+	if AccessibilityManager.reduced_motion or DisplayServer.get_name() == "headless":
+		return
+	var frame: Image = get_viewport().get_texture().get_image()
+	if frame == null or frame.is_empty():
+		return
+	dissolve = CanvasLayer.new()
+	dissolve.layer = 100
+	add_child(dissolve)
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color("142e39")
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dissolve.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cover: TextureRect = TextureRect.new()
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cover.texture = ImageTexture.create_from_image(frame)
+	dissolve.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade: Tween = dissolve.create_tween()
+	fade.tween_property(cover, "modulate:a", 0.0, 0.14).set_trans(Tween.TRANS_SINE)
+	fade.tween_property(shade, "modulate:a", 0.0, 0.21).set_trans(Tween.TRANS_SINE)
+	fade.tween_callback(dissolve.queue_free)
+
+
+func _build(inside: bool, shop: bool = false, door: int = -1) -> void:
+	if venue != null:
+		world.room.remove_child(venue)
+		venue.queue_free()
+		venue = null
+	entrance = door
+	if door in world.residents:
+		var home: NeighborRoom = NeighborRoom.new()
+		venue = home
+		world.room.add_child(home)
+		home.furnish(door, _resident_name(door), world.residents[door].texture)
+		if door in finished_homes:
+			home.restore_result()
+	elif door >= 0:
+		venue = ActivityRoom.new()
+		world.room.add_child(venue)
+		venue.setup(4 if door == 1 else door - MAYA_HOME, PATH_NAMES)
 	for child: Node in actors.get_children():
 		if child in world.regions or child in [world.room, world.store]:
 			continue
@@ -182,7 +250,7 @@ func _build(inside: bool, shop: bool = false) -> void:
 	camera.position = _camera_target()
 	pending = -1
 	for a: int in 3:
-		if not world.shopping and inside == (a == 1):
+		if venue == null and not world.shopping and inside == (a == 1):
 			for point: Vector2 in furniture[a]:
 				_place_sprite(a, point)
 
@@ -216,9 +284,12 @@ func _refresh_paths(inside: bool) -> void:
 				)
 				obstacles.append(transform_to_world * foot.shape.get_rect())
 	var pieces: Array[Dictionary] = []
-	if not world.shopping:
+	if not world.shopping and venue == null:
 		pieces = furniture
-	routes.build(world.bounds(), pieces, inside, obstacles, world.pond_bounds())
+	var limits: Rect2 = world.bounds()
+	if venue != null:
+		limits = limits.intersection(Rect2(380, 390, 840, 340))
+	routes.build(limits, pieces, inside, obstacles, world.pond_bounds())
 	if not inside:
 		routes.mark_trails(world.regions, actors)
 		_prepare_finds()
@@ -281,12 +352,26 @@ func _approach_seat(item: StaticBody2D) -> void:
 		seat = item
 
 
+func _away(id: int) -> bool:
+	for trip: SocialWalk in outings:
+		if trip.guest == id and id >= 0:
+			return true
+	return false
+
+
+func _following(id: int) -> bool:
+	return id >= FOLLOW_GUEST and id < FOLLOW_GUEST + outings.size()
+
+
 func _near() -> int:
 	if resting:
 		return REST
 	if world.indoors:
 		if hero.position.distance_to(world.exit_point()) < 55:
 			return EXIT_ROOM
+		if venue != null:
+			var station: int = venue.station_at(hero.position, false)
+			return STATION + station if station >= 0 else -1
 		if world.shopping:
 			return COUNTER if absf(hero.position.y - world.counter_point().y) < 94 else -1
 		return DECORATE_HOME
@@ -300,6 +385,10 @@ func _near() -> int:
 			return REST
 	var best: int = -1
 	var distance: float = 115
+	for trip: SocialWalk in outings:
+		if trip.guest >= 0 and hero.position.distance_to(trip.feet) < minf(104, distance):
+			best = FOLLOW_GUEST + trip.circuit
+			distance = hero.position.distance_to(trip.feet)
 	for i: int in places.size():
 		var d: float = places[i].distance_to(hero.position)
 		if d < distance:
@@ -324,6 +413,8 @@ func _process(delta: float) -> void:
 	atmosphere.advance(
 		delta, hero.position, panel != null or area >= 0, AccessibilityManager.reduced_motion
 	)
+	if venue != null:
+		venue.set_period(atmosphere.period())
 	var light: Color = actors.modulate
 	hero.modulate = Color.WHITE.lerp(Color(1.0 / light.r, 1.0 / light.g, 1.0 / light.b), 0.64)
 	if diagnostics.visible:
@@ -356,12 +447,27 @@ func _process(delta: float) -> void:
 	)
 	if panel != null or area >= 0:
 		prompt.hide()
+		home_button.hide()
 		return
 	if not AccessibilityManager.reduced_motion:
 		elapsed += delta
 
-	world.animate_cat(elapsed)
-	places[4] = world.approach(4)
+	if atmosphere.period() != 2:
+		night_visits.clear()
+	if not world.indoors:
+		for trip: SocialWalk in outings:
+			if pending != FOLLOW_GUEST + trip.circuit and (trip.guest >= 0 or not routes.walking()):
+				trip.advance(
+					world,
+					routes,
+					delta,
+					atmosphere.period(),
+					hero.position,
+					AccessibilityManager.reduced_motion
+				)
+		world.animate_neighbors(
+			delta, hero.position, atmosphere.period(), AccessibilityManager.reduced_motion
+		)
 	var dir: Vector2 = _direction()
 	if dir == held_at_click:
 		dir = Vector2.ZERO
@@ -377,6 +483,17 @@ func _process(delta: float) -> void:
 	)
 	prompt.reset_size()
 	prompt.position = Vector2((ui.size.x - prompt.size.x) / 2, ui.size.y - 74)
+	home_button.visible = near in world.residents and not _away(near)
+	if home_button.visible:
+		home_button.reset_size()
+		prompt.position.x -= (home_button.size.x + 10) / 2
+		home_button.position = prompt.position + Vector2(prompt.size.x + 10, 0)
+
+
+func _visit_nearby_home() -> void:
+	var id: int = _near()
+	if id in world.residents and not world.indoors and panel == null:
+		_enter_home(id)
 
 
 func _direction() -> Vector2:
@@ -437,7 +554,17 @@ func _move(direction: Vector2, delta: float) -> void:
 		var destination: int = pending
 		var arrival: StaticBody2D = seat
 		_stop()
-		if destination >= DISCOVERY:
+		if _following(destination):
+			var outing: SocialWalk = outings[destination - FOLLOW_GUEST]
+			if outing.guest >= 0 and hero.position.distance_to(outing.feet) < 110:
+				_neighbor_chat(outing.guest)
+			return
+		if destination >= HOME_ROUTE:
+			var house_id: int = destination - HOME_ROUTE
+			if hero.position.distance_to(places[house_id]) < 115:
+				_enter_home(house_id)
+			return
+		if destination >= STATION:
 			if _near() == destination:
 				_visit(destination)
 			return
@@ -460,19 +587,28 @@ func _move(direction: Vector2, delta: float) -> void:
 
 
 func _action(index: int) -> String:
+	if _following(index):
+		var outing: SocialWalk = outings[index - FOLLOW_GUEST]
+		return "E  ·  Hablar con " + _resident_name(outing.guest)
+	if _away(index):
+		return "E  ·  Entrar en casa de " + _resident_name(index)
 	if index >= DISCOVERY:
 		return "E  ·  Mirar de cerca"
+	if index >= STATION:
+		return "E  ·  " + venue.titles[index - STATION]
 	if index == REST:
 		return "E  ·  Levantarse" if resting else "E  ·  Descansar"
-	if index >= 9 and index < SIGN:
-		return "E  ·  Hablar con " + world.destinations[index].get_node("Name").text
+	if index >= MAYA_HOME and index < SIGN:
+		return "E  ·  " + world.destinations[index].get_meta("activity")
+	if index in world.residents:
+		return "E  ·  Hablar con " + _resident_name(index)
 	if index >= SIGN:
-		index -= 9
+		index -= SIGN - 9
 	return (
 		"E  ·  "
 		+ [
 			"Entrar",
-			"Jugar",
+			"Conectar caminos",
 			"Entrar a la tienda",
 			"Hablar con Peek'",
 			"Hablar con Miis",
@@ -488,11 +624,36 @@ func _action(index: int) -> String:
 	)
 
 
+func _input(event: InputEvent) -> void:
+	if panel == null or not panel.has_meta("advance"):
+		return
+	if event is InputEventKey:
+		if (
+			not event.pressed
+			or event.echo
+			or event.keycode not in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
+		):
+			return
+	elif event is InputEventMouseButton:
+		if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+			return
+	else:
+		return
+	get_viewport().set_input_as_handled()
+	if reading != null and reading.is_running():
+		reading.custom_step(10.0)
+		return
+	var advance: Callable = panel.get_meta("advance")
+	advance.call()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if practice != null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F3 and OS.is_debug_build():
+		if event.keycode == KEY_ESCAPE and venue != null and panel == null:
+			_visit(EXIT_ROOM)
+		elif event.keycode == KEY_F3 and OS.is_debug_build():
 			diagnostics.visible = not diagnostics.visible
 			sample_time = 0
 		elif event.keycode == KEY_O and area < 0:
@@ -509,6 +670,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_close()
 		elif event.keycode == KEY_ESCAPE:
 			_close()
+		elif event.keycode == KEY_F and panel == null and area < 0 and not world.indoors:
+			var nearby: int = _near()
+			if nearby in world.residents:
+				_enter_home(nearby)
 		elif event.keycode == KEY_E and panel == null:
 			_interact()
 	if event is InputEventMouseButton and event.pressed:
@@ -539,6 +704,11 @@ func _click(point: Vector2) -> void:
 		if Rect2(world.exit_point() - Vector2(100, 24), Vector2(200, 100)).has_point(point):
 			pending = EXIT_ROOM
 			target = world.exit_point()
+		elif venue != null:
+			var station: int = venue.station_at(point, true)
+			if station >= 0:
+				pending = STATION + station
+				target = venue.stations[station]
 		elif (
 			world.shopping
 			and world.counter.get_rect().has_point(world.counter.to_local(actors.to_global(point)))
@@ -550,16 +720,31 @@ func _click(point: Vector2) -> void:
 			if point.distance_to(sparks[i].position) < 42:
 				_walk_to(DISCOVERY + i, finds[i])
 				return
-		for body: StaticBody2D in [signpost, porch]:
+		for trip: SocialWalk in outings:
+			if (
+				trip.guest >= 0
+				and trip.figure.get_rect().has_point(trip.figure.to_local(actors.to_global(point)))
+			):
+				_walk_to(FOLLOW_GUEST + trip.circuit, trip.meeting_point(routes))
+				return
+		for id: int in world.residents:
+			if _away(id):
+				continue
+			var resident: Sprite2D = world.residents[id]
+			if resident.get_rect().has_point(resident.to_local(actors.to_global(point))):
+				_walk_to(id, places[id])
+				return
+		for id: int in world.residents:
+			if id in [4, 7] or point.distance_to(places[id]) < 26:
+				continue
+			var facade: Sprite2D = world.destinations[id].get_node("Art")
+			if facade.get_rect().has_point(facade.to_local(actors.to_global(point))):
+				_walk_to(HOME_ROUTE + id, places[id])
+				return
+		for body: StaticBody2D in [signpost]:
 			var art: Sprite2D = body.get_node("Art")
 			if art.get_rect().has_point(art.to_local(actors.to_global(point))):
-				_walk_to(SIGN if body == signpost else 3, _at(body.get_node("Approach")))
-				return
-		for door: String in ["Balcony", "Kitchen"]:
-			var facade: Sprite2D = world.south.get_node(door + "/Art")
-			if facade.get_rect().has_point(facade.to_local(actors.to_global(point))):
-				var resident: int = 4 if door == "Balcony" else 7
-				_walk_to(resident, places[resident])
+				_walk_to(SIGN, _at(body.get_node("Approach")))
 				return
 		for i: int in places.size():
 			var art: Sprite2D = world.destinations[i].get_node("Art")
@@ -567,6 +752,7 @@ func _click(point: Vector2) -> void:
 				point.distance_to(places[i]) < 26
 				or (
 					i >= 9
+					and i < MAYA_HOME
 					and point.distance_to(_at(world.destinations[i].get_node("Resident"))) < 53
 				)
 				or art.get_rect().has_point(art.to_local(actors.to_global(point)))
@@ -599,7 +785,7 @@ func _interact() -> void:
 				return
 	elif i >= 0:
 		_visit(i)
-	else:
+	elif venue == null:
 		_guide()
 
 
@@ -616,47 +802,172 @@ func _neighbors() -> void:
 	_button(box, "Volver", _visit.bind(SIGN)).grab_focus()
 
 
-func _neighbor_sprite(index: int) -> Sprite2D:
-	return world.destinations[index].get_node(
-		"Resident" if index >= 9 else ("Peek" if index == 3 else "Art")
-	)
+func _resident_name(index: int) -> String:
+	return "Peek'" if index == 3 else world.destinations[index].get_node("Name").text
+
+
+func _enter_home(index: int) -> void:
+	_stop()
+	_blend_view()
+	_build(true, false, index)
+	_save_visit()
 
 
 func _neighbor_chat(index: int) -> void:
 	var house: Node2D = world.destinations[index]
-	var portrait: Sprite2D = _neighbor_sprite(index)
+	var portrait: Sprite2D = world.residents[index]
+	var reaction: Node2D = world.reactions[index]
+	for trip: SocialWalk in outings:
+		if index == trip.guest:
+			reaction = trip.reaction
+	reaction.show_topic(index, index in pending_thanks)
 	var title: String = "Peek'" if index == 3 else house.get_node("Name").text
 	var entry: Dictionary = GameContent.VOCABULARY[title]
-	var level: int = entry.level
-	var chat: VBoxContainer = _open(title + "  ·  " + entry.spanish)
+	var chat: VBoxContainer = _open("")
+	chat.get_child(0).hide()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_bottom = -18
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 22)
 	chat.add_child(row)
+	var portrait_box: VBoxContainer = VBoxContainer.new()
+	row.add_child(portrait_box)
 	var face: TextureRect = TextureRect.new()
 	face.texture = portrait.texture
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.custom_minimum_size = Vector2(82, 82)
-	row.add_child(face)
+	face.custom_minimum_size = Vector2(150, 98)
+	portrait_box.add_child(face)
 	AnimalPortrait.decorate(face, title).greet()
-	_text(row, house.get_meta("greeting"))
-	_button(chat, "Jugar · " + PATH_NAMES[level - 1], _play.bind(level, title)).grab_focus()
-	if HOUSE_CONTENT.has_house_request(title):
-		_button(chat, "Amueblar la casa", _play_house.bind(title))
-	_button(chat, "Probar hechizos", _play_workshop.bind(title))
-	_button(chat, "Semillas para compartir", _play_counting.bind(title))
-	_button(chat, "Cocinar juntos", _play_kitchen.bind(title))
-	var paths: HBoxContainer = HBoxContainer.new()
-	chat.add_child(paths)
-	_button(paths, "Explorar senderos", _neighbors).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(paths, "Volver a la ceiba", _walk_to.bind(-1, _at(lane.get_node("PlazaTree")) + Vector2(0, 150))).size_flags_horizontal = (
-		Control.SIZE_EXPAND_FILL
-	)
-	_button(chat, "Hasta luego", _close)
+	_text(portrait_box, title + " · " + entry.spanish, 18)
+	var lines: PackedStringArray = house.get_meta(CHAT_KEYS[atmosphere.period()])
+	if atmosphere.period() == 2:
+		panel.set_meta("night_visit", house.name)
+		if (
+			house.has_meta("heard_from")
+			and StringName(house.get_meta("heard_from")) in night_visits
+		):
+			lines = house.get_meta("reply")
+	for trip: SocialWalk in outings:
+		if trip.visiting and index == trip.guest:
+			lines = PackedStringArray([trip.remark])
+		elif trip.visiting and index == trip.host:
+			lines = PackedStringArray([trip.response])
+	if index in pending_thanks:
+		panel.set_meta("thanks", index)
+		lines = house.get_meta("thanks_chat")
+		if panel.has_meta("night_visit"):
+			panel.remove_meta("night_visit")
+	var speech: Label = Label.new()
+	speech.custom_minimum_size.x = 620
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.add_theme_font_size_override("font_size", 24)
+	speech.add_theme_color_override("font_color", Color("fff3ce"))
+	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(speech)
+	var cue: Label = Label.new()
+	cue.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	cue.add_theme_color_override("font_color", Color("f7cf7c"))
+	cue.add_theme_font_size_override("font_size", 23)
+	row.add_child(cue)
+	_show_line(lines, 0, speech, cue)
+
+
+func _show_line(lines: PackedStringArray, turn: int, speech: Label, cue: Label) -> void:
+	speech.text = lines[turn]
+	var advance: Callable = _finish_chat
+	cue.text = "◆"
+	if turn + 1 < lines.size():
+		cue.text = "▼"
+		advance = _show_line.bind(lines, turn + 1, speech, cue)
+	panel.set_meta("advance", advance)
+	speech.visible_characters = -1
+	cue.modulate.a = 1.0
+	if not AccessibilityManager.reduced_motion:
+		speech.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+		speech.visible_characters = 0
+		cue.modulate.a = 0
+		reading = speech.create_tween()
+		reading.tween_property(
+			speech, "visible_characters", speech.text.length(), speech.text.length() / 39.0
+		)
+		reading.tween_property(cue, "modulate:a", 1.0, 0.08)
+
+
+func _finish_chat() -> void:
+	if panel.has_meta("thanks"):
+		pending_thanks.erase(panel.get_meta("thanks"))
+	if panel.has_meta("night_visit"):
+		var neighbor: StringName = panel.get_meta("night_visit")
+		if neighbor not in night_visits:
+			night_visits.append(neighbor)
+	_close()
+
+
+func _use_station(slot: int) -> void:
+	if venue is NeighborRoom:
+		venue.activate(slot)
+		if venue.completed and entrance not in finished_homes:
+			finished_homes.append(entrance)
+			pending_thanks.append(entrance)
+		return
+	if venue.kind != 4 and slot > 0:
+		var word: String = venue.words[slot - 1]
+		var card: VBoxContainer = _open(word)
+		var art: TextureRect = TextureRect.new()
+		art.texture = venue.highlights[slot].texture
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.custom_minimum_size = Vector2(260, 140)
+		card.add_child(art)
+		_text(card, GameContent.VOCABULARY[word].spanish + "   ◆", 24)
+		panel.set_meta("advance", _close)
+		if not AccessibilityManager.reduced_motion:
+			art.pivot_offset = art.custom_minimum_size / 2
+			var motion: Tween = art.create_tween()
+			motion.set_trans(Tween.TRANS_SINE)
+			motion.tween_property(art, "scale", Vector2.ONE, 0.23).from(Vector2.ONE * 0.83)
+			match word:
+				"k'áan", "ja'":
+					var angle: float = 0.12 if word == "k'áan" else 0.43
+					motion.tween_property(art, "rotation", angle, 0.34)
+					motion.tween_property(art, "rotation", -angle * 0.6, 0.42)
+					motion.tween_property(art, "rotation", 0.0, 0.34)
+				"ich", "K'úum", "ja'as":
+					motion.tween_property(art, "scale", Vector2(1.12, 0.89), 0.12)
+					motion.tween_property(art, "scale", Vector2.ONE, 0.42).set_trans(
+						Tween.TRANS_ELASTIC
+					)
+				_:
+					motion.tween_property(art, "self_modulate", Color(1.3, 1.18, 1.02), 0.28)
+					motion.tween_property(art, "self_modulate", Color.WHITE, 0.34)
+		return
+	match entrance:
+		1:
+			_play(slot + 1)
+		MAYA_HOME:
+			_play_house("Miis")
+		COMAL:
+			_play_kitchen("Kaax")
+		ATELIER:
+			_play_workshop("Áak")
+		MARKET:
+			_play_counting("Kay")
 
 
 func _visit(index: int) -> void:
 	_stop()
+	if _following(index):
+		var outing: SocialWalk = outings[index - FOLLOW_GUEST]
+		if outing.guest >= 0:
+			_neighbor_chat(outing.guest)
+		return
+	if _away(index):
+		_enter_home(index)
+		return
+	if index in [0, 1, 2, EXIT_ROOM] or MAYA_HOME <= index and index < SIGN:
+		_blend_view()
 	if index >= DISCOVERY:
 		var id: int = index - DISCOVERY
 		if GladeProgress.STARS[id] not in progress.stars:
@@ -677,7 +988,14 @@ func _visit(index: int) -> void:
 		_button(note, "Ver mapa", _map)
 		_button(note, "Seguir explorando", _close).grab_focus()
 		return
-	if index in [3, 4, 7] or 9 <= index and index < SIGN:
+	if index >= STATION:
+		_use_station(index - STATION)
+		return
+	if index == 1 or (index >= MAYA_HOME and index < SIGN):
+		_build(true, false, index)
+		_save_visit()
+		return
+	if index in [3, 4, 7] or 9 <= index and index < MAYA_HOME:
 		_neighbor_chat(index)
 		return
 	match index:
@@ -690,24 +1008,15 @@ func _visit(index: int) -> void:
 				_walk_to.bind(-1, _at(lane.get_node("PlazaTree")) + Vector2(0, 150))
 			)
 			_button(options, "Tienda de hechizos", _walk_to.bind(2, places[2]))
-			_button(options, "Balcón de Miis", _walk_to.bind(4, places[4]))
-			_button(options, "Cocina de Kaax", _walk_to.bind(7, places[7]))
+			_button(options, "Balcón de Miis", _travel.bind(MAYA_HOME))
+			_button(options, "Cocina de Kaax", _travel.bind(COMAL))
+			_button(options, "Taller de hechizos", _travel.bind(ATELIER))
+			_button(options, "Tianguis", _travel.bind(MARKET))
 			_button(options, "Bosque, monte y orilla", _neighbors)
 			_button(options, "Seguir a pie", _close)
 		0:
 			_build(true)
 			_save_visit()
-		1:
-			var shrine: VBoxContainer = _open("Retos de la aldea")
-			for i: int in PATHS.size():
-				var option: Button = _button(shrine, PATH_NAMES[i], _play.bind(i + 1))
-				if i == 0:
-					option.grab_focus()
-			_button(shrine, "El taller", _play_workshop)
-			_button(shrine, "El tianguis", _play_counting)
-			_button(shrine, "La cocina", _play_kitchen)
-			_button(shrine, "La casa maya", _play_house)
-			_button(shrine, "Volver", _close)
 		2:
 			_build(true, true)
 			_save_visit()
@@ -716,7 +1025,7 @@ func _visit(index: int) -> void:
 		5, 6, DECORATE_HOME:
 			_decorate({5: 0, 6: 2, DECORATE_HOME: 1}[index])
 		EXIT_ROOM:
-			var door: Vector2 = places[2 if world.shopping else 0]
+			var door: Vector2 = places[entrance if venue != null else (2 if world.shopping else 0)]
 			_build(false)
 			hero.position = door if routes.clear_at(door) else routes.nearest(door)
 			camera.position = _camera_target()
@@ -733,6 +1042,9 @@ func _close() -> void:
 
 
 func _dismiss() -> void:
+	if reading != null:
+		reading.kill()
+		reading = null
 	var welcome: Node = ui.get_node_or_null("Welcome")
 	if welcome != null:
 		ui.remove_child(welcome)
@@ -1035,6 +1347,8 @@ func _play(level: int = 1, host: String = "") -> void:
 func _start_practice(
 	game: Node2D, activity: String, music: String, host: String, replay: Callable
 ) -> void:
+	if world.visible:
+		_blend_view()
 	_close()
 	atmosphere.set_practice(true, music)
 	world.hide()
@@ -1067,6 +1381,7 @@ func _return_from_practice(
 	if repeat:
 		replay.call_deferred()
 		return
+	_blend_view()
 	atmosphere.set_practice(false)
 	world.show()
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
@@ -1075,13 +1390,18 @@ func _return_from_practice(
 	_stop()
 	if completed:
 		var target: Sprite2D = world.destinations[1].get_node("Art")
-		for index: int in [3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]:
-			var name_label: String = (
-				"Peek'" if index == 3 else world.destinations[index].get_node("Name").text
-			)
-			if name_label == host:
-				target = _neighbor_sprite(index)
-				break
+		match activity:
+			"workshop":
+				target = world.destinations[ATELIER].get_node("Art")
+			"counting":
+				target = world.destinations[MARKET].get_node("Art")
+			"house":
+				target = world.residents[4]
+			"kitchen":
+				target = world.residents[7]
+		if venue != null:
+			var slot: int = venue.station_at(hero.position, false)
+			target = venue.highlights[maxi(slot, 0)]
 		Celebration.welcome(ui, host, earned + bonus, target, activity)
 
 
@@ -1241,9 +1561,17 @@ func _map() -> void:
 	caption.add_theme_font_size_override("font_size", 20)
 	row.add_child(caption)
 	atlas.setup(world, hero.position, collected, caption)
+	for trip: SocialWalk in outings:
+		if trip.guest >= 0:
+			atlas.add_guest(
+				FOLLOW_GUEST + trip.circuit,
+				trip.feet,
+				trip.figure.texture,
+				_resident_name(trip.guest)
+			)
 	atlas.selected.connect(_travel)
 	_button(row, "Volver", _close).grab_focus()
-	caption.text = "El punto rojo eres tú. Elige una casa para caminar hasta allí."
+	caption.text = "El punto rojo eres tú. Elige un destino para caminar hasta allí."
 	var clues: PackedStringArray = []
 	for i: int in finds.size():
 		if not finds[i] in collected:
@@ -1256,7 +1584,11 @@ func _map() -> void:
 
 
 func _travel(index: int) -> void:
-	if index == -1:
+	if _following(index):
+		var trip: SocialWalk = outings[index - FOLLOW_GUEST]
+		if trip.guest >= 0:
+			_walk_to(index, trip.meeting_point(routes))
+	elif index == -1:
 		_walk_to(-1, _at(lane.get_node("PlazaTree")) + Vector2(0, 150))
 	else:
 		_walk_to(index, places[index])
@@ -1295,6 +1627,9 @@ func _save_visit() -> bool:
 		return false
 	progress.room = ("shop" if world.shopping else "home") if world.indoors else "outside"
 	progress.location = hero.position
+	if venue != null:
+		progress.room = "outside"
+		progress.location = places[entrance]
 	progress.automatic = atmosphere.automatic
 	progress.phase = atmosphere.phase if atmosphere.automatic else atmosphere.target
 	save_timer = 0
@@ -1356,6 +1691,13 @@ func _failed_load(index: int) -> void:
 
 
 func _restore_profile() -> void:
+	finished_homes.clear()
+	pending_thanks.clear()
+	for trip: SocialWalk in outings:
+		trip.reset(world)
+		trip.turn = 0
+		trip.wait_time = 9.0 + trip.circuit * 7.0
+	night_visits.clear()
 	previous_noun = ""
 	previous_targets.clear()
 	previous_food = ""

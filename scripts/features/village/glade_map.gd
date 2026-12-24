@@ -23,15 +23,17 @@ func setup(world: Node2D, at: Vector2, found: Array[Vector2], info: Label) -> vo
 	caption = info
 	custom_minimum_size = Vector2(1040, 446)
 	var titles: Array[String] = [
-		"Casa de Kalin", "Santuario", "Tienda", "Peek'", "Miis", "", "", "Kaax"
+		"Casa de Kalin", "Santuario de los caminos", "Tienda", "Peek'", "Miis", "", "", "Kaax"
 	]
 	for i: int in world.destinations.size():
 		if i in [5, 6, 8]:
 			continue
 		var house: Node2D = world.destinations[i]
-		var title: String = titles[i] if i < 8 else house.get_node("Name").text
-		if i in [4, 7]:
-			house = world.south.get_node("Balcony" if i == 4 else "Kitchen")
+		var title: String
+		if house.has_meta("activity"):
+			title = house.get_meta("activity")
+		else:
+			title = titles[i] if i < 8 else house.get_node("Name").text
 		_pin(i, house, title)
 	_pin(-1, world.lane.get_node("PlazaTree"), "Ceiba de la plaza")
 	var overlay: Control = Control.new()
@@ -56,6 +58,8 @@ func _pin(index: int, house: Node2D, title: String) -> void:
 		Vector2.ZERO, custom_minimum_size - button.size
 	)
 	# Separa las tres fachadas del patio para que cada una tenga un área propia.
+	if index in [4, 7]:
+		button.position.y -= 56
 	if index == 0:
 		button.position.x -= 12
 	elif index == 2:
@@ -145,3 +149,45 @@ static func star() -> PackedVector2Array:
 	for i: int in 10:
 		shape.append(Vector2.from_angle(i * TAU / 10 - PI / 2) * (10 if i % 2 == 0 else 5))
 	return shape
+
+
+func add_guest(id: int, point: Vector2, portrait: Texture2D, title: String) -> void:
+	var badge: Button = Button.new()
+	badge.name = "Guest%d" % id
+	badge.tooltip_text = title + " · De paseo"
+	badge.icon = portrait
+	badge.expand_icon = true
+	badge.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.size = Vector2(44, 44)
+	var origin: Vector2 = project(point)
+	var at: Vector2 = origin
+	var closest: float = INF
+	for y: int in range(-4, 5):
+		for x: int in range(-4, 5):
+			var candidate: Vector2 = (origin + Vector2(x, y) * 26.0 - badge.size / 2).clamp(
+				Vector2.ZERO, custom_minimum_size - badge.size
+			)
+			var cost: float = (candidate + badge.size / 2).distance_squared_to(origin)
+			if cost >= closest:
+				continue
+			var available: bool = true
+			for pin: Button in pins:
+				if Rect2(candidate, badge.size).grow(2).intersects(pin.get_rect()):
+					available = false
+					break
+			if available:
+				at = candidate
+				closest = cost
+	badge.position = at
+	badge.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	badge.pressed.connect(selected.emit.bind(id))
+	badge.mouse_entered.connect(_describe.bind(badge.tooltip_text))
+	badge.focus_entered.connect(_describe.bind(badge.tooltip_text))
+	add_child(badge)
+	pins.append(badge)
+	var link: Line2D = Line2D.new()
+	link.points = PackedVector2Array([origin, at + badge.size / 2])
+	link.default_color = INK
+	link.width = 3
+	add_child(link)
+	move_child(link, 0)

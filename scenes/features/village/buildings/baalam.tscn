@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Baalam" type="StaticBody2D"]
-metadata/greeting = "Las rocas se ocultan. ¿Recordarás por dónde pasar?"
+metadata/conversation = PackedStringArray("Subí al monte antes de que saliera el sol.", "Por un momento las nubes parecían dormir sobre los árboles.", "Desde aquí hasta la ceiba parece pequeñita.")
+metadata/night_chat = PackedStringArray("¿Ves esa luz en el monte?", "Es una luciérnaga. Hace un rato caminó conmigo hasta casa.")
+metadata/dawn_chat = PackedStringArray("El monte amaneció cubierto de neblina.", "Hoy seguí el camino de regreso con la nariz.")
+metadata/sunset_chat = PackedStringArray("Cuando el sol toca las copas, las manchas de mi lomo se esconden.", "¿Me ves todavía?")
+metadata/thanks_chat = PackedStringArray("Encendiste el sendero. Ahora puedo distinguir hasta la última curva del monte.")
+metadata/heard_from = "Chiich"
+metadata/reply = PackedStringArray("¿Una luna entera entre las ramas?", "Desde el monte alcanzo a ver el árbol de su nido. Vamos a mirar juntos.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

@@ -151,10 +151,3 @@ func content_signature() -> String:
 			values.append(item)
 		entries.append(values)
 	return JSON.stringify(entries).sha256_text()
-
-
-func has_house_request(animal: String) -> bool:
-	for entry: ExerciseEntry in objects:
-		if entry != null and entry.animal == animal:
-			return true
-	return false

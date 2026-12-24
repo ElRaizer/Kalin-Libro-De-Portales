@@ -13,10 +13,9 @@ var shopping: bool = false
 @onready var shore: Node2D = $Actors/Shore
 @onready var regions: Array[Node2D] = [lane, court, south, forest, heights, shore]
 @onready var miis: Node2D = $Actors/Neighborhood/Miis
-@onready var miis_home: Vector2 = miis.position
 @onready var destinations: Array[Node2D] = [
 	court.get_node("Home"),
-	court.get_node("Sanctuary"),
+	heights.get_node("Sanctuary"),
 	court.get_node("Shop"),
 	lane.get_node("Porch"),
 	miis,
@@ -32,8 +31,35 @@ var shopping: bool = false
 	heights.get_node("Tuul"),
 	shore.get_node("Kay"),
 	shore.get_node("Chiich"),
-	shore.get_node("Aak")
+	shore.get_node("Aak"),
+	south.get_node("Balcony"),
+	south.get_node("Kitchen"),
+	forest.get_node("Workshop"),
+	shore.get_node("Market")
 ]
+
+const ExpressionBubble = preload("res://scripts/features/village/neighbor_expression.gd")
+var reactions: Dictionary[int, ExpressionBubble] = {}
+var residents: Dictionary[int, Sprite2D] = {}
+var starts: Dictionary[int, Vector2] = {}
+var labels: Dictionary[int, Label] = {}
+var anchors: Dictionary[int, Vector2] = {}
+var times: Dictionary[int, float] = {}
+
+
+func _ready() -> void:
+	for i: int in [3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]:
+		var home: Node2D = destinations[i]
+		residents[i] = home.get_node("Resident" if i >= 9 else ("Peek" if i == 3 else "Art"))
+		starts[i] = residents[i].position
+		var reaction: ExpressionBubble = ExpressionBubble.new()
+		residents[i].add_child(reaction)
+		reaction.position.y = residents[i].get_rect().position.y - 38
+		reactions[i] = reaction
+		times[i] = fposmod(float(i) * 4.7, 13.0)
+		if home.has_node("Name"):
+			labels[i] = home.get_node("Name")
+			anchors[i] = labels[i].position
 
 
 func show_room(inside: bool, shop: bool) -> void:
@@ -98,5 +124,34 @@ func bounds() -> Rect2:
 	)
 
 
-func animate_cat(elapsed: float) -> void:
-	miis.position = miis_home + Vector2(30 * sin(elapsed * 0.8), 0)
+# Los puntos de llegada pertenecen al edificio. Solo se mueve el dibujo y su rótulo.
+func animate_neighbors(delta: float, visitor: Vector2, period: int, reduced: bool) -> void:
+	for i: int in residents:
+		var actor: Sprite2D = residents[i]
+		var nearby: bool = (
+			actor.global_position.distance_squared_to(to_global(visitor)) < 145.0 * 145.0
+		)
+		if nearby and not reduced:
+			continue
+		if not reduced:
+			times[i] += delta * (0.55 if period == 2 else 1.0)
+		var cycle: float = fposmod(times[i], 13.0 + i % 5)
+		if cycle >= 4.0 and cycle < 4.5 and not reduced and actor.is_visible_in_tree():
+			reactions[i].idle(i)
+		var crossing: float = smoothstep(1.0, 3.4, cycle) - smoothstep(7.5, 9.9, cycle)
+		var stride: float = sin(crossing * PI * 6.0)
+		var distance: float = -41.0
+		if i == 3:
+			distance = 28.0
+		elif i in [4, 7]:
+			distance = 31.0 if i == 4 else -31.0
+		elif i == 15:
+			distance = -24.0
+		var lift: float = absf(stride) * (11 if i in [11, 14, 16] else 3)
+		if i in [15, 16]:
+			lift += sin(times[i] * 2.2) * 4
+		var offset: Vector2 = Vector2.ZERO if reduced else Vector2(distance * crossing, -lift)
+		actor.position = starts[i] + offset
+		if i in labels:
+			var caption: Label = labels[i]
+			caption.position = anchors[i] + Vector2(offset.x, 0)

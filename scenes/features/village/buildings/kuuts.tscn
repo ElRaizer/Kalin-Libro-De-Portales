@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Kuuts" type="StaticBody2D"]
-metadata/greeting = "Desde el mirador veo las rocas. ¡Fíjate antes de salir!"
+metadata/conversation = PackedStringArray("Desde mi mirador se ve el camino del monte.", "De día sigo las sombras de las nubes.", "De noche cuento las luces de las casas. Siempre empiezo por la tuya.")
+metadata/night_chat = PackedStringArray("Esta noche conté dos luces más desde el mirador.", "Eran los ojos de Miis en el balcón.")
+metadata/dawn_chat = PackedStringArray("Antes de que aparezca el sol, busco el punto más claro del cielo.", "¡Hoy lo encontré justo sobre la ceiba!")
+metadata/sunset_chat = PackedStringArray("¿Cuál crees que será la primera luz en encenderse?", "Yo apuesto por la cocina de Kaax.")
+metadata/thanks_chat = PackedStringArray("Gracias por encontrar las luces. ¡Ya puedo señalarte el camino desde el mirador!")
+metadata/heard_from = "Miis"
+metadata/reply = PackedStringArray("¿Miis también está mirando la luna?", "Entonces esas dos lucecitas del balcón sí eran sus ojos.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

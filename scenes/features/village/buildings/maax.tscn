@@ -8,7 +8,11 @@
 size = Vector2(282, 88)
 
 [node name="Maax" type="StaticBody2D"]
-metadata/greeting = "Desde mi escalera veo tres casas. ¿Cuál será la mía?"
+metadata/conversation = PackedStringArray("Desde lo alto de mi escalera escuché una carcajada.", "Me reí también y la oí otra vez.", "¡Era mi propio eco! Ahora nos contamos chistes.")
+metadata/night_chat = PackedStringArray("Le conté un chiste al monte bajito, bajito.", "Mi eco me lo devolvió en un susurro.")
+metadata/dawn_chat = PackedStringArray("Hoy desayuné en la rama más alta.", "Desde ahí vi cómo se encendía el cielo.")
+metadata/sunset_chat = PackedStringArray("Intenté atrapar el sol entre dos ramas.", "Se me escapó por entre los dedos, ¡otra vez!")
+metadata/thanks_chat = PackedStringArray("¡Qué buenos saltos! Ni un plátano cayó fuera de la canasta.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

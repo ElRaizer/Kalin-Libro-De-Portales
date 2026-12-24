@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Kay" type="StaticBody2D"]
-metadata/greeting = "¡Desde mi muelle se ven dos puentes! ¿Los cruzamos?"
+metadata/conversation = PackedStringArray("Desde abajo, la lluvia suena como muchos pasitos.", "El otro día oí tres golpes más fuertes. Era Áak en el puente.", "Me guardó unas semillas para llevar al tianguis.")
+metadata/night_chat = PackedStringArray("Áak dice que allá arriba solo hay una luna.", "Desde aquí abajo veo una en cada ola.")
+metadata/dawn_chat = PackedStringArray("Cuando amanece, el agua se llena de hilos de luz.", "Me gusta pasar nadando entre ellos.")
+metadata/sunset_chat = PackedStringArray("Desde aquí el cielo parece de papaya.", "Cada vez que salto, lo lleno de gotitas.")
+metadata/thanks_chat = PackedStringArray("¡Seguiste las burbujas! Mis amigos ya se animaron a salir de entre los juncos.")
+metadata/heard_from = "Aak"
+metadata/reply = PackedStringArray("¿Así que Áak estaba contando estrellas?", "Esta vez voy a pasar por debajo del puente sin hacer olas.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

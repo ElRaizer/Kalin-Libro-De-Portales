@@ -150,17 +150,78 @@ entradas con `validate_free_walk` y recorre los accesos en F6.
 
 El [barrio sur](../scenes/features/village/neighborhood.tscn) enlaza con
 el porche y el patio a la altura de 1024 px. Baja por la abertura entre las
-albarradas o por el camino del portal. Balcony y Kitchen llevan a los encuentros
-con Miis y Kaax. Mueve también al animal al reubicar su fachada. ReturnSign
-permite volver a la ceiba. Cada vecino invita al reto donde aparece. El nombre en maya
-identifica su ficha en `GameContent.VOCABULARY`. De ella se toman la traducción
-y el nivel. Edita `greeting` en Porch, Miis, Kaax o la casa correspondiente.
-La conversación permite jugar, explorar senderos o regresar a la ceiba. En el portal
-del santuario se elige entre las cuatro escenas de Caminos. Durante la visita,
+albarradas. La casa maya de Miis y la cocina de Kaax quedan al sur. El taller
+está al oeste en el bosque, el tianguis al este junto al río y la casa de
+Caminos al norte en el monte. Las fachadas y los animales tienen destinos
+distintos. Elige una fachada en el mapa o en el mundo, o pulsa E en su entrada.
+
+[ActivityRoom](../scripts/features/village/activity_room.gd) añade estaciones al
+interior compartido. Camina hasta una y pulsa E o haz clic sobre ella. Al volver
+de la actividad puedes seguir explorando. La salida y Esc devuelven a la puerta.
+El guardado de una visita conserva el acceso exterior y separa la decoración de
+la casa de Kalin. El letrero permite volver a la ceiba.
+
+Las visitas a los doce vecinos son sociales. Edita el metadato `conversation`
+(PackedStringArray) en Porch, Miis, Kaax o la casa correspondiente. El nombre
+maya identifica la traducción en `GameContent.VOCABULARY`. La charla aparece al pie de la pantalla. E, Intro, espacio o clic izquierdo
+revelan el texto si aún está apareciendo. Al pulsar otra vez se avanza.
+El triángulo indica que queda texto y el rombo marca la última frase. Esc y
+clic derecho permiten salir antes. Con movimiento reducido aparece la frase completa.
+
+Cada vecino tiene relatos de día (`conversation`), atardecer (`sunset_chat`), noche
+(`night_chat`) y amanecer (`dawn_chat`). Para enlazar dos relatos, añade al segundo vecino `heard_from`
+con el nombre del nodo del primero y `reply` con las frases alternativas. El
+primer diálogo debe terminarse. La memoria de esa noche se borra al cambiar de
+perfil o salir del periodo nocturno. No se guarda ni modifica los premios.
+Los paseos de porche de `Glade` desplazan únicamente el sprite y su rótulo.
+Los puntos de llegada y las colisiones permanecen en el edificio.
+[NeighborExpression](../scripts/features/village/neighbor_expression.gd) dibuja
+los gestos ambientales, las viñetas y los agradecimientos sin modificar las
+texturas originales. Con movimiento reducido se desactivan estos efectos.
+
+En la casa maya, cocina, taller y tianguis, la estación cero inicia el juego.
+Las estaciones laterales 1 y 2 abren fichas de vocabulario sin coste. Mantén
+las claves mayas de `ActivityRoom.OBJECTS` en el mismo orden que las dos
+ilustraciones de cada sala. El santuario conserva cuatro estaciones de juego.
+Las ventanas siguen la hora exterior. El paso por una puerta o el cambio entre
+práctica y aldea usa una capa temporal que se retira al terminar el fundido.
+En modo de movimiento reducido se omite el fundido y la animación de las fichas.
+
+### Visitas y viviendas de los vecinos
+
+En el porche, E inicia la charla y F entra a la vivienda. Con ratón se puede
+pulsar sobre el vecino o sobre la fachada. Los dos controles al pie de la pantalla
+permiten elegir también en los porches de Miis y Kaax, que quedan junto a sus
+establecimientos. Si el vecino está de paseo, E también abre su casa.
+
+[NeighborRoom](../scripts/features/village/neighbor_room.gd) reutiliza el suelo
+y los límites de exploración de ActivityRoom. Cada clave de `HOMES` corresponde al
+índice de la vivienda en `Glade.destinations`. La ficha agrupa color, ambiente,
+objetivo, cierre, las tres texturas y un recorrido de referencia (0 izquierda,
+1 centro, 2 derecha). `accepts` señala qué objetos se pueden usar en cada paso.
+El vivero admite ambas flores después del agua. El huerto, el jardín y el monte
+aceptan cualquier orden sin repetir. Al terminar se puede volver a jugar con E.
+La primera finalización mantiene la casa terminada durante la sesión y activa
+`thanks_chat` hasta leerlo completo. Se puede volver a jugar sin perder ese
+resultado. Al cambiar de perfil se reinician ambos datos. El saldo y el registro
+de aprendizaje permanecen intactos.
+Al reanudar se conserva el exterior de la vivienda.
+
+[SocialWalk](../scripts/features/village/social_walk.gd) organiza hasta cuatro salidas
+simultáneas. `CIRCUITS` agrupa índices de `PAIRS` por zona. Cada vecino debe
+pertenecer a un solo circuito. `GAIT` regula velocidad, frecuencia y altura del paso. Cada entrada indica visitante, anfitrión y las dos frases del
+encuentro. El visitante recorre senderos con una ruta independiente que usa
+la cuadrícula de Kalin. Se ocultan el dibujo y el nombre de origen hasta su
+regreso. El retrato móvil en el mapa permite ir a saludarlo y el destino de
+la casa permanece disponible. Los paseos se pausan durante las conversaciones,
+la ruta para alcanzar al visitante y las visitas a interiores. Por la noche
+no empiezan salidas nuevas. Movimiento reducido devuelve a los vecinos a casa.
+El itinerario se reinicia al cambiar de partida.
+
+El santuario ofrece las cuatro escenas de Caminos. Durante la visita,
 cada reto reparte 16 tableros sin reposición. Al empezar otra ronda evita
 repetir el último. Cada perfil guarda los tableros iniciados, incluso al salir antes de terminar.
-El anfitrión permanece al repetir. Para las demás plazas se excluye al trío
-anterior. Se da prioridad a los animales menos vistos y a las palabras con
+Para la ronda siguiente se evita el trío anterior. Se da prioridad a los animales menos vistos y a las palabras con
 errores o apoyo reciente, dejando espacio entre repasos.
 El santuario deja libres las tres plazas.
 
@@ -182,12 +243,10 @@ La tienda exige haber descubierto la palabra. Sin recuerdo escrito autónomo
 ni recompensa completa, ofrece un repaso gratuito de tres opciones.
 Acertar habilita la compra y no entrega puntos. Los diseños previos se conservan.
 
-### La casa maya en el santuario
+### La casa maya de Miis
 
-La segunda actividad reutiliza `level2_construyendo_palabras.tscn`. Cada entrada
-en `data/exercises/world2.tres` relaciona un objeto y su anfitrión. En el paseo
-libre esos vecinos ofrecen **Amueblar la casa**. Su petición abre el ejercicio
-y al repetir cambia el orden. La primera mitad usa tarjetas y la segunda
+La entrada de Balcony reutiliza `level2_construyendo_palabras.tscn`. Miis
+abre la actividad y al repetir cambia el orden. La primera mitad usa tarjetas y la segunda
 permite escribir o pedir apoyo. En práctica se omiten el paseo intermedio, los
 puntos de control de historia y el acceso al libro de la campaña.
 El perfil recibe evidencia por respuesta. Completar la actividad reduce en uno
@@ -196,14 +255,14 @@ con las respuestas registradas y sin bono de finalización.
 
 ### Taller, cocina y tianguis en Aldea libre
 
-Abre los retos del santuario o habla con cualquiera de los doce vecinos.
-**Probar hechizos** y **Cocinar juntos** ofrecen tres pedidos y luego tres
+En Neighborhood, Workshop recibe a Áak, Kitchen a Kaax y Market a Kay.
+**Taller de hechizos** y **Cocina de Kaax** ofrecen tres pedidos y luego tres
 turnos de recuerdo. El anfitrión hace el primer pedido. Al repetir, cambia
 el primer objeto o alimento. `CombinationVariation.practice_orders` trabaja
 con copias y prioriza sustantivos distintos. Cada respuesta registra sus
 palabras juntas en el perfil activo.
 
-**Semillas para compartir** conserva las ocho rondas del tianguis y las
+**Tianguis de semillas** conserva las ocho rondas del tianguis y las
 visitas al jardín. El anfitrión pide semillas primero y cuida una parcela.
 El jardín de la partida se reinicia al repetir. Solo se concede el bono
 de actividad, sin acreditar palabras por resolver cantidades.
@@ -226,13 +285,11 @@ visita. Abre cada escena en 2D para editarla y usa F6 en AldeaLibre para jugar.
 | [Shore](../scenes/features/village/shore.tscn) | Sal al este por la tienda o la cocina de Kaax. Los puentes cruzan a la ribera de Ch'íich'. Kay recibe a Kalin en el muelle y Áak junto al paso sur. |
 
 En cualquiera de los dos letreros elige **Bosque, monte y orilla** y luego un
-nombre. El recorrido se cancela con Esc o al caminar manualmente. El clic en la
-fachada o el animal lleva al mismo encuentro que acercarse y pulsar E. Desde
-el diálogo se puede volver a la ceiba caminando.
+nombre. El recorrido se cancela con Esc o al caminar manualmente. El clic en el animal inicia una charla al llegar. El mapa permite volver a la ceiba.
 
-Cada nueva vivienda de `buildings/` reúne Art, Resident, Name, Footprint y
-Approach. Mueve su raíz completa. El texto de bienvenida está en el metadato
-`greeting`. Conserva los nombres registrados en Glade. En Shore, los rectángulos
+Cada vivienda de los vecinos de estas tres regiones reúne Art, Resident, Name, Footprint y
+Approach. Mueve su raíz completa. Las frases están en el metadato
+`conversation`. Conserva los nombres registrados en Glade. En Shore, los rectángulos
 Bank de Ground delimitan el agua bloqueada. Al mover el muelle o los puentes
 actualiza también estos rectángulos y comprueba los dos cruces en
 `validate_free_walk`. Mantén Soil bajo los caminos para que los senderos puedan

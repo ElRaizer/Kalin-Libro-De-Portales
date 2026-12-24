@@ -14,6 +14,8 @@ func _initialize() -> void:
 
 
 func _capture(title: String) -> void:
+	if is_instance_valid(walk) and is_instance_valid(walk.dissolve):
+		await create_timer(0.39).timeout
 	await process_frame
 	await process_frame
 	for arg: String in OS.get_cmdline_user_args():
@@ -43,6 +45,7 @@ func _run() -> void:
 	root.size = previous_size
 	await _check_sound()
 	await _check_atmosphere()
+	_gather_residents()
 	await _check_map()
 	await _check_lane()
 	await _check_south()
@@ -176,6 +179,10 @@ func _run() -> void:
 		failures.append("Regreso a casa incorrecto")
 	await _check_profiles()
 	_check_deck()
+	await _check_outings()
+	_gather_residents()
+	await _check_homes()
+	_check_evening()
 	await _check_neighbor_paths()
 	await _check_paths()
 	await _check_house()
@@ -240,9 +247,11 @@ func _check_walk() -> void:
 			if walk.hero.position.distance_to(walk.places[i]) >= 115:
 				failures.append("Destino fuera de alcance")
 			walk._stop()
+	if not walk.routes.clear_at(Vector2(800, 310)):
+		failures.append("Colisión residual del portal")
 	for point: Vector2 in [
 		Vector2(420, 330),
-		Vector2(800, 310),
+		walk.world.destinations[1].global_position - Vector2(0, 25),
 		Vector2(1180, 335),
 		Vector2(1250, 734),
 		Vector2(602, 350)
@@ -282,13 +291,13 @@ func _check_lane() -> void:
 		if walk.pending != 3 or not walk.routes.walking():
 			failures.append("El poste no guía a Peek'")
 		walk._close()
-	walk._click(walk.porch.global_position - Vector2(0, 140))
+	walk._click(walk.world.residents[3].global_position)
 	for i: int in 160:
 		if walk.panel != null:
 			break
 		walk._move(Vector2.ZERO, 1.0 / 60)
 	if walk.panel == null or walk._near() != 3:
-		failures.append("La puerta debe llevar al encuentro con Peek'")
+		failures.append("El retrato debe llevar al encuentro con Peek'")
 	walk._close()
 	var origin: Vector2 = walk.porch.position
 	var previous: Vector2 = walk.places[3]
@@ -354,23 +363,65 @@ func _check_south() -> void:
 	walk.hero.position = Vector2(0, 1590)
 	walk.camera.position = walk._camera_target()
 	await _capture("barrio")
-	for id: int in [4, 7, 8]:
-		var door: String = {4: "Balcony", 7: "Kitchen", 8: "ReturnSign"}[id]
-		var art: Sprite2D = walk.world.south.get_node(door + "/Art")
+	for location: int in [walk.ATELIER, walk.MARKET, walk.COMAL, walk.MAYA_HOME]:
+		walk.hero.position = walk.places[location]
+		walk.camera.position = walk._camera_target()
+		walk.camera.reset_smoothing()
+		await _capture("fachada_%d" % location)
+	walk.hero.position = Vector2(0, 1590)
+	for id: int in [walk.MAYA_HOME, walk.COMAL, 8, walk.ATELIER, walk.MARKET]:
+		var door: String = walk.world.destinations[id].name
+		var art: Sprite2D = walk.world.destinations[id].get_node("Art")
 		walk._click(art.global_position)
 		if walk.pending != id:
 			failures.append("Destino de fachada incorrecto")
-		for step: int in 400:
-			if walk.panel != null:
+		for step: int in 2500:
+			if walk.panel != null or walk.venue != null:
 				break
 			walk._move(Vector2.ZERO, 1.0 / 60)
-		if walk.panel == null or walk._near() != id:
-			failures.append("No se pudo interactuar en " + door)
-		walk._close()
+		if id == 8:
+			if walk.panel == null or walk._near() != id:
+				failures.append("Falta el letrero")
+			walk._close()
+		else:
+			if walk.venue == null or walk.entrance != id:
+				failures.append("No se pudo entrar en " + door)
+				continue
+			await _capture("interior_%d" % id)
+			for side: int in [1, 2]:
+				walk._click(walk.venue.stations[side] - Vector2(0, 120))
+				for step: int in 240:
+					if walk.panel != null:
+						break
+					walk._move(Vector2.ZERO, 1.0 / 60)
+				if (
+					walk.panel == null
+					or walk.practice != null
+					or walk._near() != walk.STATION + side
+				):
+					failures.append("No se puede explorar el rincón de " + door)
+				else:
+					var word: String = walk.venue.words[side - 1]
+					if walk.panel.get_child(0).get_child(0).text != word:
+						failures.append("Nombre incorrecto en " + door)
+					walk._close()
+			if walk.progress.location != walk.places[id] or walk.progress.room != "outside":
+				failures.append("Guardado fuera de la fachada")
+			walk._visit(walk.EXIT_ROOM)
+			if walk.hero.position != walk.places[id]:
+				failures.append("Salida incorrecta de " + door)
 	walk.hero.position = walk.lane.get_node("Spawn").global_position
 
 
+# Los clics de porche requieren que el vecino esté en casa. Los paseos se prueban aparte.
+func _gather_residents() -> void:
+	for trip: RefCounted in walk.outings:
+		trip.reset(walk.world)
+		trip.wait_time = INF
+
+
 func _check_regions() -> void:
+	_gather_residents()
 	walk._visit(walk.SIGN)
 	walk._neighbors()
 	var row: HBoxContainer = walk.panel.get_child(0).get_child(1)
@@ -486,7 +537,16 @@ func _check_map() -> void:
 	walk._unhandled_input(toggle)
 	await _capture("mapa")
 	var atlas: Control = walk.panel.get_child(0).get_child(1)
-	if atlas.pins.size() != 16 or walk.panel.size.y > 720:
+	if (
+		(
+			atlas.pins.size()
+			!= (
+				20
+				+ walk.outings.filter(func(item: RefCounted) -> bool: return item.guest >= 0).size()
+			)
+		)
+		or walk.panel.size.y > 720
+	):
 		failures.append("Revisar destinos y tamaño del mapa")
 	for pin: Button in atlas.pins:
 		for other: Button in atlas.pins:
@@ -494,7 +554,9 @@ func _check_map() -> void:
 				failures.append(
 					"Se superponen destinos " + pin.tooltip_text + " y " + other.tooltip_text
 				)
-	var destinations: Array[int] = [0, 1, 2, 3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, -1]
+	var destinations: Array[int] = [
+		0, 1, 2, 3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, -1
+	]
 	for i: int in destinations.size():
 		atlas.pins[i].pressed.emit()
 		if walk.pending != destinations[i] or not walk.routes.walking():
@@ -971,10 +1033,12 @@ func _check_paths() -> void:
 		round_ids.clear()
 	var origin: Vector2 = walk.hero.position
 	for level: int in range(1, 5):
-		walk._visit(1)
 		if level == 1:
+			walk._visit(1)
 			await _capture("santuario")
-		walk._play(level)
+		walk.hero.position = walk.venue.stations[level - 1]
+		origin = walk.hero.position
+		walk._interact()
 		await _capture("reto%d" % level)
 		var played: Array[Dictionary] = []
 		var previous: Array[GridWordData] = []
@@ -1006,6 +1070,7 @@ func _check_paths() -> void:
 		await process_frame
 		if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
 			failures.append("El regreso cambió el origen")
+	walk._visit(walk.EXIT_ROOM)
 
 
 func _solve_paths() -> void:
@@ -1060,9 +1125,202 @@ func _solve_paths() -> void:
 		failures.append("Falta la recompensa de los tres caminos")
 
 
+func _check_outings() -> void:
+	for active: RefCounted in walk.outings:
+		active.reset(walk.world)
+	var trip: RefCounted = walk.outings[0]
+	var far: Vector2 = Vector2(-3400, 1700)
+	var seen: Array[int] = []
+	var district: Dictionary[int, int] = {}
+	for active: RefCounted in walk.outings:
+		for pair: int in active.CIRCUITS[active.circuit]:
+			for id: int in [active.PAIRS[pair][0], active.PAIRS[pair][1]]:
+				if district.get(id, active.circuit) != active.circuit:
+					failures.append("Un vecino puede salir en dos circuitos")
+				district[id] = active.circuit
+	for active: RefCounted in walk.outings:
+		active.turn = 0
+		active.wait_time = 0.0
+		active.advance(walk.world, walk.routes, 0.1, 0, far, false)
+		if active.guest < 0 or active.guest in seen or active.host in seen:
+			failures.append("Se duplicó un vecino entre barrios")
+		seen.append(active.guest)
+		seen.append(active.host)
+	walk._map()
+	await _capture("cuatro_visitas")
+	var overview: Control = walk.panel.get_child(0).get_child(1)
+	for active: RefCounted in walk.outings:
+		var badge: Button = overview.get_node("Guest%d" % (walk.FOLLOW_GUEST + active.circuit))
+		for other: Button in overview.pins:
+			if badge != other and badge.get_rect().intersects(other.get_rect()):
+				failures.append("Retrato superpuesto a " + other.tooltip_text)
+		badge.pressed.emit()
+		if walk.pending != walk.FOLLOW_GUEST + active.circuit:
+			failures.append("El retrato lleva a otro circuito")
+		walk._stop()
+		active.reset(walk.world)
+		active.wait_time = INF
+		walk._map()
+		overview = walk.panel.get_child(0).get_child(1)
+	walk._close()
+	for pair: int in trip.PAIRS.size():
+		if not trip.start(walk.world, walk.routes, pair):
+			failures.append("No inicia el paseo %d" % pair)
+			continue
+		var id: int = trip.guest
+		if walk.world.residents[id].visible:
+			failures.append("Se duplicó el visitante")
+		for frame: int in 1600:
+			trip.advance(walk.world, walk.routes, 0.08, 0, far, false)
+			if not walk.routes.clear_at(trip.feet):
+				failures.append("El visitante atravesó un obstáculo")
+				break
+			if trip.visiting:
+				break
+		if not trip.visiting:
+			failures.append("No llegó el visitante")
+			trip.reset(walk.world)
+			continue
+		walk._neighbor_chat(trip.host)
+		if walk.panel.get_child(0).get_child(1).get_child(1).text != trip.response:
+			failures.append("El anfitrión no reconoce la visita")
+		walk._close()
+		if pair == 0:
+			walk.hero.position = walk.places[id]
+			walk._interact()
+			if walk.venue == null or walk.entrance != id:
+				failures.append("La casa está cerrada durante una visita")
+			walk._visit(walk.EXIT_ROOM)
+			walk._map()
+			await _capture("mapa_visita")
+			var atlas: Control = walk.panel.get_child(0).get_child(1)
+			atlas.get_node("Guest%d" % walk.FOLLOW_GUEST).pressed.emit()
+			for frame: int in 2500:
+				if walk.panel != null:
+					break
+				walk._move(Vector2.ZERO, 1.0 / 60)
+			if (
+				walk.panel == null
+				or walk.panel.get_child(0).get_child(1).get_child(1).text != trip.remark
+			):
+				failures.append("No se encontró al visitante desde el mapa")
+			if walk.hero.position.distance_to(trip.feet) < 60:
+				failures.append("Kalin tapa al vecino")
+			await _capture("saludo_visita")
+			walk._close()
+		for frame: int in 1600:
+			trip.advance(walk.world, walk.routes, 0.08, 2, far, false)
+			if trip.guest < 0:
+				break
+		if trip.guest >= 0 or not walk.world.residents[id].visible:
+			failures.append("No regresó a casa")
+			trip.reset(walk.world)
+	trip.wait_time = 13.0
+
+
+func _check_homes() -> void:
+	var balance: int = walk.points
+	for id: int in walk.world.residents:
+		walk.hero.position = walk.places[id]
+		var key: InputEventKey = InputEventKey.new()
+		key.keycode = KEY_F
+		key.pressed = true
+		walk._unhandled_input(key)
+		if walk.venue == null or walk.entrance != id:
+			failures.append("No abre la vivienda %d" % id)
+			continue
+		if walk.progress.room != "outside" or walk.progress.location != walk.places[id]:
+			failures.append("Guardado de visita incorrecto")
+		if id in [4, 9, 15]:
+			await _capture("visita_%d" % id)
+		var order: Array = walk.venue.theme_row[5]
+		if not walk.venue.accepts((order[0] + 1) % 3):
+			walk.venue.activate((order[0] + 1) % 3)
+		if walk.venue.step != 0:
+			failures.append("Avance de casa fuera de orden")
+		for slot: int in order:
+			walk._click(walk.venue.stations[slot] - Vector2(0, 110))
+			for frame: int in 220:
+				if not walk.routes.walking():
+					break
+				walk._move(Vector2.ZERO, 1.0 / 60)
+		if id in [9, 12, 15]:
+			await _capture("final_casa_%d" % id)
+		if not walk.venue.completed or walk.points != balance:
+			failures.append("Actividad de vivienda %d" % id)
+		walk._visit(walk.EXIT_ROOM)
+		walk._neighbor_chat(id)
+		var house: Node2D = walk.world.destinations[id]
+		if (
+			walk.panel.get_child(0).get_child(1).get_child(1).text
+			!= house.get_meta("thanks_chat")[0]
+		):
+			failures.append("No recordó la actividad")
+		walk._close()
+		if id not in walk.pending_thanks:
+			failures.append("Se perdió el agradecimiento al cerrar")
+		walk._neighbor_chat(id)
+		walk._finish_chat()
+		if id in walk.pending_thanks:
+			failures.append("Se repite el agradecimiento")
+		walk._enter_home(id)
+		if not walk.venue.completed:
+			failures.append("Se perdió el resultado de la casa")
+		walk.hero.position = walk.venue.stations[0]
+		walk._interact()
+		if walk.venue.completed or walk.venue.step != 0:
+			failures.append("No reinicia la actividad")
+		walk._visit(walk.EXIT_ROOM)
+		if walk.world.indoors or walk.hero.position != walk.places[id]:
+			failures.append("Salida de vivienda %d" % id)
+
+
+func _check_evening() -> void:
+	var old_phase: float = walk.atmosphere.phase
+	for id: int in walk.world.residents:
+		var openings: Array[String] = []
+		for moment: int in 4:
+			walk.atmosphere.phase = float(moment)
+			walk._neighbor_chat(id)
+			var first: String = walk.panel.get_child(0).get_child(1).get_child(1).text
+			if first.is_empty() or first in openings:
+				failures.append("Falta variedad al cambiar de hora")
+			openings.append(first)
+			walk._close()
+	walk.atmosphere.phase = 2.0
+	walk.night_visits.clear()
+	for i: int in [17, 15, 4, 13, 16, 12, 9, 14, 9]:
+		var house: Node2D = walk.world.destinations[i]
+		var expected: PackedStringArray = house.get_meta(
+			(
+				"reply"
+				if i in [15, 13, 12, 14] or i == 9 and &"Tuul" in walk.night_visits
+				else "night_chat"
+			)
+		)
+		walk._neighbor_chat(i)
+		if walk.panel.get_child(0).get_child(1).get_child(1).text != expected[0]:
+			failures.append("No se enlazó la historia de " + str(house.name))
+		walk._finish_chat()
+	walk.night_visits.clear()
+	walk.atmosphere.phase = old_phase
+	var glade: Node = walk.world
+	for i: int in glade.residents:
+		var visitor: Vector2 = glade.residents[i].global_position
+		glade.animate_neighbors(0.4, glade.to_local(visitor), 0, false)
+		if not visitor.is_equal_approx(glade.residents[i].global_position):
+			failures.append("El vecino se mueve mientras Kalin lo saluda")
+	glade.animate_neighbors(0.1, Vector2.ZERO, 0, true)
+	for i: int in glade.residents:
+		if glade.residents[i].position != glade.starts[i]:
+			failures.append("Movimiento reducido en el porche")
+
+
 func _check_neighbor_paths() -> void:
+	_gather_residents()
 	var balance: int = walk.points
 	for index: int in [3, 4, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]:
+		walk.night_visits.clear()
 		var house: Node2D = walk.world.destinations[index]
 		var animal: String = "Peek'" if index == 3 else house.get_node("Name").text
 		var origin: Vector2 = walk.places[index]
@@ -1077,12 +1335,58 @@ func _check_neighbor_paths() -> void:
 			failures.append("El diálogo no cabe en 1280 × 720 para " + animal)
 		if index in [3, 9, 12, 17]:
 			await _capture("vecino%d" % index)
-		var button: Button = walk.panel.get_viewport().gui_get_focus_owner() as Button
-		if button == null or not button.text.begins_with("Jugar"):
-			failures.append("Falta la invitación de " + animal)
-			walk._close()
-			continue
-		button.pressed.emit()
+		var chat: VBoxContainer = walk.panel.get_child(0)
+		var lines: PackedStringArray = house.get_meta(walk.CHAT_KEYS[walk.atmosphere.period()])
+		if (
+			walk.panel.position.y < 400
+			or not chat.find_children("*", "Button", true, false).is_empty()
+		):
+			failures.append("La charla debe quedar abajo y sin botones")
+		var key: InputEventKey = InputEventKey.new()
+		key.keycode = KEY_E
+		key.pressed = true
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		key.echo = true
+		walk._input(key)
+		key.echo = false
+		for turn: int in lines.size():
+			if walk.panel == null or chat.get_child(1).get_child(1).text != lines[turn]:
+				failures.append("Secuencia incorrecta para " + animal)
+				break
+			if walk.reading != null and walk.reading.is_running():
+				walk._input(click)
+				if (
+					chat.get_child(1).get_child(1).visible_ratio < 1.0
+					or chat.get_child(1).get_child(1).text != lines[turn]
+				):
+					failures.append("Se saltó la frase al revelar el texto")
+			if turn % 2 == 0:
+				walk._input(key)
+			else:
+				walk._input(click)
+			await process_frame
+		if walk.panel != null or walk.practice != null or walk.points != balance:
+			failures.append("La charla debe terminar sin premios ni juegos")
+		walk._interact()
+		if walk.panel == null or walk.panel.get_child(0).get_child(1).get_child(1).text != lines[0]:
+			failures.append("La nueva charla debe volver al principio")
+		walk._close()
+		var old_phase: float = walk.atmosphere.phase
+		walk.atmosphere.phase = 2.0
+		walk._interact()
+		var night: PackedStringArray = house.get_meta("night_chat")
+		if (
+			night.is_empty()
+			or night == house.get_meta("conversation")
+			or walk.panel.get_child(0).get_child(1).get_child(1).text != night[0]
+		):
+			failures.append("Falta charla nocturna de " + animal)
+		walk._close()
+		walk.atmosphere.phase = old_phase
+		# Verificar por separado la cobertura de los equipos de Caminos.
+		walk._play(GameContent.VOCABULARY[animal].level, animal)
 		await process_frame
 		var present: bool = false
 		for word: GridWordData in walk.practice.grid_board.words:
@@ -1152,37 +1456,24 @@ func _review_if_needed(word: String, page: int) -> void:
 func _check_house() -> void:
 	var previous: int = walk.progress.completed
 	var balance: int = walk.points
-	walk._visit(1)
-	var box: VBoxContainer = walk.panel.get_child(0)
-	var start: Button = box.get_child(-2)
-	start.pressed.emit()
+	walk.hero.position = walk.places[walk.MAYA_HOME]
+	if walk.venue == null:
+		walk._interact()
+	walk.hero.position = walk.venue.stations[0]
+	walk._interact()
 	await process_frame
 	if walk.practice == null or not walk.practice.has_method("_current_object"):
-		failures.append("Falta La casa maya en el santuario")
+		failures.append("Falta La casa maya en el balcón")
 		return
 	walk.practice.get_node("UI/TopBar/BackBtn").pressed.emit()
 	await process_frame
 	if walk.practice != null or walk.points != balance or walk.progress.completed != previous:
 		failures.append("Cancelar la casa otorgó premios")
-	for index: int in [3, 7, 9, 17, 4]:
-		walk.hero.position = walk.places[index]
-		walk.camera.position = walk._camera_target()
-		walk._interact()
-		if index == 4:
-			await _capture("invitacion")
-		var chat: VBoxContainer = walk.panel.get_child(0)
-		var invite: Button = chat.get_child(3) as Button
-		if invite == null:
-			failures.append("Falta la invitación de casa")
-			return
-		invite.pressed.emit()
-		await process_frame
-		var game: Node = walk.practice
-		if game._current_object().animal != game.host:
-			failures.append("No empezó el anfitrión")
-		if index != 4:
-			game._on_menu_pressed()
-			await process_frame
+	await _capture("invitacion")
+	walk._interact()
+	await process_frame
+	if walk.practice._current_object().animal != "Miis":
+		failures.append("Miis debe abrir su casa")
 	var origin: Vector2 = walk.hero.position
 	var house: Node = walk.practice
 	var order: Array[int] = house.round_order.duplicate()
@@ -1233,33 +1524,31 @@ func _check_house() -> void:
 	await process_frame
 	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
 		failures.append("La casa no regresó al vecino")
+	walk._visit(walk.EXIT_ROOM)
 
 
 func _check_kitchen() -> void:
 	var before: int = walk.progress.completed
 	var balance: int = walk.points
-	walk._visit(1)
-	var box: VBoxContainer = walk.panel.get_child(0)
-	await process_frame
-	if walk.panel.size.y > 720 or walk.panel.size.x > 1280:
-		failures.append("El santuario no cabe en 1280 × 720")
-	box.get_child(-3).pressed.emit()
+	walk.hero.position = walk.places[walk.COMAL]
+	if walk.venue == null:
+		walk._interact()
+	walk.hero.position = walk.venue.stations[0]
+	walk._interact()
 	await process_frame
 	walk.practice.header.menu_pressed.emit()
 	await process_frame
 	if walk.practice != null or walk.points != balance or walk.progress.completed != before:
 		failures.append("Cancelar la cocina otorgó premios")
 	var origin: Vector2 = walk.hero.position
-	walk._neighbor_chat(4)
-	var chat: VBoxContainer = walk.panel.get_child(0)
-	for child: Node in chat.get_children():
-		if child is Button and child.text == "Cocinar juntos":
-			child.pressed.emit()
-			break
+	if walk.venue == null:
+		walk._interact()
+	walk.hero.position = walk.venue.stations[0]
+	walk._interact()
 	await process_frame
 	var game: Node = walk.practice
-	if game == null or game.round_plan.size() != 6 or game._current_challenge().animal != "Miis":
-		failures.append("Falta la invitación de Miis a la cocina")
+	if game == null or game.round_plan.size() != 6 or game._current_challenge().animal != "Kaax":
+		failures.append("Falta la invitación de Kaax a la cocina")
 		return
 	var first: String = game._current_challenge().food
 	for turn: int in 6:
@@ -1284,19 +1573,23 @@ func _check_kitchen() -> void:
 	await process_frame
 	if (
 		walk.practice._current_challenge().food == first
-		or walk.practice._current_challenge().animal != "Miis"
+		or walk.practice._current_challenge().animal != "Kaax"
 	):
-		failures.append("La repetición debe variar el plato y conservar a Miis")
+		failures.append("La repetición debe variar el plato y conservar a Kaax")
 	walk.practice.header.menu_pressed.emit()
 	await process_frame
 	if walk.practice != null or walk.hero.position != origin or not walk.world.visible:
 		failures.append("La cocina no regresó al vecino")
+	walk._visit(walk.EXIT_ROOM)
 
 
 func _check_counting() -> void:
 	var before: int = walk.progress.completed
-	var origin: Vector2 = walk.hero.position
-	walk._play_counting("Kay")
+	walk.hero.position = walk.places[walk.MARKET]
+	walk._interact()
+	var origin: Vector2 = walk.venue.stations[0]
+	walk.hero.position = origin
+	walk._interact()
 	await process_frame
 	var game: Node = walk.practice
 	if game.animal_label.text != "Kay" or game.guests[0] != "Kay":
@@ -1330,12 +1623,16 @@ func _check_counting() -> void:
 		or walk.progress.completed != before + 1
 	):
 		failures.append("Regreso incorrecto del tianguis")
+	walk._visit(walk.EXIT_ROOM)
 
 
 func _check_workshop() -> void:
 	var before: int = walk.progress.completed
-	var origin: Vector2 = walk.hero.position
-	walk._play_workshop("Áak")
+	walk.hero.position = walk.places[walk.ATELIER]
+	walk._interact()
+	var origin: Vector2 = walk.venue.stations[0]
+	walk.hero.position = origin
+	walk._interact()
 	await process_frame
 	var game: Node = walk.practice
 	if game.round_plan.size() != 6 or game._current_challenge().animal != "Áak":
@@ -1374,3 +1671,4 @@ func _check_workshop() -> void:
 		or walk.progress.completed != before + 1
 	):
 		failures.append("Regreso incorrecto del taller")
+	walk._visit(walk.EXIT_ROOM)

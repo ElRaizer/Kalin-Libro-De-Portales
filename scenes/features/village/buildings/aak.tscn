@@ -8,7 +8,13 @@
 size = Vector2(282, 88)
 
 [node name="Aak" type="StaticBody2D"]
-metadata/greeting = "Voy despacio. ¿Me ayudas a cruzar el puente?"
+metadata/conversation = PackedStringArray("Me gusta ir despacio por el puente.", "Cuando me detengo, los peces salen de sus escondites.", "En el taller quiero hacer un plato tan bonito como sus escamas.")
+metadata/night_chat = PackedStringArray("Esta noche cuento estrellas desde el puente.", "Cada vez que Kay asoma la nariz, el agua las cambia de sitio.")
+metadata/dawn_chat = PackedStringArray("El puente aún está fresco.", "Voy despacito para que el sol me alcance a mitad del camino.")
+metadata/sunset_chat = PackedStringArray("Mira cómo se refleja el puente en el río.", "Parece que hay otro camino bajo el agua.")
+metadata/thanks_chat = PackedStringArray("¡La canoa llegó sin rozar los juncos! Me gustaría aprender a remar así.")
+metadata/heard_from = "Kay"
+metadata/reply = PackedStringArray("¿Kay te contó lo de sus lunas?", "Prueba a mirar el río desde aquí. ¡Ahora también veo un montón!")
 
 
 [node name="Art" type="Sprite2D" parent="."]

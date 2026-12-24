@@ -8,7 +8,11 @@
 size = Vector2(282, 88)
 
 [node name="Chiich" type="StaticBody2D"]
-metadata/greeting = "Mi nido está junto al río. ¿Recordarás dónde está?"
+metadata/conversation = PackedStringArray("Hoy encontré un hilo dorado junto al río.", "Lo tejí en mi nido. ¿Sabes qué pasó?", "¡Ahora parece que duermo sobre un rayito de sol!")
+metadata/night_chat = PackedStringArray("El hilo dorado de mi nido ya no brilla.", "Pero si miro entre las ramas, ¡tengo una luna entera!")
+metadata/dawn_chat = PackedStringArray("Ensayé un saludo para el sol.", "¿Lo oíste desde tu casa?")
+metadata/sunset_chat = PackedStringArray("Las últimas ramitas del día son las más difíciles de encontrar.", "Todas se ven doradas con esta luz.")
+metadata/thanks_chat = PackedStringArray("¡Mi nido quedó suavecito! La ramita que pusiste no se mueve ni con el viento.")
 
 
 [node name="Art" type="Sprite2D" parent="."]

@@ -41,6 +41,8 @@
 [ext_resource type="PackedScene" path="res://scenes/features/village/terrain/rest.tscn" id="rest"]
 
 [ext_resource type="Texture2D" path="res://Arte/aldea/terrain/lilies.svg" id="lily"]
+[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/market.tscn" id="Market"]
+
 [node name="Shore" type="Node2D"]
 y_sort_enabled = true
 
@@ -1878,7 +1880,7 @@ position = Vector2(2458, 336)
 scale = Vector2(1, 1)
 
 [node name="Flora070" parent="." instance=ExtResource("pink_trumpet")]
-position = Vector2(2395, 680)
+position = Vector2(2395, 887)
 scale = Vector2(1.42, 1.42)
 
 [node name="Flora071" parent="." instance=ExtResource("palm")]
@@ -2358,3 +2360,17 @@ position = Vector2(2480, 1430)
 
 [node name="Lantern11" parent="." instance=ExtResource("detail_lantern")]
 position = Vector2(3055, 1430)
+
+[node name="Market" parent="." instance=ExtResource("Market")]
+metadata/activity = "Tianguis de semillas"
+position = Vector2(2200, 425)
+
+[node name="MarketLight" parent="." instance=ExtResource("detail_lantern")]
+position = Vector2(2028, 460)
+
+[node name="MarketPath" type="Line2D" parent="Ground"]
+points = PackedVector2Array(2200, 410, 2200, 540)
+width = 102.0
+joint_mode = 2
+antialiased = true
+default_color = Color(0.97, 0.862, 0.63, 1)

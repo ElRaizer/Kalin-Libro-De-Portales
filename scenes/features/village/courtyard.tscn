@@ -24,7 +24,6 @@
 [ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_02.tscn" id="grass_02"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/flora/grass_05.tscn" id="grass_05"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/buildings/home.tscn" id="Home"]
-[ext_resource type="PackedScene" path="res://scenes/features/village/buildings/sanctuary.tscn" id="Sanctuary"]
 [ext_resource type="PackedScene" path="res://scenes/features/village/buildings/shop.tscn" id="Shop"]
 [ext_resource type="Texture2D" path="res://Arte/aldea/garden_sign.svg" id="Board"]
 [sub_resource type="RectangleShape2D" id="Post"]
@@ -82,9 +81,6 @@ tile_set = ExtResource("terrain")
 
 [node name="Home" parent="." instance=ExtResource("Home")]
 position = Vector2(420, 360)
-
-[node name="Sanctuary" parent="." instance=ExtResource("Sanctuary")]
-position = Vector2(800, 335)
 
 [node name="Shop" parent="." instance=ExtResource("Shop")]
 position = Vector2(1180, 360)

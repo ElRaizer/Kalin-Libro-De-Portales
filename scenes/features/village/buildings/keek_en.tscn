@@ -8,7 +8,11 @@
 size = Vector2(282, 88)
 
 [node name="Keek_En" type="StaticBody2D"]
-metadata/greeting = "¡Mis flores ya abrieron! ¿Por dónde volvemos a casa?"
+metadata/conversation = PackedStringArray("Mis flores rosas tienen una visita nueva.", "Una abeja tan pequeña que se pierde entre los pétalos.", "Cuando sale, ¡lleva un pantaloncito amarillo de polen!")
+metadata/night_chat = PackedStringArray("Mi abejita se fue a dormir.", "Hoy le dejé una flor sin cortar para cuando vuelva.")
+metadata/dawn_chat = PackedStringArray("Hoy amaneció abierta la flor rosa.", "¡La abeja llegó antes que yo!")
+metadata/sunset_chat = PackedStringArray("Mi abejita ya terminó su ronda.", "Se lleva un poquito del jardín pegado en las patas.")
+metadata/thanks_chat = PackedStringArray("¡Qué ramo tan alegre! Hay una visita diminuta escondida entre los pétalos.")
 
 
 [node name="Art" type="Sprite2D" parent="."]
